@@ -1,0 +1,25 @@
+{
+  "graphics": {
+    "rebels": {
+      "analyze_entity": "graphics/icons/intel/analyze_entity.png",
+      "comms_local64": "graphics/icons/intel/comms_local64.png",
+      "comms_secure64": "graphics/icons/intel/comms_secure64.png",
+      "fleet_log": "graphics/icons/intel/fleet_log.png",
+      "commodities": "graphics/icons/intel/commodities.png",
+      "air_strafing_run": "graphics/upa/abilities/strafing_run.png",
+      "air_bombing_run": "graphics/upa/abilities/bombing_run.png",
+      "air_broadsword": "graphics/ships/broadsword.png",
+      "air_warthog": "graphics/ships/fighters/warthog_lowtech.png",
+      "air_flash": "graphics/fx/explosion0.png",
+      "air_fire": "graphics/fx/explosion1.png",
+      "air_smoke": "graphics/fx/explosion2.png",
+      "air_glow": "graphics/fx/hit_glow.png",
+      "air_round": "graphics/missiles/shell_small_yellow.png",
+      "air_streak": "graphics/fx/beamfringe.png",
+      "air_core": "graphics/fx/beamcore.png",
+      "air_bomb": "graphics/missiles/bomb_HE.png",
+      "air_shell": "graphics/missiles/shell_hellbore.png",
+      "air_ring": "graphics/fx/explosion_ring0.png"
+    }
+  }
+}

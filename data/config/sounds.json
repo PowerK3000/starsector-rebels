@@ -1,0 +1,37 @@
+{
+  "upa_air_engine": [
+    {"file": "sounds/sfx_engines/engine_01_lotek_00_fighter.ogg", "pitch": 1, "volume": 1}
+  ],
+  "upa_air_bomb": [
+    {"file": "sounds/sfx_systems/mine_strike_explosion_01.ogg", "pitch": 1, "volume": 1},
+    {"file": "sounds/sfx_systems/mine_strike_explosion_02.ogg", "pitch": 1, "volume": 1},
+    {"file": "sounds/sfx_systems/mine_strike_explosion_03.ogg", "pitch": 1, "volume": 1},
+    {"file": "sounds/sfx_systems/mine_strike_explosion_04.ogg", "pitch": 1, "volume": 1}
+  ],
+  "upa_air_guns": [
+    {"file": "sounds/sfx_wpn_guns/light_machinegun_fire_01.ogg", "pitch": 1, "volume": 1}
+  ],
+  "upa_air_flak": [
+    {"file": "sounds/sfx_wpn_guns/flak_fire_01.ogg", "pitch": 1, "volume": 1}
+  ],
+  "upa_air_burst": [
+    {"file": "sounds/sfx_systems/canister_flak_explosion_01.ogg", "pitch": 1, "volume": 1},
+    {"file": "sounds/sfx_systems/canister_flak_explosion_02.ogg", "pitch": 1, "volume": 1},
+    {"file": "sounds/sfx_systems/canister_flak_explosion_03.ogg", "pitch": 1, "volume": 1},
+    {"file": "sounds/sfx_systems/canister_flak_explosion_04.ogg", "pitch": 1, "volume": 1}
+  ],
+  "upa_air_battery": [
+    {"file": "sounds/sfx_wpn_guns/hellbore_fire_01.ogg", "pitch": 1, "volume": 1}
+  ],
+  "upa_air_battery_burst": [
+    {"file": "sounds/sfx_wpn_guns/heavy_adjudicator_shell_exp_01.ogg", "pitch": 1, "volume": 1},
+    {"file": "sounds/sfx_wpn_guns/heavy_adjudicator_shell_exp_02.ogg", "pitch": 1, "volume": 1},
+    {"file": "sounds/sfx_wpn_guns/heavy_adjudicator_shell_exp_03.ogg", "pitch": 1, "volume": 1}
+  ],
+  "upa_air_hit": [
+    {"file": "sounds/sfx_impacts/explosion_03_fighter.ogg", "pitch": 1, "volume": 1}
+  ],
+  "upa_air_crash": [
+    {"file": "sounds/sfx_impacts/explosion_01.ogg", "pitch": 1, "volume": 1}
+  ]
+}

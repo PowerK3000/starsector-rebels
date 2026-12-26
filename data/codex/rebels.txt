@@ -1,0 +1,100 @@
+CATEGORY rebels_cat|generic|Rebels|game_mechanics
+
+CURRENT_CATEGORY rebels_cat
+
+BEGIN rebels_start|Getting started
+Rebels adds nothing to a planet's port menu. To begin, send an operative to a world with the order {{color:h|Establish Local Presence}}. If it works, a setup window lets you name your movement, and that world's comm directory lists a {{color:h|Cell Leader}}. Everything you do on that world goes through them.
+
+- {{color:h|Visit the underground}} shows your hidden base.
+- {{color:h|Hand over credits or supplies}} pays for it. This is also where you choose who runs it.
+- {{color:h|Hand over arms or marines}} arms it.
+
+Each cell costs 750 credits a month. If you can't pay, it goes quiet until you send another operative.
+
+Nothing builds, recruits or rebels in the first {{color:h|six months}} of a campaign.
+END
+
+BEGIN rebels_loyalty|Loyalty
+Loyalty is how many people on a world side with its government. It falls with conquest, shortages, low stability and trouble next door. It rises when life is good.
+
+- {{color:h|68%}} or less: people organize and start a hidden network.
+- {{color:h|65%}} or less: they go public, and unrest spreads to that faction's worlds nearby.
+- {{color:h|45%}} or less: stability drops by 1.
+- {{color:h|36%}} or less for three months: there can be a civil war.
+
+The lower it is, the more people will fight for the rebels, and the fewer soldiers will fight against them.
+END
+
+BEGIN rebels_war|Control and Damage
+Two bars tell the story of a civil war. {{color:h|Control}} shows how much of the world the rebels hold. {{color:h|Damage}} shows what the war has done to it. The war's page in Intel lists what moved them each month.
+
+If nobody has won by month 18, Control settles it. Under 40% the government wins. From 40% it has to give in and reform. From 60% the world goes free, if that is what the rebels are fighting for.
+
+Rebels who win a world with 100% Damage inherit ruins.
+END
+
+BEGIN rebels_network|The underground
+The network collects money from households, recruits fighters and pays one bill a month: a credit for each fighter, plus the upkeep of its facilities. It never takes money from your wallet by itself.
+
+- {{color:h|Safe Houses}}, then the {{color:h|Stronghold}}, hide it and warn it of raids. The Stronghold also has aircraft.
+- The {{color:h|Rallying Point}}, then the {{color:h|Clandestine HQ}}, bring people in faster.
+- The {{color:h|Training Centre}}, then the {{color:h|Combat Simulator}}, make fighters hit harder and turn militia into marines.
+- The {{color:h|Underground Depot}}, then the {{color:h|Hidden Arsenal}}, set how many fighters and supplies it can keep. The Hidden Arsenal also makes heavy weapons.
+- The {{color:h|Smugglers' Dock}}, then the {{color:h|Ghost Port}}, bring in recruits and supplies, and attract attention.
+
+One supply arms six fighters. A heavy weapon needs two marines. Fighters without arms stay home.
+
+Left alone, a network builds and buys supplies by itself. If you take {{color:h|direct control}}, you do both.
+END
+
+BEGIN rebels_raids|Raids
+In a war both sides raid each other, at most once a month each. Rebels shut down industries or steal from them, and wear the garrison down. The government shuts facilities, takes supplies and kills fighters.
+
+The higher a network's {{color:h|Exposure}}, the more likely the government finds it. Safe Houses bring Exposure down. A military base on the world helps the search, and pirate activity gets in its way.
+
+To plan a raid yourself, take direct control and ask the cell leader.
+END
+
+BEGIN rebels_battle|The final battle
+It comes in the sixth month of a war, or sooner if one side is clearly winning, with a month's warning. At {{color:h|50%}} Control or more the rebels rise and attack the garrison. Below that, the army comes down into the underground.
+
+Only the attacker can end the war by winning. If the defender holds, Control moves 20 points its way and the war goes on.
+
+In a rising, holding more ports than the other side moves more troops. Holding more mines and factories does more damage. Holding more farms and shops keeps spirits up.
+
+Networks with a Stronghold can strafe and bomb. A government with a military base has fighters too. Ground Defenses, Heavy Batteries and heavy units shoot at both. Your own carriers can fly the same runs in any ground battle you join.
+END
+
+BEGIN rebels_space|The war in space
+A war on the ground pulls ships in from all over. Smugglers bring arms to the rebels, and suppression fleets bring troops to the garrison. Prison transports and evacuation ships leave with somebody after them. Rebel raiders prey on shipping while patrols hunt them, and either side may hire mercenaries. Pirates come for whatever is left unguarded.
+
+All of these are real fleets, and anybody can stop them or protect them. What happens to them moves Control.
+
+From the fourth month, a movement with at least {{color:h|45%}} Control may gather its own ships and go for the station. If the station falls, the rising begins the same day.
+END
+
+BEGIN rebels_invasion|Invasions
+When another power invades, the people of the world take a side. At {{color:h|68%}} Loyalty or less, some come out to help the invaders land. Above {{color:h|35%}}, they rise against an invader who holds at least half the world for too long, up to three times.
+
+A former ruler coming back is not treated as an occupier.
+END
+
+BEGIN rebels_after|After the war
+A world that wins its independence becomes a nation, with its own name and flag. It runs itself, even if your movement won it. How it won decides what kind of nation it is: an {{color:h|Avenger}} arms itself, a {{color:h|Liberator}} stirs up other worlds, a {{color:h|Federalist}} makes friends, a {{color:h|Merchant}} trades and a {{color:h|Recluse}} wants to be left alone.
+
+If it beat its old ruler in battle, the two begin at war, and the old ruler may send a blockade before it sends an invasion. A nation that is conquered can rise again. So can any faction that has lost its last world.
+
+Free nations that get along may form an alliance of their own.
+
+A world is left in peace for three years after a war.
+END
+
+BEGIN rebels_player|Working with either side
+A cell leader has one job a month for you. Marines, heavy armaments and supplies sold on the {{color:h|black market}} of a troubled world go to its local rebels. Your own network never buys from you, so bring it things through its cell leader.
+
+To help a government, talk to an administrator, portmaster or commander on the world and offer to keep order.
+
+Each world takes one shipment from you a month, whichever side it is for.
+
+Governments keep count. Help enough rebels and a fleet will come looking for you. They forget slowly.
+END

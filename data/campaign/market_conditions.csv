@@ -1,0 +1,6 @@
+name,id,tags,planetary,decivRemove,script,desc,icon,order
+Political unrest,upa_sym,,,TRUE,upa.Sympathizers,"Local political groups are contesting the government.",graphics/icons/markets/dissidents.png,1401
+Underground network,upa_council,,,,upa.CouncilStatus,"What the network has and what it owes. Hover for its fund, stores, fighters and exposure.",graphics/icons/markets/dissidents.png,1402
+Civil war,upa_sig_war,,,,upa.CouncilSignal,"There is a civil war on this world.",graphics/icons/markets/recent_unrest.png,1403
+Under surveillance,upa_sig_raid,,,,upa.CouncilSignal,"The security services know there is a network here.",graphics/icons/markets/pather_cells.png,1404
+Construction,upa_sig_build,,,,upa.CouncilSignal,"The network has something under construction.",graphics/icons/markets/organized_crime.png,1405

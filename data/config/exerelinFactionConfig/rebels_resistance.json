@@ -1,0 +1,17 @@
+{
+	"playableFaction":false,
+	"startingFaction":false,
+	"enabledByDefault":false,
+	"disableDiplomacy":true,
+	"noRandomizeRelations":true,
+	"noSyncRelations":true,
+	"allowAgentActions":false,
+	"allowPrisonerActions":false,
+	"canInvade":false,
+	"noMissionTarget":true,
+	"noHomeworld":true,
+	"marketSpawnWeight":0,
+	"useStrategicAI":false,
+	"specialForcesMaxFleets":0,
+	"dropPrisoners":false
+}

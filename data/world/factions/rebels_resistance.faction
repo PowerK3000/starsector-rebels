@@ -1,0 +1,39 @@
+{
+	"id":"rebels_resistance",
+	"color":[220,60,52,255],
+	"baseUIColor":[220,60,52,255],
+	"darkUIColor":[78,12,14,175],
+	"gridUIColor":[170,36,36,75],
+	"brightUIColor":[255,110,96,255],
+	"secondaryUIColor":[190,48,44,255],
+	"secondarySegments":2,
+	"displayName":"Resistance",
+	"displayNameWithArticle":"the Resistance",
+	"displayNameLong":"local resistance",
+	"displayNameLongWithArticle":"the local resistance",
+	"entityNamePrefix":"",
+	"personNamePrefix":"resistance",
+	"personNamePrefixAOrAn":"a",
+	"displayNameIsOrAre":"is",
+	"logo":"graphics/factions/neutral.png",
+	"crest":"graphics/factions/crest_neutral.png",
+	"shipNamePrefix":"",
+	"description":"Armed formations raised in secret by underground movements. They hold no territory and answer only to the networks that trained them.",
+	"showInIntelTab":false,
+	"names":{
+		"modern":1,
+		"world":1,
+		"future":1
+	},
+	"portraits":{
+	},
+	"music":{
+		"theme":"music_none",
+		"market_neutral":"music_none",
+		"market_hostile":"music_none",
+		"market_friendly":"music_none",
+		"encounter_neutral":"music_none",
+		"encounter_hostile":"music_none",
+		"encounter_friendly":"music_none"
+	}
+}

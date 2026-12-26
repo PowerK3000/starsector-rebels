@@ -1,0 +1,12 @@
+{
+  "masterVersionFile": "https://raw.githubusercontent.com/PowerK3000/starsector-rebels/main/rebels.version",
+  "modName": "Starsector: Rebels",
+  "modVersion": {
+    "major": 0,
+    "minor": 3,
+    "patch": 0
+  },
+  "starsectorVersion": "0.98.5a-RC10",
+  "directDownloadURL": "https://github.com/PowerK3000/starsector-rebels/releases/download/v0.3.0/Rebels-0.3.0.zip",
+  "changelogURL": "https://raw.githubusercontent.com/PowerK3000/starsector-rebels/main/CHANGELOG.md"
+}

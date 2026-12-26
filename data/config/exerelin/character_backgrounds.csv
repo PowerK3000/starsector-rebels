@@ -1,0 +1,2 @@
+id,name,shortDescription,longDescription,order,iconPath,plugin
+rebels_insurgent,Former Insurgent,"You fought in a rising that failed, and got away. Some of the people you fought beside are still there.","You start with a cell on a world that dislikes its government, twenty marines who followed you out and a hold with some heavy armaments in it. The government there has not forgotten your name.",200,graphics/icons/missions/jailbreak.png,upa.Insurgent

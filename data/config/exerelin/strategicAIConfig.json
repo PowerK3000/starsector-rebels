@@ -1,0 +1,18 @@
+{
+  "concerns": {
+    "rebels_formerRulers": {
+      "name": "Former Rulers",
+      "desc": "Our former rulers, $theOtherFaction, want us back. $TheFaction $factionIsOrAre wary of them too. We should stand together.",
+      "classPath": "upa.FormerRulersConcern",
+      "tags": ["diplomacy", "canDiplomacy", "diplomacy_positive", "canCoalition"],
+      "module": "DIPLOMATIC"
+    },
+    "rebels_lostWorld": {
+      "name": "Breakaway World",
+      "desc": "$market (size $size) broke away from us and now answers to $theFaction. It must be brought back under our rule.",
+      "classPath": "upa.LostWorldConcern",
+      "tags": ["military", "market", "canInvade", "canDeclareWar", "canTransferMarket", "trait_irredentist"],
+      "module": "MILITARY"
+    }
+  }
+}

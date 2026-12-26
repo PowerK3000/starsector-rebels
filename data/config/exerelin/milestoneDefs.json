@@ -1,0 +1,39 @@
+{
+	"milestones":{
+		"rebels_firstCell":{
+			"name":"Three People in a Room",
+			"desc":"Found a rebel cell.",
+			"points":1,
+			"order":60,
+			"image":"graphics/icons/missions/jailbreak.png",
+		},
+		"rebels_firstJob":{
+			"name":"No Questions",
+			"desc":"Finish a job for a cell leader.",
+			"points":1,
+			"order":61,
+			"image":"graphics/icons/missions/smuggle.png",
+		},
+		"rebels_orbit":{
+			"name":"Everything That Flies",
+			"desc":"Have a cell on a world whose rebels take its station.",
+			"points":1,
+			"order":62,
+			"image":"graphics/icons/markets/orbital_station.png",
+		},
+		"rebels_liberator":{
+			"name":"The Palace Is Empty",
+			"desc":"Lead a movement to victory.",
+			"points":2,
+			"order":63,
+			"image":"graphics/icons/cargo/marine.png",
+		},
+		"rebels_nation":{
+			"name":"A New Flag",
+			"desc":"Lead a world to independence as a nation of its own.",
+			"points":2,
+			"order":64,
+			"image":"graphics/icons/missions/extraction.png",
+		},
+	},
+}

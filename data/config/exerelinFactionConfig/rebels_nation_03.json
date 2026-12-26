@@ -1,0 +1,16 @@
+{
+  "playableFaction": true,
+  "startingFaction": false,
+  "enabledByDefault": false,
+  "corvusCompatible": false,
+  "noHomeworld": true,
+  "marketSpawnWeight": 0,
+  "useStrategicAI": true,
+  "disableDiplomacy": false,
+  "canInvade": true,
+  "alignments": {
+    "diplomatic": 0.5
+  },
+  "diplomacyTraits": [],
+  "allowRandomDiplomacyTraits": false
+}

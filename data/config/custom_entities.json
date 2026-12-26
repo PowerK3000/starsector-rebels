@@ -1,0 +1,68 @@
+{
+  "upa_station": {
+    "defaultName": "Sanctuary",
+    "defaultRadius": 85,
+    "customDescriptionId": "orbital_station_default",
+    "interactionImage": "graphics/illustrations/orbital.jpg",
+    "icon": "graphics/icons/station1.png",
+    "iconWidth": 28,
+    "iconHeight": 28,
+    "sprite": "graphics/stations/station_hightech1.png",
+    "spriteWidth": 132,
+    "spriteHeight": 160,
+    "renderShadow": true,
+    "useLightColor": true,
+    "showInCampaign": true,
+    "showIconOnMap": true,
+    "showNameOnMap": true,
+    "tags": [
+      "station",
+      "has_interaction_dialog"
+    ],
+    "layers": [
+      "STATIONS"
+    ]
+  },
+  "reb_archive": {
+    "defaultName": "Domain survey recorder",
+    "defaultRadius": 19,
+    "customDescriptionId": "orbital_station_default",
+    "interactionImage": "graphics/illustrations/orbital.jpg",
+    "icon": "graphics/icons/station1.png",
+    "iconWidth": 28,
+    "iconHeight": 28,
+    "sprite": "graphics/stations/station_hightech1.png",
+    "spriteWidth": 32,
+    "spriteHeight": 38,
+    "renderShadow": true,
+    "useLightColor": true,
+    "showInCampaign": true,
+    "showIconOnMap": true,
+    "showNameOnMap": true,
+    "tags": [],
+    "layers": [
+      "STATIONS"
+    ]
+  },
+  "reb_wreck": {
+    "defaultName": "Silent orbital habitat",
+    "defaultRadius": 85,
+    "customDescriptionId": "orbital_station_default",
+    "interactionImage": "graphics/illustrations/orbital.jpg",
+    "icon": "graphics/icons/station1.png",
+    "iconWidth": 28,
+    "iconHeight": 28,
+    "sprite": "graphics/stations/station_hightech1.png",
+    "spriteWidth": 132,
+    "spriteHeight": 160,
+    "renderShadow": true,
+    "useLightColor": true,
+    "showInCampaign": true,
+    "showIconOnMap": true,
+    "showNameOnMap": true,
+    "tags": [],
+    "layers": [
+      "STATIONS"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "upa_rebels",
+  "name": "Starsector: Rebels",
+  "version": "0.3.0",
+  "author": "PowerK3000",
+  "description": "Worlds can turn on the factions that rule them. Movements organize underground, civil wars build to a battle for the planet, and worlds that win become new nations. Back a side or start your own. Needs a new campaign.",
+  "gameVersion": "0.98.5a-RC10",
+  "dependencies": [
+    {
+      "id": "nexerelin",
+      "name": "Nexerelin"
+    }
+  ],
+  "jars": [
+    "jars/Rebels.jar"
+  ],
+  "modPlugin": "upa.Rebels"
+}
