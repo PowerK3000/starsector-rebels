@@ -8,7 +8,6 @@
 - **Marines and heavy weapons count.** In an uprising they fight as their own columns at Nexerelin's strength, and survivors come home as what they were. A heavy weapon needs two marines to crew it.
 - **A smuggling port.** The Smugglers' Dock and Ghost Port bring in recruits and supplies, share spare supplies between sister networks, and raise exposure. The port looks different on a planet and in space.
 - **A guide in the Codex.** Ten pages explain Loyalty, the underground, raids, the final battle, the war in space and everything else.
-- **Radio.** Fly into a system at war and you may catch a government or rebel broadcast.
 - **Contacts.** A Cell Leader you finish a job for can become one of your contacts.
 - **Stations too.** An underground on a station opens the same colony screen as one on a planet.
 - **Supplies matter.** A supply arms six fighters at every Depot level. Armed shows how many of your fighters could march today.

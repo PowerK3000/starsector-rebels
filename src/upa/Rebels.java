@@ -121,7 +121,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     List<MarketAPI> all=new ArrayList<>(sector().getEconomy().getMarketsCopy());
     all.sort(Comparator.comparing(MarketAPI::getId));return all;
  }
- public void onApplicationLoad()throws Exception{p=new Model(Global.getSettings().loadJSON("data/config/upa.json","upa_rebels"));Art.applySpecs();if(p.on("nations"))Art.loadNations();SupplyMovement.register();WarNews.load();Talk.load();Radio.load();}
+ public void onApplicationLoad()throws Exception{p=new Model(Global.getSettings().loadJSON("data/config/upa.json","upa_rebels"));Art.applySpecs();if(p.on("nations"))Art.loadNations();SupplyMovement.register();WarNews.load();Talk.load();}
  /**
   * Pushes the fighter-pool knobs into Muster: fairFight from upa.json and Nex's ground-battle garrison multiplier,
   * so the rebel pool scales with the same garrisons Nex will field. Run at game load rather than application load,
@@ -210,7 +210,6 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
  @Override public void onGameSaveFailed(){if(arms!=null)arms.wiped();}
  public void advance(float dt){
     if(sector().isInNewGameAdvance())return;
-    Radio.advance();
     days+=sector().getClock().convertToDays(dt);
     if(p.on("hq"))charge.advance(dt,days>=1);
     if(days<1)return;days%=1;

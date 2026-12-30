@@ -77,8 +77,6 @@ Call with your transponder off: a fleet that is hostile to the world and broadca
 
 **Contacts.** Finish a job for a Cell Leader and you can develop them as a contact, which uses one of the base game's contact slots. The game tells you when they have work. Suspending the contact stops the work until you resume it.
 
-**Radio.** Fly into a system at war and you may hear a government or rebel broadcast; neither side is a reliable source.
-
 **Rumors.** In bars within 15 light-years of a war you may meet a deserter with guard rosters, a clerk with a convoy's schedule, somebody recruiting marines, a naval officer who wants to change sides, or an engineer selling ship plans. You can also report them.
 
 **Governments remember.** Shipments, raids, jobs and black-market aid all count against you with the government you hurt. After a few months of steady help it sends a fleet after you. It forgets slowly.
