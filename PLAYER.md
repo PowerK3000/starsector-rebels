@@ -98,7 +98,7 @@ Call with your transponder off: a fleet that is hostile to the world and broadca
 
 **Unmarked Cargo** is contraband with clean paperwork, at about 250 credits a crate. Every faction bans it. Pirate worlds, free ports and worlds with Stability below 4 pack most of it, larger worlds want it, and smugglers carry it between them. You can buy it on black markets and sell it two ways:
 
-- **The open market** takes it on the strength of its papers and pays about 25% more than the black market, tariff included. Half the sale counts toward the port's suspicion of you.
+- **The open market** never sells it, not even in a free port, but takes it on the strength of its papers and pays about 25% more than the black market, tariff included. Half the sale counts toward the port's suspicion of you.
 - **The black market** pays less, and only a quarter of the sale counts.
 
 A port that sold you crates on either market in the last 60 days won't take any on its open market: carry them somewhere else. Patrols look past the papers one time in four. If one finds crates you lose them, and a further 3 points of standing with that faction.

@@ -167,7 +167,7 @@ final class Gunmen {
             float level=now().level();
             heading(t,rank(level)+" Gunmen");
             t.addPara(level<PersonnelRank.REGULAR.threshold
-                ?"These gunmen are mostly new hires. They can shoot, and they would like to know when they get paid."
+                ?"These gunmen are recent hires. Most have handled a weapon before, but few have taken part in a planetside operation."
                 :"These gunmen have been on several of your operations and came back from all of them. They have started to look after their equipment, and even each other.",10);
             t.addPara("It takes two of them to do the work of one marine. A rebel cell will take them in as Insurgents.",10);
             MutableStat effects=new MutableStat(1);

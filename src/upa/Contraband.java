@@ -88,6 +88,9 @@ final class Contraband {
 
         @Override public void reportPlayerOpenedMarketAndCargoUpdated(MarketAPI m){
             // After the shops are stocked: the open market takes crates from you and never offers any.
+            // A free port bans nothing, so the game stocks its open shelf with them like any other good.
+            if(m!=null)for(SubmarketAPI sub:m.getSubmarketsCopy())
+                if(sub.getPlugin()!=null&&sub.getPlugin().isOpenMarket())sub.getCargo().removeCommodity(ID,sub.getCargo().getCommodityQuantity(ID));
             if(m!=null&&m.isIllegal(ID)&&!m.getMemoryWithoutUpdate().getBoolean(BOUGHT))fool(m.getFaction());
         }
         private void unprice(){

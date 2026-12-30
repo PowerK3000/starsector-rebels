@@ -172,10 +172,10 @@ final class CouncilTooltips {
         var rank=com.fs.starfarer.api.impl.PlayerFleetPersonnelTracker.PersonnelRank.getRankForXP(drill);
         Gunmen.heading(t,rank.name+" Insurgents");
         t.addPara(switch(rank){
-            case REGULAR->"These Insurgents have finished basic training, most of it in a cellar. Few of them have fired at anything that fires back.";
-            case EXPERIENCED->"These Insurgents have been on a few raids. They know the routes, the signals, and when to leave.";
-            case VETERAN->"These Insurgents have fought the garrison more than once and are still here. New recruits are told to stand where they stand.";
-            case ELITE->"These Insurgents have been fighting longer than most of the soldiers sent after them. The government has stopped calling them amateurs.";
+            case REGULAR->"These Insurgents are local volunteers with basic weapons training and little experience of combat.";
+            case EXPERIENCED->"These Insurgents have taken part in several raids and can operate without close supervision.";
+            case VETERAN->"These Insurgents are veterans of repeated fighting against the garrison, and are often put in charge of newer recruits.";
+            case ELITE->"These Insurgents are among the most capable fighters in the movement, able to match professional soldiers on familiar ground.";
         },10f);
         t.addPara("Each one is worth %s of a marine. A Training Center raises that up to a point. After that it takes raids and battles.",6f,hl,
             Math.round(100*Personnel.worth(drill))+"%");
