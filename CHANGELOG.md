@@ -3,7 +3,7 @@
 ## 0.3.0 | First public release
 
 - **Agents run networks.** A new cell takes your orders. An agent who stays on the world with Run the Local Network lets it run itself.
-- **Small arms.** Black markets sell crated rifles for cells that have few marines; one crate arms six fighters.
+- **Small arms.** A new trade good: crated rifles, made by heavy industry, bought by garrisons and smuggled where they are banned. One crate arms six rebel fighters.
 - **Your movement's window.** The faction window that opens with your first cell asks for a movement name.
 - **Marines and heavy weapons count.** In an uprising they fight as their own columns at Nexerelin's strength, and survivors come home as what they were. A heavy weapon needs two marines to crew it.
 - **A smuggling port.** The Smugglers' Dock and Ghost Port bring in recruits and supplies, share spare supplies between sister networks, and raise exposure. The port looks different on a planet and in space.

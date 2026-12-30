@@ -134,6 +134,9 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     if(!Muster.configure(fair,mult))
         Global.getLogger(Rebels.class).warn("Rebels: invalid fairFight "+fair+" or Nex garrison multiplier "+mult+"; using defaults");
  }
+ private transient ArmsTrade.Keeper arms;
+ /** Before the game runs its opening months, so the first shops the player sees already carry rifles. */
+ @Override public void onNewGameAfterEconomyLoad(){ArmsTrade.reconcile();}
  @Override public void onNewGame(){
         if(exerelin.campaign.ExerelinSetupData.getInstance().corvusMode)return;
         // UAF also ships this CSV row. Override only the original, after spreadsheet merging.
@@ -159,8 +162,8 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     sector().getListenerManager().addListener(new Outsiders(),true);
     sector().addTransientScript(this);
     sector().addTransientListener(new Fronts());
-    // Transient, like Fronts: the black market's rifle stock is kept in the save, the listener is not.
-    sector().getListenerManager().addListener(new SmallArms(),true);
+    arms=new ArmsTrade.Keeper();
+    sector().addTransientScript(arms);
     charge=new Sanctuary.Charge();
     Sanctuary.staff(Sanctuary.home());
     tune();
@@ -203,6 +206,8 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     try{ShadowColony.beforeSave();}
     catch(RuntimeException ex){Global.getLogger(Rebels.class).error("Rebels: could not sweep underground ghosts before saving",ex);}
  }
+ @Override public void afterGameSave(){if(arms!=null)arms.wiped();}
+ @Override public void onGameSaveFailed(){if(arms!=null)arms.wiped();}
  public void advance(float dt){
     if(sector().isInNewGameAdvance())return;
     Radio.advance();
@@ -217,6 +222,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     Founding.adopt();
     OldCell.check();
     if(founded())Logistics.observeTrade();
+    ArmsTrade.reconcile();
     for(MarketAPI m:markets()){
         Concord.reconcile(m,RebellionIntel.getOngoingEvent(m));
         Politics v=data().worlds.get(m.getId());

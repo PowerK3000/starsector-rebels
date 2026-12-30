@@ -85,7 +85,7 @@ Call with your transponder off: a fleet that is hostile to the world and broadca
 
 ## Small arms
 
-**Small Arms** are crated rifles, sold on black markets at 100 credits a crate and restocked once a month. A Cell Leader takes them into the network's supplies, where one crate arms six fighters. A gun run for a network with fewer than 50 marines asks for small arms instead of heavy armaments.
+**Small Arms** are crated rifles, traded across the Sector like any other good, at about 100 credits a crate. Heavy Industry and Orbital Works make them, and military bases, ground defenses and larger populations buy them. They are on the open market where they are legal, on military markets, and only on the black market of a faction that bans heavy armaments. They also turn up in salvage and freighter holds. A Cell Leader takes them into the network's supplies, where one crate arms six fighters. A gun run for a network with fewer than 50 marines asks for small arms instead of heavy armaments.
 
 ## Black-market trade
 

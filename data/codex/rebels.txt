@@ -46,7 +46,7 @@ One supply arms six fighters. A heavy weapon needs two marines. Fighters without
 
 A new network takes your orders: you choose what it builds and bring its supplies. To have it do both by itself, send an agent to the world and give them {{color:h|Run the Local Network}}. It runs itself while the agent holds that order. The old cell of a former insurgent already runs itself; if you take {{color:h|direct control}}, handing it back takes an agent.
 
-{{color:h|Small arms}} are rifles sold on black markets. A crate becomes one supply and arms six fighters.
+{{color:h|Small arms}} are rifles, made by heavy industry and sold wherever arms are legal. Where they are banned, try the black market. A crate becomes one supply and arms six fighters.
 END
 
 BEGIN rebels_raids|Raids
