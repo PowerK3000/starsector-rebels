@@ -178,6 +178,8 @@ public final class Underground {
     final String market, movement;
     // Balances. Written only by Ledger.
     int credits, supplies, kits;
+    /** Crates of small arms waiting for recruits. Zero in older saves. */
+    int rifles;
     /** Kits with the crews in the field; the weapons that survive come back to kits. */
     int fieldKits;
     final Personnel personnel=new Personnel();
@@ -888,7 +890,9 @@ public final class Underground {
     private static String opening(String cause){
         switch(cause==null?"":cause){
             case "counterinsurgency": return "The security services raided the network.";
+            case "informer": return "One of the Gunmen we hired was reporting to the police.";
             case "informant": return "An outside agent told the security services where our cells were.";
+            case "search": return "Somebody gave the police the right address, and helped them look.";
             case "crackdown": return "Some of our cells were caught in the government crackdown.";
             case "backfired": return "The government cracked down on the district, but people were angry enough to hide most of ours.";
             case "audit": return "The new government's security audit turned up part of the network.";

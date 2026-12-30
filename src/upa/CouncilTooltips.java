@@ -165,6 +165,22 @@ final class CouncilTooltips {
         }
     }
 
+    /** The good's own description, then what this cell's Insurgents have become, the way marines are described. */
+    private static void insurgents(TooltipMakerAPI t,Underground u,Color hl){
+        t.addPara(com.fs.starfarer.api.Global.getSettings().getDescription("upa_insurgents",com.fs.starfarer.api.loading.Description.Type.RESOURCE).getText1(),10f);
+        float drill=u.personnel.drill;
+        var rank=com.fs.starfarer.api.impl.PlayerFleetPersonnelTracker.PersonnelRank.getRankForXP(drill);
+        Gunmen.heading(t,rank.name+" Insurgents");
+        t.addPara(switch(rank){
+            case REGULAR->"These Insurgents have finished basic training, most of it in a cellar. Few of them have fired at anything that fires back.";
+            case EXPERIENCED->"These Insurgents have been on a few raids. They know the routes, the signals, and when to leave.";
+            case VETERAN->"These Insurgents have fought the garrison more than once and are still here. New recruits are told to stand where they stand.";
+            case ELITE->"These Insurgents have been fighting longer than most of the soldiers sent after them. The government has stopped calling them amateurs.";
+        },10f);
+        t.addPara("Each one is worth %s of a marine. A Training Center raises that up to a point. After that it takes raids and battles.",6f,hl,
+            Math.round(100*Personnel.worth(drill))+"%");
+    }
+
     private void write(TooltipMakerAPI t,Tile tile,int stock){
         Underground u=ShadowColony.books(ghost);
         t.addTitle(tile==Tile.STORES&&stock>=0&&u!=null
@@ -184,7 +200,14 @@ final class CouncilTooltips {
                         if(n.committed>0)t.addPara("%s more fighters are in the field. Survivors come back to the reserve when the fighting ends.",6f,hl,
                             String.format("%,d",n.committed));
                     }
-                    case 1->t.addPara("Trained here or handed over by your fleet. In an uprising one marine is worth about 3 militia. It takes two to crew a heavy weapon.",10f);
+                    case 1->t.addPara("Handed over by your fleet, and here for good. In an uprising one marine is worth about 3 militia. It takes two to crew a heavy weapon.",10f);
+                    case 4->insurgents(t,u,hl);
+                    case 5->{
+                        t.addPara("Each crate turns %s recruits into Insurgents, a few more every month, with or without a Training Center.",10f,hl,
+                            String.valueOf(RaidBooks.ARMED_PER_CRATE));
+                        t.addPara("At most %s of the reserve can be armed this way. The Training Center raises that.",6f,hl,
+                            Math.round(100*RaidBooks.RIFLED*(1+u.level(Facility.TRAINING)))+"%");
+                    }
                     case 2->{
                         t.addPara("Each one needs two marines to crew it. Without a crew it stays in the store.",10f);
                         t.addPara("These belong to the network. Heavy armaments you hand over become its heavy weapons. Hand over more through the Cell Leader in the comm directory.",6f);
@@ -224,7 +247,7 @@ final class CouncilTooltips {
                 t.addPara("%s of %s fighters in reserve could march today (%s).",10f,hl,
                     String.valueOf(ready),String.valueOf(n.reserve),n.reserve<=0?"0%":Math.round(100f*ready/n.reserve)+"%");
                 quiet(t,hl);
-                t.addPara("%s militia, %s marines and %s crewed heavy weapons. In an uprising one marine is worth about 3 militia, and one crewed weapon about 19.",6f,hl,
+                t.addPara("%s militia, %s trained fighters and %s crewed heavy weapons. In an uprising one marine is worth about 3 militia, and one crewed weapon about 19.",6f,hl,
                     String.valueOf(f.militia()),String.valueOf(f.marines()),String.valueOf(f.weapons()));
                 if(unarmed>0)t.addPara("%s more supplies would arm the other %s.",6f,bad,String.valueOf(more),String.valueOf(unarmed));
                 if(n.committed>0)t.addPara("%s more are already in the field.",6f,hl,String.valueOf(n.committed));

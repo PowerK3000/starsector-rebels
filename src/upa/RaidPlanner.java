@@ -58,12 +58,17 @@ public final class RaidPlanner {
         TextPanelAPI text=dialog.getTextPanel();
         text.addPara("A third of our armed fighters would go: "+party(f)+". The rest stay to protect the network. "
             +"Raid effectiveness against the guards at one site is %s.",Misc.getHighlightColor(),percent(plan.effectiveness()));
-        if(plan.teams()<=0)return "Below "+percent(RaidRules.FAILS)+" no team would get through. We need more fighters, marines or heavy weapons.";
+        if(plan.teams()<=0)return "Below "+percent(RaidRules.FAILS)+" no team would get through. We need more fighters, Insurgents or heavy weapons.";
         List<GroundRaidObjectivePlugin> targets=targets(m,u);
         if(targets.isEmpty())return "There is nothing here worth raiding. Every industry is already down.";
         Picker picker=new Picker(m,u,turn,plan,text,picked,cancelled);
         dialog.showGroundRaidTargetPicker("Select raid objectives","Select",m,targets,picker);
         sector().addTransientScript(new Labels(picker));
+        Personnel n=u.personnel;int trained=Math.max(1,n.insurgents+n.regulars());
+        float each=f.marines()/(float)trained;
+        var worth=RaidRules.Units.STOCK;
+        TeamIcons.show(List.of(new TeamIcons.Kind(Commodities.CREW,f.militia()*worth.militia()),new TeamIcons.Kind("upa_insurgents",n.insurgents*each*Personnel.worth(n.drill)),
+            new TeamIcons.Kind(Commodities.MARINES,n.regulars()*each),new TeamIcons.Kind(Commodities.HAND_WEAPONS,f.weapons()*worth.weaponAttack())),plan.teams(),null);
         return null;
     }
     /** Launches what was picked. Everything is checked again, because only this moment counts. */
@@ -92,11 +97,11 @@ public final class RaidPlanner {
         for(Industry i:Sabotage.targets(m))all.add(new Target(m,i,false,0));
         return all;
     }
-    /** "120 militia, 30 marines and 8 heavy weapons", without the kinds that are not there. */
+    /** "120 militia, 30 trained fighters and 8 heavy weapons", without the kinds that are not there. */
     static String party(RaidRules.Force f){
         List<String> parts=new ArrayList<>();
         if(f.militia()>0)parts.add(String.format("%,d militia",f.militia()));
-        if(f.marines()>0)parts.add(String.format("%,d ",f.marines())+(f.marines()==1?"marine":"marines"));
+        if(f.marines()>0)parts.add(String.format("%,d ",f.marines())+(f.marines()==1?"trained fighter":"trained fighters"));
         if(f.weapons()>0)parts.add(String.format("%,d ",f.weapons())+(f.weapons()==1?"heavy weapon":"heavy weapons"));
         return parts.isEmpty()?"nobody":Misc.getAndJoined(parts);
     }

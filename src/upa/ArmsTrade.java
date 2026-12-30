@@ -54,11 +54,19 @@ final class ArmsTrade {
             // The underground screen's industries are a display, not an economy.
             if(!(i instanceof BaseIndustry ind)||ind.getId()==null||ind.getId().startsWith("upa_u_"))continue;
             int supply=supplyOf(ind,m.getSize()), demand=demandOf(ind,m.getSize());
-            if(now(ind.getSupply(SmallArms.ID).getQuantity())!=supply){ind.supply(SOURCE,SmallArms.ID,supply,WHY);changed=true;}
-            if(now(ind.getDemand(SmallArms.ID).getQuantity())!=demand){ind.demand(SOURCE,SmallArms.ID,demand,WHY);changed=true;}
+            changed|=put(ind,SmallArms.ID,supply,demand);
         }
-        if(!changed)return;
-        CommodityOnMarketAPI c=m.getCommodityData(SmallArms.ID);
+        if(changed)refresh(m,SmallArms.ID);
+    }
+    /** Writes one good's quantities on an industry. True when anything changed. */
+    static boolean put(BaseIndustry ind,String good,int supply,int demand){
+        boolean changed=false;
+        if(now(ind.getSupply(good).getQuantity())!=supply){ind.supply(SOURCE,good,supply,WHY);changed=true;}
+        if(now(ind.getDemand(good).getQuantity())!=demand){ind.demand(SOURCE,good,demand,WHY);changed=true;}
+        return changed;
+    }
+    static void refresh(MarketAPI m,String good){
+        CommodityOnMarketAPI c=m.getCommodityData(good);
         if(c!=null)c.updateMaxSupplyAndDemand();
     }
     /** Every market, each day and on load, so new colonies and new industries join the trade by themselves. */
@@ -66,7 +74,8 @@ final class ArmsTrade {
         // Whoever bans Heavy Armaments bans rifles: mods and new nations included, with no list to keep.
         for(FactionAPI f:sector().getAllFactions())
             if(f.isIllegal(Commodities.HAND_WEAPONS)&&!f.isIllegal(SmallArms.ID))f.makeCommodityIllegal(SmallArms.ID);
-        for(MarketAPI m:sector().getEconomy().getMarketsCopy())if(!ShadowColony.isGhost(m))stock(m);
+        Contraband.ban();
+        for(MarketAPI m:sector().getEconomy().getMarketsCopy())if(!ShadowColony.isGhost(m)){stock(m);Contraband.stock(m);Gunmen.stock(m);}
     }
     /**
      * The game empties every industry's lists before a save and refills only its own goods after it, and again on load,

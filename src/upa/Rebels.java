@@ -54,6 +54,8 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     ArrayList<String> touched;
     /** How much each government holds against the player for helping its rebels. Null in older saves; Wrath creates it. */
     Map<String,Float> wrath;
+    /** The player's hired Gunmen and what they have learned. Null in older saves; Gunmen creates it. */
+    Gunmen.Band gunmen;
     void note(String s){news.add(0,"Month "+turn+"  "+s);if(news.size()>24)news.remove(news.size()-1);}
  }
  static SectorAPI sector(){return Global.getSector();}
@@ -61,7 +63,12 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
  static boolean founded(){return data()!=null&&data().name!=null&&!data().name.isEmpty();}
  static MemoryAPI mem(MarketAPI m){return m.getMemoryWithoutUpdate();}
  static void say(String s){sector().getCampaignUI().addMessage("Rebels - "+s);}
- static boolean protectedSystem(StarSystemAPI sys){
+ /**
+  * Systems the base game's story needs. The setting opens them to rebellions and what comes with those; worlds the base
+  * game itself marks as story critical stay out of it either way.
+  */
+ static boolean protectedSystem(StarSystemAPI sys){return sys==null||p.on("storyWorlds")&&storySystem(sys);}
+ static boolean storySystem(StarSystemAPI sys){
     if(sys==null)return true;
     for(String id:RESERVED){MarketAPI m=sector().getEconomy().getMarket(id);if(m!=null&&m.getStarSystem()==sys)return true;}
     return false;
@@ -78,7 +85,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
  static boolean eligible(MarketAPI m){
     return p.on("movement")&&m!=null&&m.isInEconomy()&&!m.isHidden()&&m.getSize()>=3&&m.getPrimaryEntity()!=null
      &&m.getStarSystem()!=null&&m.getStarSystem().getHyperspaceAnchor()!=null&&!m.isPlayerOwned()&&!m.getFaction().isPlayerFaction()
-     &&!RESERVED.contains(m.getId())&&!protectedSystem(m.getStarSystem())&&!Misc.isStoryCritical(m)
+     &&!protectedSystem(m.getStarSystem())&&!Misc.isStoryCritical(m)
      &&!Arrays.asList(p.cfg.optString("excluded").split(" ")).contains(m.getFactionId())
      &&!m.hasCondition(Conditions.DECIVILIZED)&&!NexUtilsFaction.isPirateFaction(m.getFactionId())
      &&NexUtilsMarket.shouldTargetForInvasions(m,0);
@@ -135,6 +142,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
         Global.getLogger(Rebels.class).warn("Rebels: invalid fairFight "+fair+" or Nex garrison multiplier "+mult+"; using defaults");
  }
  private transient ArmsTrade.Keeper arms;
+ private transient Contraband.Papers papers;
  /** Before the game runs its opening months, so the first shops the player sees already carry rifles. */
  @Override public void onNewGameAfterEconomyLoad(){ArmsTrade.reconcile();}
  @Override public void onNewGame(){
@@ -164,6 +172,13 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     sector().addTransientListener(new Fronts());
     arms=new ArmsTrade.Keeper();
     sector().addTransientScript(arms);
+    papers=new Contraband.Papers();
+    sector().addTransientListener(papers);sector().addTransientScript(papers);
+    sector().getListenerManager().addListener(papers,true);
+    var hired=new Gunmen.Keeper();
+    sector().addTransientListener(hired);sector().addTransientScript(hired);
+    sector().getListenerManager().addListener(hired,true);
+    sector().getGenericPlugins().addPlugin(hired,true);
     charge=new Sanctuary.Charge();
     Sanctuary.staff(Sanctuary.home());
     tune();
@@ -203,6 +218,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
   * before the game writes the sector. A failure is logged and the save proceeds: refusing to save would cost more.
   */
  @Override public void beforeGameSave(){
+    if(papers!=null)papers.expire();
     try{ShadowColony.beforeSave();}
     catch(RuntimeException ex){Global.getLogger(Rebels.class).error("Rebels: could not sweep underground ghosts before saving",ex);}
  }
@@ -276,10 +292,11 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
         // Political simulation waits for grace, but a conflict settled during it still has an aftermath.
         for(MarketAPI m:markets()){
             Politics v=s.worlds.get(m.getId());
-            if(v!=null&&target(m)){Underground.standDown(m,v);Underground.settlement(Underground.at(m),v,s.turn,s.rng);}
+            // A world's own clock stands still in these months, and the one delivery a month is counted by it.
+            if(v!=null&&target(m)){v.intervention=0;Underground.standDown(m,v);Underground.settlement(Underground.at(m),v,s.turn,s.rng);}
         }
         if(p.on("alliance")&&p.on("nations"))Alliance.month();
-        CellJob.announce();
+        CellJob.announce();GovJob.month();
         return;
     }
     long start=System.nanoTime();
@@ -392,7 +409,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
         Raids.month(m,v,s.turn);
     }
     if(p.on("alliance")&&p.on("nations"))Alliance.month();
-    CellJob.announce();
+    CellJob.announce();GovJob.month();
     Global.getLogger(Rebels.class).info("Rebels month "+s.turn+" active "+active+" elapsed us "+(System.nanoTime()-start)/1000);
  }
  /** Sole settlement entry for a conflict decided on the ground. False when another path already closed it. */

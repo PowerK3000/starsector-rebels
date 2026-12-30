@@ -2,6 +2,17 @@
 
 ## 0.3.0 | First public release
 
+- **Unmarked Cargo.** A new illegal good that smugglers carry between lawless worlds and rich ones. Buy it on a black market, then sell it on another port's open market for more, or on its black market for less suspicion. Each market shows its own price.
+- **Gunmen.** Hired fighters sold in most ports, worth half a marine each. Take them on raids, use them in ground battles, or hand them to a Cell Leader.
+- **They look the part.** Gunmen and Insurgents stack in the hold like marines do, and Gunmen change into black once they are Experienced.
+- **The raid screen shows who is going.** Gunmen, Insurgents and marines each have their own icon there, and the raid plan says how many Gunmen it may cost.
+- **Insurgents.** The rebels' trained fighters. Networks make them from militia with Training Centers, small arms or Gunmen. They have ranks, like marines.
+- **Small arms go to recruits.** Crates handed to a network have their own rack, and each one turns six militia into Insurgents.
+- **The Commissioner for Public Order.** A world with a rebellion gets one in its comm directory. They have one job a month and can become a contact: Safe House, State's Witness, Guard the Transport, The Supplier, The Plant, The Ringleader, Hearts and Minds.
+- **Governments talk like themselves.** The Hegemony, Tri-Tachyon, the Church and the League each put things their own way.
+- **Eight jobs from Cell Leaders.** They include The Payroll, Loud and Clear, Dead Drop and The Hunter. Cell Leaders also have more ways to ask.
+- **A new job screen.** Jobs are offered the way the base game's contacts do it, with the target on the map.
+- **Protect story worlds.** A new setting, on by default, for the systems the main story needs.
 - **Agents run networks.** A new cell takes your orders. An agent who stays on the world with Run the Local Network lets it run itself.
 - **Small arms.** A new trade good: crated rifles, made by heavy industry, bought by garrisons and smuggled where they are banned. One crate arms six rebel fighters.
 - **Your movement's window.** The faction window that opens with your first cell asks for a movement name.
@@ -11,7 +22,7 @@
 - **Contacts.** A Cell Leader you finish a job for can become one of your contacts.
 - **Stations too.** An underground on a station opens the same colony screen as one on a planet.
 - **Supplies matter.** A supply arms six fighters at every Depot level. Armed shows how many of your fighters could march today.
-- **Facilities produce.** Training Centers turn militia into marines each month, and the Hidden Arsenal makes heavy weapons.
+- **Facilities produce.** Training Centers turn militia into Insurgents each month, and the Hidden Arsenal makes heavy weapons.
 - **Raids.** Rebels raid industries and the government raids facilities, by the base game's own raid rules. Run a network directly and you can plan its raids with the Cell Leader. Raids wear a garrison down over time, and a raided facility shows as shut on the underground screen. A network that runs itself waits for a fair chance before it raids.
 - **Garrison loyalty.** Loyalty is also the share of the garrison that will fight its own people, never less than a third. Winning a world's people over weakens the force sent against them. Invasions still meet the whole garrison.
 - **The final battle.** A war builds to one announced, decisive battle. Strong rebels rise; weak ones are attacked in their own facilities, and you can join either side. Only a winning attacker ends the war. If the defender holds, Control shifts 20 points its way and the war isn't over.

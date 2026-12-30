@@ -261,6 +261,12 @@ final class UndergroundLabels implements EveryFrameScript {
         try{return DIALOG_PANEL.invoke(node) instanceof UIPanelAPI p?p:null;}
         catch(Throwable t){rethrowFatal(t);warnOnce("contents","reading a dialog's contents",t);return null;}
     }
+    /** The rows of a table, which are not among its children either; empty for anything else. */
+    static List<?> rows(UIComponentAPI node){
+        if(TABLE_ROWS==null||TABLE_CLASS==null||!TABLE_CLASS.isInstance(node))return List.of();
+        try{return (List<?>)TABLE_ROWS.invoke(node);}
+        catch(Throwable t){rethrowFatal(t);warnOnce("rows","reading a table's rows",t);return List.of();}
+    }
     static UIPanelAPI root(){
         try{
             Object state=CURRENT_STATE.invoke(APP_INSTANCE.invoke());

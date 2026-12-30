@@ -34,7 +34,7 @@ public final class WardView {
         // the port what comes in from outside, Recruitment how fast the gap closes, Training how well they fight, Safe Houses how hidden.
         case SAFE_HOUSES -> "+4 cover, +25 percentage points of raid warning chance; the second level launches Broadswords and Warthogs in ground battles";
         case RECRUITMENT -> "+10 percentage points of the Depot's open places filled each month";
-        case TRAINING -> "5% of militia become marines each month, +15% damage in battle, 20% of casualties return to service";
+        case TRAINING -> "8% of recruits become Insurgents each month, +15% damage in battle, 20% of casualties return to service";
         case DEPOT -> "room for another third of the people willing to fight, and more supplies; the second level makes heavy weapons";
         case PORT -> "+50% recruits (+80% at the second level), more supplies each month, supplies shared with sister ports, more exposure";
         default -> "";

@@ -19,6 +19,9 @@ package upa;
  * - Marines in the field are counted in fieldMarines, a subset of committed in the same way, because marines fight in
  *   units of their own. Survivors come home as what they were. Saves from before that field load 0:
  *   whoever was in the field then comes home as militia, which is what those books promised.
+ * Insurgents. Recruits trained and armed on the world, and Gunmen who joined, are the insurgent part of marines: every
+ * rule for trained fighters covers both, and insurgents says how many of them were never real marines. They share one
+ * experience, drill (0 to 1), read as the base game's ranks. Saves from before load 0: whoever was trained stays a marine.
  * Old saves load marines as 0 (XStream leaves an absent int at 0): every reserve fighter reads as militia, which is
  * exactly what those books recorded.
  */
@@ -28,11 +31,19 @@ final class Personnel {
     int marines;
     /** Marine part of the field force: marines sent into a battle that has not ended. */
     int fieldMarines;
+    /** Insurgents among marines, and among fieldMarines. */
+    int insurgents, fieldInsurgents;
+    /** Average experience of the insurgents, 0 to 1. */
+    float drill;
+    /** What an Insurgent is worth in a fight against a marine's 1: new, and with every rank earned. A recruit is about .4. */
+    static final float GREEN=.6f, PROVEN=.95f;
+    static float worth(float drill){return GREEN+(PROVEN-GREEN)*Math.max(0,Math.min(1,drill));}
 
     boolean balanced(){
         return raised>=0&&reserve>=0&&committed>=0&&losses>=0&&demobilized>=0
             &&raised==reserve+committed+losses+demobilized
-            &&marines>=0&&marines<=reserve&&fieldMarines>=0&&fieldMarines<=committed;
+            &&marines>=0&&marines<=reserve&&fieldMarines>=0&&fieldMarines<=committed
+            &&insurgents>=0&&insurgents<=marines&&fieldInsurgents>=0&&fieldInsurgents<=fieldMarines&&drill>=0&&drill<=1;
     }
     /** The locally raised part of the reserve: everyone in it who did not arrive as a fleet marine. */
     int militia(){return Math.max(0,reserve-Math.max(0,marines));}
@@ -47,6 +58,37 @@ final class Personnel {
         marines+=got;
         return got;
     }
+    /** Fighters who arrive trained but are no marines, with the experience they bring. Returns the number accepted. */
+    int enlistInsurgents(int n,float experience){
+        int got=recruit(n);
+        season(got,experience);
+        marines+=got;insurgents+=got;
+        return got;
+    }
+    /** Real marines in the reserve. */
+    int regulars(){return Math.max(0,marines-insurgents);}
+    /** What the average trained fighter in the reserve is worth, a marine being 1. */
+    float skill(){return marines<=0||insurgents<=0?1:1-insurgents/(float)marines*(1-worth(drill));}
+    /** n newcomers with this experience join the insurgents: the average moves toward theirs. */
+    private void season(int n,float experience){
+        int all=insurgents+fieldInsurgents;
+        if(n>0)drill=Math.max(0,Math.min(1,(drill*all+Math.max(0,Math.min(1,experience))*n)/(all+n)));
+    }
+    /** Experience gained by some of the insurgents, spread over all of them. ceiling stops training short of what only fighting teaches. */
+    void learn(int who,float gain,float ceiling){
+        int all=insurgents+fieldInsurgents;
+        if(all<=0||who<=0||!(gain>0)||drill>=ceiling)return;
+        drill=Math.min(Math.min(1,ceiling),drill+gain*Math.min(who,all)/all);
+    }
+    /** Trained fighters leave the reserve, insurgents in proportion. Returns how many of them were insurgents. */
+    private int dismiss(int n){
+        int i=part(insurgents,marines,n);
+        marines-=n;insurgents-=i;return i;
+    }
+    /** Round half up of some x n / all: a part's share when n of all leave together. Never more than some, nor leaves more than fit. */
+    static int part(int some,int all,int n){
+        return n<=0||all<=0||some<=0?0:(int)((2L*some*n+all)/(2L*all));
+    }
     /** All or nothing: moves exactly n from the reserve into a battle, marines in proportion. */
     boolean commit(int n){
         if(n<=0||n>reserve)return false;
@@ -55,7 +97,7 @@ final class Personnel {
     /** All or nothing: moves exactly n into a battle, marinesSent of them marines. */
     boolean deploy(int n,int marinesSent){
         if(n<=0||n>reserve||marinesSent<0||marinesSent>Math.min(n,marines)||n-marinesSent>militia())return false;
-        marines-=marinesSent;fieldMarines+=marinesSent;
+        fieldInsurgents+=dismiss(marinesSent);fieldMarines+=marinesSent;
         reserve-=n;committed+=n;return true;
     }
     /**
@@ -66,7 +108,8 @@ final class Personnel {
         if(n<=0||n>committed||marinesBefore<0||marinesBefore<marines||marinesBefore>reserve+n)
             throw new IllegalStateException("undoCommit("+n+","+marinesBefore+") does not match the books: reserve "+reserve
                 +", committed "+committed+", marines "+marines);
-        fieldMarines-=marinesBefore-marines;
+        int back=marinesBefore-marines, ours=part(fieldInsurgents,fieldMarines,back);
+        fieldMarines-=back;fieldInsurgents-=ours;insurgents+=ours;
         committed-=n;reserve+=n;marines=marinesBefore;
     }
     /**
@@ -88,26 +131,32 @@ final class Personnel {
         committed-=n;reserve+=back;losses+=n-back;
         // Whoever stays in the field keeps fieldMarines within committed even if the caller's split is wrong.
         sent=Math.max(fieldMarines-committed,Math.max(0,Math.min(sent,Math.min(n,fieldMarines))));
-        fieldMarines-=sent;
-        marines+=Math.max(0,Math.min(marinesBack,Math.min(sent,back)));
+        int ours=part(fieldInsurgents,fieldMarines,sent);
+        fieldMarines-=sent;fieldInsurgents-=ours;
+        int trained=Math.max(0,Math.min(marinesBack,Math.min(sent,back))), alive=part(ours,sent,trained);
+        marines+=trained;insurgents+=alive;
+        learn(alive,BATTLE,1);
         return back;
     }
     /** Reserve personnel leave service without loss, for example after a reform settlement. Marines in proportion. */
     int demobilize(int n){
         n=Math.max(0,Math.min(n,reserve));
-        marines-=marineShare(n);
+        dismiss(marineShare(n));
         reserve-=n;demobilized+=n;return n;
     }
     /** Reserve personnel lost outside battle: arrests in a raid, desertion when unpaid. Marines in proportion. */
     int lose(int n){
         n=Math.max(0,Math.min(n,reserve));
-        marines-=marineShare(n);
+        dismiss(marineShare(n));
         reserve-=n;losses+=n;return n;
     }
-    /** Militia in the reserve finish marine training; the headcount does not change. Returns the number retrained. */
+    /** Experience a battle, and a raid, give those who come home. */
+    static final float BATTLE=.2f, RAID=.05f;
+    /** Militia in the reserve finish training and become Insurgents; the headcount does not change. Returns how many. */
     int promote(int n){
         n=Math.max(0,Math.min(n,militia()));
-        marines+=n;return n;
+        season(n,0);
+        marines+=n;insurgents+=n;return n;
     }
     /**
      * Losses of a raid, where the force that went is known man for man. The one outflow that is not proportional:
@@ -115,7 +164,7 @@ final class Personnel {
      */
     int fall(int militiaLost,int marinesLost){
         int a=Math.max(0,Math.min(militiaLost,militia())), b=Math.max(0,Math.min(marinesLost,Math.min(marines,reserve)));
-        marines-=b;reserve-=a+b;losses+=a+b;return a+b;
+        dismiss(b);reserve-=a+b;losses+=a+b;return a+b;
     }
     /**
      * Marines among n leaving the reserve (0 <= n <= reserve): round half up of marines x n / reserve, in long

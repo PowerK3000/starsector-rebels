@@ -1,4 +1,5 @@
 package upa;
+import com.fs.starfarer.api.characters.FullName;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CommDirectoryEntryAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
@@ -31,6 +32,8 @@ import java.util.List;
  */
 public final class Chair {
     static final String PREFIX="upa_chair_", POST="upa_underground_chair", FLAG="$upa_chair", FACTION="rebels_resistance", FACED="$upa_chair_faced";
+    /** How often a man leading a cell wears one of the two unused portraits. */
+    static final double UNSEEN=.15;
     private Chair(){}
 
     /** Stable per-market id. Keying on the market is what makes repeated syncs idempotent instead of stacking chairs. */
@@ -50,6 +53,7 @@ public final class Chair {
      */
     static void sync(MarketAPI m){
         if(m==null)return;
+        Commissioner.sync(m);
         try{
             List<PersonAPI> found=find(m);
             ContactIntel card=card(m);
@@ -155,6 +159,9 @@ public final class Chair {
             if(independent!=null){
                 PersonAPI face=independent.createRandomPerson(chair.getGender());
                 if(face!=null&&face.getPortraitSprite()!=null)chair.setPortraitSprite(face.getPortraitSprite());
+                // Two portraits the base game ships and never shows. Loaded by data/config/settings.json, never copied.
+                if(chair.getGender()==FullName.Gender.MALE&&Math.random()<UNSEEN)
+                    chair.setPortraitSprite(Global.getSettings().getSpriteName("rebels",Math.random()<.5?"face_fenius":"face_simisola"));
             }
             chair.getMemoryWithoutUpdate().set(FACED,true);
         }

@@ -1,6 +1,7 @@
 fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
 upa_nations,New nations,Boolean,TRUE,,Worlds that win independence become nations of their own.,,,Nations
 upa_alliance,The Alliance,Boolean,TRUE,,Free nations can join together against the powers they left.,,,Nations
+upa_storyWorlds,Protect story worlds,Boolean,TRUE,,"Keeps rebellions out of the systems the main story needs. Turn it off only if you have finished the story, or do not mind breaking it.",,,War
 upa_automatic,Movements without you,Boolean,TRUE,,Worlds organize and rise whether or not you have a cell there.,,,War
 upa_groundWar,Ground battles,Boolean,TRUE,,Uprisings are fought on the ground battle screen.,,,War
 upa_finalBattle,Final battle,Boolean,TRUE,,A war that reaches its end is decided in one battle for the planet.,,,War
@@ -20,7 +21,7 @@ upa_pirates,Pirates,Boolean,TRUE,,Pirates move in as a government loses control.
 upa_bounties,Pirate bounties,Boolean,TRUE,,A losing government pays others to deal with its pirates.,,,Space
 upa_mercenaries,Mercenaries,Boolean,TRUE,,Both sides can hire a mercenary company.,,,Space
 upa_sieges,Blockades,Boolean,TRUE,,The power that lost a world may blockade it.,,,Space
-upa_missions,Work from Cell Leaders,Boolean,TRUE,,Cell Leaders offer one job a month.,,,You
+upa_missions,Work from both sides,Boolean,TRUE,,Cell Leaders and government Commissioners each offer jobs. You can take one a month from each.,,,You
 upa_rumors,Rumors in bars,Boolean,TRUE,,People in bars near a war have something to sell.,,,You
 upa_vengeance,Governments remember,Boolean,TRUE,,Arm enough rebels and a fleet comes looking for you.,,,You
 upa_carriers,Carrier runs,Boolean,TRUE,,Your own carriers can strafe and bomb in any ground battle you join.,,,You

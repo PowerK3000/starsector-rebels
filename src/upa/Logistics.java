@@ -43,13 +43,13 @@ final class Logistics {
  // retireLegacyCompact() and migrate() and nothing sets it, so the hook could never pay. The joined field stays
  // because saves carry it; the remaining joined gates here and in Routes are inert until a ledger-backed compact.
  static boolean base(MarketAPI m){
-    return m!=null&&m.isPlayerOwned()&&m.getStarSystem()!=null&&!protectedSystem(m.getStarSystem())&&!Misc.isStoryCritical(m)
+    return m!=null&&m.isPlayerOwned()&&m.getStarSystem()!=null&&!storySystem(m.getStarSystem())&&!Misc.isStoryCritical(m)
         &&(m.hasCondition(Conditions.OUTPOST)||m.hasIndustry(Industries.SPACEPORT)||m.hasIndustry(Industries.MEGAPORT)||m.hasIndustry(Industries.WAYSTATION));
  }
  static String dispatch(MarketAPI m,boolean patrol){
     StarSystemAPI dest=sector().getPlayerFleet().getStarSystem();
     if(!base(m)&&!(open(m)&&record(m).joined))return "Origin unavailable.";
-    if(dest==null||protectedSystem(dest)||dest==m.getStarSystem())return "Enter a different, unprotected destination system.";
+    if(dest==null||storySystem(dest)||dest==m.getStarSystem())return "Enter a different, unprotected destination system.";
     if(mem(m).getBoolean("$reb_convoy"))return "This base has already dispatched a fleet.";
     int price=patrol?120000:60000;
     if(Sanctuary.cargo().getCredits().get()<price)return "Insufficient credits.";

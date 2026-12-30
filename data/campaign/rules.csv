@@ -19,7 +19,7 @@ UPAWard available",,,2:upaFundOpen:Hand over credits or supplies,Allocations and
 upaChairOrders,PopulateOptions,"$upa_chair
 UPAWard available",,,6:upaOrdersOpen:Give the network its orders,Who picks the projects and what the movement fights for. WardView.ORDERS repeats these words.
 upaChairArms,PopulateOptions,"$upa_chair
-UPAWard aid",,,3:upaSupplyContact:Hand over arms or marines,One consignment a month; costs standing with the government.
+UPAWard aid",,,3:upaSupplyContact:Hand over arms or fighters,One consignment a month; costs standing with the government.
 upaChairRaid,PopulateOptions,"$upa_chair
 UPAWard raidOffer",,,4:upaRaidOpen:Plan a raid,Only with the raids switch on; the reason is given when no raid is possible.
 upaChairStandDown,PopulateOptions,"$upa_chair
@@ -43,6 +43,66 @@ UPAWard garrison
 !UPAWard trusted","SetTooltip upaGarrisonContact ""You haven't earned enough trust with $theFaction to help.""
 SetEnabled upaGarrisonContact false",,,Same Inhospitable gate as Nexerelin.
 upaGarrisonOpen,DialogOptionSelected,$option == upaGarrisonContact,UPAWard supply garrison,,,"Garrison arms, marines and supplies, or civilian relief."
+upaCommissionerGreeting,PickGreeting,$upa_commissioner score:1000,"ShowPersonVisual
+UPAWard govGreet
+FireAll PopulateOptions",,,The Commissioner for Public Order (upa.Commissioner). The words are in data/config/cell_talk.json.
+upaGovJob,PopulateOptions,"$upa_commissioner
+UPAWard govOffer",,,"5:upaGovOpen:""I hear you have trouble here.""",One job a month from the Commissioner of a restless world (upa.GovJob).
+upaGovOpenRow,DialogOptionSelected,$option == upaGovOpen,UPAWard gov,,,
+upaGovListRow,DialogOptionSelected,$option == upaGovList,UPAWard gov,,,
+upaGovPickRow,DialogOptionSelected,UPAWard govPicked,UPAWard govPick,,,Any upaGovPick: option from UPAWard gov.
+upaGovYesRow,DialogOptionSelected,$option == upaGovYes,UPAWard govYes,,,
+upaGovNoRow,DialogOptionSelected,$option == upaGovNo,UPAWard govNo,,,
+upaGovEndPLANT,PopulateOptions,"$upa_commissioner
+UPAWard govFinish PLANT",,,5:upaGovEnd_PLANT:$upa_govPLANT,One way to finish a job here (upa.GovJob).
+upaGovEndPLANTShort,PopulateOptions,"$upa_commissioner
+UPAWard govShort PLANT","SetTooltip upaGovEnd_PLANT ""$upa_govWhyPLANT""
+SetEnabled upaGovEnd_PLANT false",,,Greyed out while something is missing.
+upaGovEndPLANTTip,PopulateOptions,"$upa_commissioner
+UPAWard govTip PLANT","SetTooltip upaGovEnd_PLANT ""$upa_govWhyPLANT""",,,
+upaGovEndRINGLEADER,PopulateOptions,"$upa_commissioner
+UPAWard govFinish RINGLEADER",,,5:upaGovEnd_RINGLEADER:$upa_govRINGLEADER,One way to finish a job here (upa.GovJob).
+upaGovEndRINGLEADERShort,PopulateOptions,"$upa_commissioner
+UPAWard govShort RINGLEADER","SetTooltip upaGovEnd_RINGLEADER ""$upa_govWhyRINGLEADER""
+SetEnabled upaGovEnd_RINGLEADER false",,,Greyed out while something is missing.
+upaGovEndRINGLEADERTip,PopulateOptions,"$upa_commissioner
+UPAWard govTip RINGLEADER","SetTooltip upaGovEnd_RINGLEADER ""$upa_govWhyRINGLEADER""",,,
+upaGovEndRELIEF,PopulateOptions,"$upa_commissioner
+UPAWard govFinish RELIEF",,,5:upaGovEnd_RELIEF:$upa_govRELIEF,One way to finish a job here (upa.GovJob).
+upaGovEndRELIEFShort,PopulateOptions,"$upa_commissioner
+UPAWard govShort RELIEF","SetTooltip upaGovEnd_RELIEF ""$upa_govWhyRELIEF""
+SetEnabled upaGovEnd_RELIEF false",,,Greyed out while something is missing.
+upaGovEndRELIEFTip,PopulateOptions,"$upa_commissioner
+UPAWard govTip RELIEF","SetTooltip upaGovEnd_RELIEF ""$upa_govWhyRELIEF""",,,
+upaGovEndSEARCH,PopulateOptions,"$upa_commissioner
+UPAWard govFinish SEARCH",,,5:upaGovEnd_SEARCH:$upa_govSEARCH,One way to finish a job here (upa.GovJob).
+upaGovEndSEARCHShort,PopulateOptions,"$upa_commissioner
+UPAWard govShort SEARCH","SetTooltip upaGovEnd_SEARCH ""$upa_govWhySEARCH""
+SetEnabled upaGovEnd_SEARCH false",,,Greyed out while something is missing.
+upaGovEndSEARCHTip,PopulateOptions,"$upa_commissioner
+UPAWard govTip SEARCH","SetTooltip upaGovEnd_SEARCH ""$upa_govWhySEARCH""",,,
+upaGovEndSHUT,PopulateOptions,"$upa_commissioner
+UPAWard govFinish SHUT",,,5:upaGovEnd_SHUT:$upa_govSHUT,One way to finish a job here (upa.GovJob).
+upaGovEndSHUTShort,PopulateOptions,"$upa_commissioner
+UPAWard govShort SHUT","SetTooltip upaGovEnd_SHUT ""$upa_govWhySHUT""
+SetEnabled upaGovEnd_SHUT false",,,Greyed out while something is missing.
+upaGovEndSHUTTip,PopulateOptions,"$upa_commissioner
+UPAWard govTip SHUT","SetTooltip upaGovEnd_SHUT ""$upa_govWhySHUT""",,,
+upaGovEndRow,DialogOptionSelected,UPAWard govEnded,UPAWard govEnd,,,
+upaGovCaught,OpenInteractionDialog,"$market.upagov_ringleader score:1000
+Call $market.upagov_ref updateData
+!$upagov_arrived","$upagov_arrived = true 0
+$market.upagov_caught = true
+Call $market.upagov_ref updateStage
+FireBest OpenInteractionDialog","The name on the door is new and the lock is very good. The person behind it has been expecting somebody for months. They ask for five minutes to feed the fish, and your officers give them two.
+
+They don't say a word until the shuttle lifts. Then they ask how things are on $upagov_home.",,
+upaGovCourt,OpenInteractionDialog,"$market.upagov_court score:1000
+Call $market.upagov_ref updateData
+!$upagov_arrived","$upagov_arrived = true 0
+$market.upagov_landed = true
+Call $market.upagov_ref updateStage
+FireBest OpenInteractionDialog","Four officers meet the witness at the airlock and stand very close together all the way to the car. The witness asks if somebody is feeding the cat on $upagov_home.",,
 upaChairJob,PopulateOptions,"$upa_chair
 UPAWard jobOffer
 !UPAWard hubbed",,,5:upaJobOpen:Ask whether there is work,One job a month from each cell leader (upa.CellJob).
@@ -78,6 +138,19 @@ upaJobFreedRow,UPAJobFreed,Call $market.upajob_ref updateData,"$market.upajob_fr
 Call $market.upajob_ref updateStage","The cell doors open on people who had stopped expecting it. Some of them can't walk far. Your marines carry them.
 
 One asks how things are going on $upajob_home. Nobody has told them anything for months.",,
+upaJobRelayOpt,COB_AddOptions,"$tag:comm_relay
+$upajob_relay",,,1:upaJobPlay:Play the Cell Leader's recording,Loud and Clear (upa.CellJob).
+upaJobRelayPlay,DialogOptionSelected,$option == upaJobPlay,"$upajob_played = true
+Call $upajob_ref chase
+Call $upajob_ref updateStage","A voice you know comes out of every speaker in the system. It reads a list of names, slowly, and says where each of them was last seen. The port authority's channel asks who authorized this. Then the recording starts again.
+
+It runs twice before somebody finds the switch. Your sensors officer clears their throat. A patrol is leaving orbit.",defaultLeave:Leave,
+upaJobCacheOpen,OpenInteractionDialog,"$upajob_cache score:1000
+Call $upajob_ref updateData",ShowDefaultVisual,"A dead freighter turns slowly at the edge of the sensor range, exactly where the Cell Leader said. Somebody has painted FOOD on the cargo hatch, and somebody else has painted over it.","upaJobCrates:Bring the crates aboard
+defaultLeave:Leave",
+upaJobCacheTake,DialogOptionSelected,$option == upaJobCrates,"$upajob_found = true
+Call $upajob_ref crates
+Call $upajob_ref updateStage","The rifles are packed in grease and old newspapers. The newspapers are from the last time somebody tried this.",defaultLeave:Leave,
 upaJobHaven,OpenInteractionDialog,"$market.upajob_haven score:1000
 Call $market.upajob_ref updateData
 !$upajob_arrived","$upajob_arrived = true 0

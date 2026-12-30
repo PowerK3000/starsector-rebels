@@ -71,9 +71,12 @@ public final class Talk {
     private static final Random roll=new Random();
 
     /** A line for this occasion, with its words filled in. extra: pairs of token and value. */
-    public static String say(MarketAPI m,String key,String... extra){
-        List<String> pool=lines.get(key);
-        PersonAPI leader=Chair.of(m);
+    public static String say(MarketAPI m,String key,String... extra){return say(Chair.of(m),m,key,extra);}
+    /** The same from anybody else on this world, such as its official. */
+    public static String say(PersonAPI leader,MarketAPI m,String key,String... extra){
+        // Officials speak the way their government does. Rebels are rebels everywhere.
+        List<String> pool=leader==null||leader.getFaction()==null?null:lines.get(voice(key,leader.getFaction().getId()));
+        if(pool==null)pool=lines.get(key);
         if(pool==null||pool.isEmpty()){
             Global.getLogger(Talk.class).error("Rebels: "+FILE+" has no lines for "+key);
             return "The leader waits for you to speak.";
@@ -85,6 +88,7 @@ public final class Talk {
         if(mem!=null)mem.set(SAID+key,at);
         return fill(pool.get(at),words(m,leader,extra));
     }
+    static String voice(String key,String faction){return key+"@"+faction;}
     /** An index below size, never the last one used unless it is the only one. */
     static int pick(int size,int last,Random r){
         if(size<2||last<0||last>=size)return r.nextInt(Math.max(1,size));

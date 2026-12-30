@@ -62,9 +62,9 @@ final class Fronts extends BaseCampaignEventListener {
         if(got<supplies)cargo.addCommodity(Commodities.SUPPLIES,supplies-got);
         supplies=got;
     }
-    // Rifles go into the same store as supplies and count the same, up to the room left after them.
-    int rifles=take(cargo,t,SmallArms.ID,Ledger.room(u));
-    if(rifles>0)Ledger.deliverSupplies(u,rifles,"Small arms from a black-market sale");
+    // Rifles have a rack of their own and wait there for recruits.
+    int rifles=take(cargo,t,SmallArms.ID,Ledger.rack(u));
+    if(rifles>0)Ledger.arm(u,rifles,false,"Black-market sale");
     if(marines+crates+supplies+rifles==0)return;
 
     float points=marines*RebellionIntel.VALUE_MARINES+crates*RebellionIntel.VALUE_WEAPONS+(supplies+rifles)*RebellionIntel.VALUE_SUPPLIES;

@@ -1,2 +1,5 @@
 name,id,demand class,base price,export value,price variability,utility,origin,tags,stack size,cargo space,icon,sound id,sound id drop,order,economyTier,econUnitOrigUnused,econUnit,baseRaidDanger,eU * base value,iconWidthMult,plugin,desc
 Small Arms,upa_small_arms,upa_small_arms,100,250,3,1,,military,1000,1,graphics/icons/cargo/handweapons.png,ui_cargo_handweapons,ui_cargo_handweapons_drop,2.05,2.55,200,500,MEDIUM,50000,1,,
+Unmarked Cargo,upa_contraband,upa_contraband,250,1000,3,1,,expensive,1000,1,graphics/icons/cargo/biospecimens.png,ui_cargo_organs,ui_cargo_organs_drop,3.5,2.45,200,300,HIGH,75000,0.8,,
+Insurgents,upa_insurgents,upa_insurgents,100,0,3,1,,"nonecon, personnel",1000,1,graphics/upa/cargo/insurgents.png,ui_cargo_marines,ui_cargo_marines_drop,0.95,3.5,200,100,,10000,0.6,,
+Gunmen,upa_gunmen,upa_gunmen,100,200,3,1,,personnel,1000,1,graphics/upa/cargo/gunmen.png,ui_cargo_marines,ui_cargo_marines_drop,0.96,2.5,200,100,LOW,10000,0.6,,

@@ -1,3 +1,5 @@
 commodity,group,freq
 upa_small_arms,goods,10
 upa_small_arms,freighter_cargo,5
+upa_contraband,goods,4
+upa_contraband,freighter_cargo,3

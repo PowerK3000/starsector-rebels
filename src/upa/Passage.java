@@ -30,6 +30,10 @@ final class Passage implements Script, FleetEventListener {
         for(boolean prison:new boolean[]{true,false})
             if(r.nextFloat()<SpaceRules.PASSAGE_CHANCE&&!mem(m).getBoolean(flag(prison)))send(m,v,prison,r);
     }
+    /** Where a transport from here would go, or null when none could leave. */
+    static MarketAPI prison(MarketAPI m,Politics v){
+        return m.getStarSystem()==null||Packs.exit(m.getStarSystem(),m.getPrimaryEntity())==null?null:haven(m,v,true);
+    }
     private static String flag(boolean prison){return KEY+(prison?"Prison":"Families");}
 
     static boolean send(MarketAPI m,Politics v,boolean prison,Random r){return send(m,v,prison,r,true);}
@@ -101,7 +105,7 @@ final class Passage implements Script, FleetEventListener {
         if(done)return;
         Politics v=war();
         finish();log("arrived");
-        if(prison)CellJob.transport(world,false);
+        if(prison){CellJob.transport(world,false);GovJob.transport(world,false);}
         MarketAPI m=sector().getEconomy().getMarket(world),to=sector().getEconomy().getMarket(haven);
         if(v==null||to==null||fleet==null||!fleet.isAlive())return;
         v.control=Politics.cap(v.control+SpaceRules.passage(!prison));
@@ -119,7 +123,7 @@ final class Passage implements Script, FleetEventListener {
         if(done)return;
         Politics v=war();
         finish();log("caught");
-        if(prison)CellJob.transport(world,true);
+        if(prison){CellJob.transport(world,true);GovJob.transport(world,true);}
         if(v==null)return;
         MarketAPI m=sector().getEconomy().getMarket(world);
         v.control=Politics.cap(v.control+SpaceRules.passage(prison));
@@ -138,7 +142,7 @@ final class Passage implements Script, FleetEventListener {
     public void reportFleetDespawnedToListener(CampaignFleetAPI f,FleetDespawnReason reason,Object param){
         if(f!=fleet)return;
         if(reason==FleetDespawnReason.DESTROYED_BY_BATTLE||reason==FleetDespawnReason.NO_MEMBERS)taken();
-        else if(!done){finish();log("gone, "+reason);if(prison)CellJob.transport(world,false);}
+        else if(!done){finish();log("gone, "+reason);if(prison){CellJob.transport(world,false);GovJob.gone(world);}}
     }
     public void reportBattleOccurred(CampaignFleetAPI f,CampaignFleetAPI winner,BattleAPI battle){
         if(done||f!=fleet||fleet.getFleetPoints()>=strength*SpaceRules.TURN_BACK)return;

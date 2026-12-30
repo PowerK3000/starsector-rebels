@@ -38,7 +38,7 @@ Every eligible world has one **Loyalty** figure, 0 to 100%: the share of its peo
 | 7 | 2,800 | 5,600 |
 | 8 | 5,600 | 11,200 |
 
-Each network can keep a third of the willing crowd, two thirds with one Depot level and all of it with two. Recruiting closes a tenth of the gap each month, plus a tenth more per Rallying Point level, as long as the network can carry the monthly bill (see *The monthly bill* below). Each Training Center level makes the uprising hit 15% harder in battle and turns militia into marines. If Loyalty rises enough that the willing crowd drops below what is already sworn in, some supporters who lost heart go home each month; committed field fighters are never touched.
+Each network can keep a third of the willing crowd, two thirds with one Depot level and all of it with two. Recruiting closes a tenth of the gap each month, plus a tenth more per Rallying Point level, as long as the network can carry the monthly bill (see *The monthly bill* below). Each Training Center level makes the uprising hit 15% harder in battle and turns militia into Insurgents, about 8% of them a month. If Loyalty rises enough that the willing crowd drops below what is already sworn in, some supporters who lost heart go home each month; committed field fighters are never touched.
 
 ## Nexerelin agents
 
@@ -60,12 +60,13 @@ Every world where you keep an underground network lists a **Cell Leader** in its
 
 **Give the network its orders.** Take direct control of a network that runs itself (handing it back takes an agent, see *Who decides*) and choose whether your movement fights for Independence or Reform. The aim counts for every world where you have a cell.
 
-**Hand over arms or marines.** The maximum consignments for the rebels, from your cargo:
+**Hand over arms or fighters.** The maximum consignments for the rebels, from your cargo:
 
 | Consignment | What the network gets |
 |---|---|
 | Up to 20 heavy armaments | Heavy weapons, one for one. Each needs two marines to crew it |
 | Up to 40 marines | Marines in the network's reserve, for good |
+| Up to 40 Gunmen | Insurgents in the reserve, for good. They keep the experience they had |
 
 Deliveries use available cargo up to the listed quantities and the network's capacity. A consignment must meet the minimum aid value. It goes to your network in peace, otherwise to the network leading the rebels; with no receiving network the option is missing. Rebel aid costs 3 reputation with the owner. Before a war it lowers Loyalty by 8; in war it moves Control toward the rebels.
 
@@ -73,9 +74,11 @@ Deliveries use available cargo up to the listed quantities and the network's cap
 
 Call with your transponder off: a fleet that is hostile to the world and broadcasting its identity gets no answer, the same as Nexerelin's own rebel contacts. The Cell Leader leaves the directory when an invasion takes the world over, and comes back when your network can be reached again. A Cell Leader who is your contact stays.
 
-**Work.** Once a month you can take a job from a Cell Leader. Ask, and you get a list to choose from: break rebels out of a prison, bring small arms or heavy armaments, take an organizer to a safe port, or stop a prison transport. Pick one to hear about it, then take it or go back to the list. It pays, and during a war it is worth 3 Control. In peace it lowers Loyalty by 4.
+**Work.** Once a month you can take a job from a Cell Leader. They tell you what they have, and you ask about the one you want. The map shows where it is, with the pay, distance and days. The jobs: break rebels out of a prison, bring small arms or heavy armaments, take an organizer to a safe port, stop a prison transport or the garrison's pay convoy, play a recording over a comm relay, recover crates hidden at the edge of the system, or beat a captain hired to hunt rebel ships. Playing the recording sends a patrol after you. It pays, and during a war it is worth 3 Control. In peace it lowers Loyalty by 4.
 
-**Contacts.** Finish a job for a Cell Leader and you can develop them as a contact, which uses one of the base game's contact slots. The game tells you when they have work. Suspending the contact stops the work until you resume it.
+**Work for the government.** A world with a rebellion has a **Commissioner for Public Order** in its comm directory. They have one job a month, if you have no cell there and the faction is at least Inhospitable toward you: find a safe house, take a witness to trial, guard a prison transport, stop a ship bringing the rebels guns, bring Gunmen with an informer among them, bring back a ringleader hiding on another world, or bring food and supplies to hand out. A safe house can be found quietly with your marines, or by shutting the district, which needs nobody, pays less and costs 8% Loyalty. During a war a finished job takes 3 Control from the rebels, except guarding the transport, which is worth whatever the transport is. In peace it raises Loyalty by 4. The informer's share comes a month or two later, with a raid on the rebels. Relief raises Loyalty by 8, in war or peace, and takes no Control.
+
+**Contacts.** Finish a job for a Cell Leader or an official and you can develop them as a contact, which uses one of the base game's contact slots. The game tells you when they have work. Suspending the contact stops the work until you resume it.
 
 **Rumors.** In bars within 15 light-years of a war you may meet a deserter with guard rosters, a clerk with a convoy's schedule, somebody recruiting marines, a naval officer who wants to change sides, or an engineer selling ship plans. You can also report them.
 
@@ -83,13 +86,28 @@ Call with your transponder off: a fleet that is hostile to the world and broadca
 
 ## Small arms
 
-**Small Arms** are crated rifles, traded across the Sector like any other good, at about 100 credits a crate. Heavy Industry and Orbital Works make them, and military bases, ground defenses and larger populations buy them. They are on the open market where they are legal, on military markets, and only on the black market of a faction that bans heavy armaments. They also turn up in salvage and freighter holds. A Cell Leader takes them into the network's supplies, where one crate arms six fighters. A gun run for a network with fewer than 50 marines asks for small arms instead of heavy armaments.
+**Small Arms** are crated rifles, traded across the Sector like any other good, at about 100 credits a crate. Heavy Industry and Orbital Works make them, and military bases, ground defenses and larger populations buy them. They are on the open market where they are legal, on military markets, and only on the black market of a faction that bans heavy armaments. They also turn up in salvage and freighter holds. A Cell Leader puts them in the network's own rack. Each month some of the crates go to militia, six fighters to a crate, and those fighters become Insurgents, with or without a Training Center. This stops once Insurgents are about a quarter of the reserve, or more with Training Centers. A gun run for a network with fewer than 50 marines asks for small arms instead of heavy armaments.
+
+## Gunmen and Insurgents
+
+**Gunmen** are hired fighters, sold in most ports at about 100 credits each. One is worth half a marine and takes one cargo space. They add their strength to your raids, share the losses, and fight in Nexerelin's ground battles as a unit of their own. They gain experience like marines do, but never pass Experienced.
+
+**Insurgents** are the movement's trained fighters. They aren't for sale: a network makes them from its militia, or from Gunmen you hand to a Cell Leader. They fight in the uprising as their own columns and climb the same ranks as marines, Regular to Elite, by training and by fighting. The ranks show in the tooltips of both.
+
+## Unmarked Cargo
+
+**Unmarked Cargo** is contraband with clean paperwork, at about 250 credits a crate. Every faction bans it. Pirate worlds, free ports and worlds with Stability below 4 pack most of it, larger worlds want it, and smugglers carry it between them. You can buy it on black markets and sell it two ways:
+
+- **The open market** takes it on the strength of its papers and pays about 25% more than the black market, tariff included. Half the sale counts toward the port's suspicion of you.
+- **The black market** pays less, and only a quarter of the sale counts.
+
+A port that sold you crates on either market in the last 60 days won't take any on its open market: carry them somewhere else. Patrols look past the papers one time in four. If one finds crates you lose them, and a further 3 points of standing with that faction.
 
 ## Black-market trade
 
 A supply mission for a local movement sends its delivered marines, arms and supplies into that world's network. When no network can receive them, the delivery lowers Loyalty by 5 instead. Excess supplies are distributed locally after the depot fills.
 
-Only the **black market** helps, and only the rebels. Selling marines, heavy armaments, supplies or small arms on a world's black market, where a war is on, Loyalty is 68% or below or you keep a cell (never during recovery or a ground battle), hands them to the rebels' underground: marines join its reserve, heavy armaments its heavy weapons and supplies and small arms its hidden depot. Each unit counts at Nexerelin's own rates (marines 0.25, heavy armaments 0.5, supplies and small arms 0.1). Once a world's sales add up to 3, the rebels get one delivery's worth of aid that month (lowering Loyalty by 8 before a war, or moving Control toward the rebels in war); until then, and while the month's slot is taken, the total is kept for later. A line in the trade screen reports what the underground took.
+Only the **black market** helps, and only the rebels. Selling marines, heavy armaments, supplies or small arms on a world's black market, where a war is on, Loyalty is 68% or below or you keep a cell (never during recovery or a ground battle), hands them to the rebels' underground: marines join its reserve, heavy armaments its heavy weapons and supplies its hidden depot and small arms its rack. Each unit counts at Nexerelin's own rates (marines 0.25, heavy armaments 0.5, supplies and small arms 0.1). Once a world's sales add up to 3, the rebels get one delivery's worth of aid that month (lowering Loyalty by 8 before a war, or moving Control toward the rebels in war); until then, and while the month's slot is taken, the total is kept for later. A line in the trade screen reports what the underground took.
 
 The goods are really handed over: they leave the black market's stock, so buying them back gives nothing to sell again. The underground takes only what it can use (marines up to the willing crowd, armaments up to one for every two of them, supplies up to the depot's room); the rest stays on sale and counts for nothing. A network that has gone to ground after a change of owner takes nothing. Your own network never takes a black-market sale, because the market has already paid you for the goods; the world's own local movement takes it instead if it keeps a network, and otherwise the sale counts for nothing. Hand goods to your own network through its Cell Leader. Selling on the open or military market helps nobody.
 
@@ -159,7 +177,7 @@ Open the comm directory at a world where you keep an underground network, talk t
 | Reserve | The reserve. Hover it for how many have signed up, how many are willing, how many the Depot can keep and about how many join each month. |
 | Exposure | What the security services know, 0 to 100%. |
 | Upkeep/month | The whole monthly bill: fighters' pay plus facility upkeep. Hover it for what the bill is made of, what the fund holds and what households give. |
-| Hidden stores | The network's armory, each row with its real count and shown once it holds anything: **Militia**, local volunteers in reserve (crew icon); **Marines**, trained here or handed over, in the reserve (marines icon); **Heavy weapons**, each needing two marines (hand weapons icon); and **Supplies**. Fighters committed to a battle leave the stores until the fighting ends. It updates as soon as an order or delivery changes the stores. |
+| Hidden stores | The network's armory, each row with its real count and shown once it holds anything: **Militia**, local volunteers in reserve (crew icon); **Marines** handed over, in the reserve (marines icon); **Insurgents**, trained and armed here, with their rank; **Small arms**, crates waiting to be handed out; **Heavy weapons**, each needing two marines (hand weapons icon); and **Supplies**. Fighters committed to a battle leave the stores until the fighting ends. It updates as soon as an order or delivery changes the stores. |
 | Cell Leader | The Cell Leader listed in the comm directory, with the same name and face. |
 | Add facility | The build menu. Only network facilities are offered. |
 | Facilities (bottom bar) | How many of the five facilities are built, as built / 5 (in place of the colony screen's Industries counter). |
@@ -230,7 +248,7 @@ Pirate activity on a world hides the network and brings in extra supplies. A Pat
 
 During a civil war, a movement whose network holds enough fighters can rise in the open. Volunteers leave the reserve and take the field as local formations in a native Nexerelin ground battle against the government's garrison. The uprising and the political front are one conflict. Objectives taken and casualties move the Control and Damage bars in the front's report. Each uprising appears in Intel as a Nexerelin ground battle.
 
-Militia, marines and heavy weapons fight as separate columns, with Nexerelin's own strength for each. These are not your marines, so they never enter your fleet, cargo or ground battle roster, and you can't disband them for rewards. Those in the field come home when the fighting ends, marines as marines, and heavy weapons that survive go back to the store. The fallen are recorded as losses. Training brings some of the wounded back, a fifth of the casualties per level.
+Militia, Insurgents, marines and heavy weapons fight as separate columns, with Nexerelin's own strength for each. These are not your marines, so they never enter your fleet, cargo or ground battle roster, and you can't disband them for rewards. Those in the field come home when the fighting ends, marines as marines, Insurgents as Insurgents, and heavy weapons that survive go back to the store. The fallen are recorded as losses. Training brings some of the wounded back, a fifth of the casualties per level.
 
 In an uprising, some sites are worth more than the ground they stand on. The side that holds more of the ports moves 25% more troops. The side with more mines and factories deals 8% more damage. The side with more farms, shops and warehouses loses 10% less morale. A site still being fought over counts for nobody.
 

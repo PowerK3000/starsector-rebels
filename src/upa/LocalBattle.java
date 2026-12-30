@@ -232,9 +232,11 @@ public abstract class LocalBattle extends GroundBattleIntel {
     return scattered;
  }
 
- /** Marines on foot and weapon crews, as against the militia, who fight as Nexerelin's rebels. */
+ /** Our own Nexerelin unit, in groundBattleDefs.json. The id is in saves. */
+ static final String INSURGENT="upa_insurgent";
+ /** Insurgents, marines on foot and weapon crews, as against the militia, who fight as Nexerelin's rebels. */
  private static boolean regular(GroundUnit u){
-    return GroundUnitDef.MARINE.equals(u.getUnitDefId())||GroundUnitDef.HEAVY.equals(u.getUnitDefId());
+    return GroundUnitDef.MARINE.equals(u.getUnitDefId())||GroundUnitDef.HEAVY.equals(u.getUnitDefId())||INSURGENT.equals(u.getUnitDefId());
  }
  /** What a set of units really holds, read off the units themselves so a rounding inside Nex cannot reach the books. */
  private static RaidRules.Force force(Collection<GroundUnit> units){
@@ -305,7 +307,9 @@ public abstract class LocalBattle extends GroundBattleIntel {
             // Nex's rebel path always works for the attacker; the defence is spread over the sites the same way.
             else raise(side,GroundUnitDef.REBEL,f.militia());
         }
-        raise(side,GroundUnitDef.MARINE,f.marines()-RaidRules.CREW_PER_WEAPON*f.weapons());
+        int foot=f.marines()-RaidRules.CREW_PER_WEAPON*f.weapons(), ours=Personnel.part(u.personnel.insurgents,u.personnel.marines,foot);
+        raise(side,INSURGENT,ours);
+        raise(side,GroundUnitDef.MARINE,foot-ours);
         raise(side,GroundUnitDef.HEAVY,f.weapons());
     }catch(RuntimeException ex){
         LOG.error("Rebels: muster of "+n+" failed at "+getMarket().getId(),ex);
@@ -327,7 +331,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
     }
     committed+=total;
     marines+=raised.marines();kitsOut+=raised.weapons()*RaidRules.KITS_PER_WEAPON;
-    for(GroundUnit g:fresh){g.setName(Muster.designation(++formations)+(GroundUnitDef.HEAVY.equals(g.getUnitDefId())?" (heavy)":regular(g)?" (marines)":""));roster().put(g.id,g);}
+    for(GroundUnit g:fresh){g.setName(Muster.designation(++formations)+(GroundUnitDef.HEAVY.equals(g.getUnitDefId())?" (heavy)":INSURGENT.equals(g.getUnitDefId())?" (Insurgents)":regular(g)?" (marines)":""));roster().put(g.id,g);}
     return total;
  }
 

@@ -17,7 +17,7 @@ final class Collapse {
             &&!Misc.isStoryCritical(m)&&!Misc.isStoryCritical(m.getMemoryWithoutUpdate())
             &&!m.getMemoryWithoutUpdate().getBoolean(DecivTracker.NO_DECIV_KEY)
             &&!m.hasCondition(Conditions.DECIVILIZED)&&!Rebels.RESERVED.contains(m.getId())
-            &&!Rebels.protectedSystem(m.getStarSystem())&&!capital(m);
+            &&!Rebels.storySystem(m.getStarSystem())&&!capital(m);
     }
 
     /** Nex marks faction seats with these market conditions. Both are guarded as capitals. */

@@ -73,8 +73,9 @@ final class RaidRules {
         }
     }
 
-    /** The armed part of a network. marines includes the weapon crews. */
-    record Force(int militia,int marines,int weapons){
+    /** The armed part of a network. marines includes the weapon crews; skill is what the average one on foot is worth, a real marine being 1. */
+    record Force(int militia,int marines,int weapons,float skill){
+        Force(int militia,int marines,int weapons){this(militia,marines,weapons,1);}
         /**
          * What Nexerelin adds for experience in a battle, over what it gives militia: attacking troops get its offence
          * bonus (+50%), units tagged rebel the defence one (+25%), and troops also take less damage (0.375 against
@@ -87,7 +88,7 @@ final class RaidRules {
             if(!(share>0)||share>1)throw new IllegalArgumentException("Unusable raid share: "+share);
             if(share==1)return this;
             int crewed=(int)(weapons*share);
-            return new Force((int)(militia*share),CREW_PER_WEAPON*crewed+(int)((marines-CREW_PER_WEAPON*weapons)*share),crewed);
+            return new Force((int)(militia*share),CREW_PER_WEAPON*crewed+(int)((marines-CREW_PER_WEAPON*weapons)*share),crewed,skill);
         }
         /**
          * The part of this force that takes the field when only n go, everyone in proportion. Exactly n people, except
@@ -104,7 +105,7 @@ final class RaidRules {
             while(rest>=CREW_PER_WEAPON&&w<weapons){w++;rest-=CREW_PER_WEAPON;}
             // One place left and only crews to fill it: a full crew replaces one fighter already chosen.
             if(rest==1&&w<weapons&&m+f>0){if(m>0)m--;else f--;w++;}
-            return new Force(m,CREW_PER_WEAPON*w+f,w);
+            return new Force(m,CREW_PER_WEAPON*w+f,w,skill);
         }
         /**
          * This force counted in rebel militia for a Nexerelin ground battle: how many of them would be worth as much on
@@ -113,7 +114,7 @@ final class RaidRules {
          */
         int worth(Units u){return militia+Math.round(TROOPS*(strength(u,true,0)/u.militia()-militia));}
         float strength(Units u,boolean attacking,int training){
-            float raw=militia*u.militia()+(marines-CREW_PER_WEAPON*weapons)*u.marine()
+            float raw=militia*u.militia()+(marines-CREW_PER_WEAPON*weapons)*u.marine()*skill
                 +weapons*(attacking?u.weaponAttack():u.weaponDefence());
             return raw*Muster.training(training);
         }
@@ -129,13 +130,14 @@ final class RaidRules {
      * after them the militia. A weapon with no crew stays in the store: a kit no longer arms one fighter. Raids,
      * sabotage and the uprising all take the field by this rule.
      */
-    static Force muster(int militia,int marines,int kits,int supplies,int armedPerSupply){
+    static Force muster(int militia,int marines,int kits,int supplies,int armedPerSupply){return muster(militia,marines,kits,supplies,armedPerSupply,1);}
+    static Force muster(int militia,int marines,int kits,int supplies,int armedPerSupply,float skill){
         militia=Math.max(0,militia);marines=Math.max(0,marines);
         int weapons=Math.min(Math.max(0,kits)/KITS_PER_WEAPON,marines/CREW_PER_WEAPON);
         int crew=weapons*CREW_PER_WEAPON;
         long armed=(long)Math.max(0,supplies)*Math.max(0,armedPerSupply);
         int foot=(int)Math.min(marines-crew,armed);
-        return new Force((int)Math.min(militia,armed-foot),crew+foot,weapons);
+        return new Force((int)Math.min(militia,armed-foot),crew+foot,weapons,skill);
     }
 
     /** attack / (attack + defence), 0 to 1; NaN when either side is unknown, and every caller must then do nothing. */

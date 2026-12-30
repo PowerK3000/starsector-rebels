@@ -1,5 +1,6 @@
 {
 	"posts":{
-		"upa_underground_chair":{"name":"Cell Leader"}
+		"upa_underground_chair":{"name":"Cell Leader"},
+		"upa_commissioner":{"name":"Commissioner for Public Order"}
 	}
 }

@@ -6,6 +6,7 @@
   "coordinate": true,
   "pressureScale": 1.0,
   "hq": true,
+  "storyWorlds": true,
   "automatic": true,
   "groundWar": true,
   "finalBattle": true,

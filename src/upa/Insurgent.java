@@ -41,6 +41,8 @@ public class Insurgent extends BaseCharacterBackground {
         mind.unset(KEY);mind.set(KEY+"World",best.getName());
         record(best).network=true;
         Underground cell=Underground.open(best,Underground.PLAYER);
+        // The store is sized by the world, which a new cell only learns at its first month end: without this, 30 supplies meet room for 25.
+        cell.size=best.getSize();
         // In a new Sector nobody is unhappy yet, so the world the player fled has to be made so.
         set(best,Math.max(UNHAPPY,record(best).support));
         // The guns stay hidden with the cell: a small starting fleet has no room for them. Marines without a berth stay too.

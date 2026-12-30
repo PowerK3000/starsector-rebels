@@ -18,7 +18,7 @@ public class Sympathizers extends BaseMarketConditionPlugin {
     clear(m);
     if(data()==null)return;
     Politics a=data().worlds.get(m.getId());
-    if(a!=null&&a.owner!=null&&a.owner.equals(m.getFactionId())&&!RESERVED.contains(m.getId())){
+    if(a!=null&&a.owner!=null&&a.owner.equals(m.getFactionId())&&(!RESERVED.contains(m.getId())||!p.on("storyWorlds"))){
         WarEconomy.refresh(m,a);
         // Damage in quarters (two-bar model): every full 25% costs 5 accessibility; industry -1 at 50%, -2 at 100%.
         int level=quarters(a.damage);

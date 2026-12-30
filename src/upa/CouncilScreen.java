@@ -286,15 +286,19 @@ final class CouncilScreen {
     head.setAlignment(Alignment.MID);
     Personnel n=u.personnel;
     int storage=Math.max(1,u.storage());
-    // Same four rows, in the same order, as the ghost screen's hidden stores (ShadowColony.STORES).
+    // The same rows as the ghost screen's hidden stores (ShadowColony.STORES).
     // The bar runs against what the Depot can keep: Training no longer sets a ceiling, it makes fighters better.
     Politics v=data().worlds.get(m.getId());
     int size=m.getSize(), keep=keep(u,v,size);
-    int militia=ShadowColony.storeCount(u,0), marines=ShadowColony.storeCount(u,1);
+    int militia=ShadowColony.storeCount(u,0), marines=ShadowColony.storeCount(u,1), insurgents=ShadowColony.storeCount(u,4), rifles=ShadowColony.storeCount(u,5);
     line(t,width-20,"crew",militia,Math.min(1,militia/Math.max(1f,keep)),militia+" militia: local volunteers in reserve.",
         reserveLine(u.enlisted(),willing(v,size),keep,u.intake),
         Bars.LOYALTY_ROLE);
-    line(t,width-20,"marines",marines,Math.min(1,marines/Math.max(1f,keep)),marines+" marines, trained here or handed over by the fleet, in reserve.",
+    line(t,width-20,"upa_insurgents",insurgents,Math.min(1,insurgents/Math.max(1f,keep)),insurgents+" Insurgents, trained and armed here, in reserve.",
+        Gunmen.rank(n.drill)+". Each one fights like "+Math.round(100*Personnel.worth(n.drill))+"% of a marine.");
+    if(rifles>0)line(t,width-20,SmallArms.ID,rifles,Math.min(1,rifles/(float)storage),rifles+" crates of small arms.",
+        "Each crate turns "+RaidBooks.ARMED_PER_CRATE+" recruits into Insurgents, a few more every month.");
+    line(t,width-20,"marines",marines,Math.min(1,marines/Math.max(1f,keep)),marines+" marines, handed over by the fleet, in reserve.",
         n.committed+" fighters are in the field and rejoin the reserve when the fighting ends. "+n.losses+" have been lost so far.");
     line(t,width-20,"hand_weapons",ShadowColony.storeCount(u,2),Math.min(1,u.kits/400f),ShadowColony.storeCount(u,2)+" heavy weapons.","Each needs two marines to crew it, and is then worth about 19 militia in an uprising.");
     line(t,width-20,"supplies",u.supplies,u.supplies/(float)storage,"Supplies "+u.supplies+" of "+storage+".",

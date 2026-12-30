@@ -70,6 +70,25 @@ final class Ledger {
         u.kits+=n;
         post(u,"k+"+from,n,"+"+weapons(n),from.name(),memo);
     }
+    /** Crates of small arms, in a store of their own that is as large as the one for supplies. Returns the number taken. */
+    static int arm(Underground u,int crates,boolean overflow,String memo){
+        int n=Math.max(0,overflow?crates:Math.min(crates,rack(u)));
+        u.rifles+=n;
+        if(n>0)post(u,"r+",n,"+"+Words.count(n,"crate","crates")+" of small arms",Source.AID_DELIVERY.name(),memo);
+        return n;
+    }
+    static int rack(Underground u){return u==null?0:Math.max(0,u.storage()-u.rifles);}
+    static void hand(Underground u,int crates){
+        int n=Math.max(0,Math.min(crates,u.rifles));
+        u.rifles-=n;
+        if(n>0)post(u,"r-",n,"-"+Words.count(n,"crate","crates")+" of small arms",Use.MOBILIZATION.name(),"Handed out to recruits");
+    }
+    /** Gunmen who joined the cell, and are Insurgents from now on. */
+    static int hire(Underground u,int n,float experience,Source from,String memo){
+        n=u.personnel.enlistInsurgents(n,experience);
+        if(n>0)post(u,"p+"+from,n,"+"+n+" Insurgents",from.name(),memo);
+        return n;
+    }
     /** Kits lost in a raid or seized by one. Never more than the store holds. */
     static void loseKits(Underground u,Use use,int n,String memo){
         n=Math.min(n,u.kits);
@@ -261,6 +280,7 @@ final class Ledger {
         from.personnel.lose(from.personnel.reserve);
         from.personnel.release(from.personnel.committed,0,0);
         from.fieldKits=0;
+        hand(from,from.rifles);
         if(!reconciled(from)||!from.personnel.balanced())throw new IllegalStateException("Collapse release unbalanced for "+from.key());
         return result;
     }
@@ -283,7 +303,7 @@ final class Ledger {
 
     /** True when both balances are non-negative and equal everything posted in minus everything posted out. */
     static boolean reconciled(Underground u){
-        return u!=null&&u.kits>=0&&kitsIn(u)-kitsOut(u)==u.kits&&u.credits>=0&&u.supplies>=0
+        return u!=null&&u.kits>=0&&u.rifles>=0&&total(u,"r+")-total(u,"r-")==u.rifles&&kitsIn(u)-kitsOut(u)==u.kits&&u.credits>=0&&u.supplies>=0
             &&creditsIn(u)-creditsOut(u)==u.credits&&suppliesIn(u)-suppliesOut(u)==u.supplies;
     }
     /** Most recent postings first. Never null. */

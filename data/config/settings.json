@@ -1,6 +1,20 @@
 {
   "graphics": {
     "rebels": {
+      "gunmen_1": "graphics/upa/cargo/gunmen_1.png",
+      "gunmen_2": "graphics/upa/cargo/gunmen_2.png",
+      "gunmen_3": "graphics/upa/cargo/gunmen_3.png",
+      "gunmen_4": "graphics/upa/cargo/gunmen_4.png",
+      "gunmen_5": "graphics/upa/cargo/gunmen_5.png",
+      "gunmen_6": "graphics/upa/cargo/gunmen_6.png",
+      "insurgents_1": "graphics/upa/cargo/insurgents_1.png",
+      "insurgents_2": "graphics/upa/cargo/insurgents_2.png",
+      "insurgents_3": "graphics/upa/cargo/insurgents_3.png",
+      "insurgents_4": "graphics/upa/cargo/insurgents_4.png",
+      "insurgents_5": "graphics/upa/cargo/insurgents_5.png",
+      "insurgents_6": "graphics/upa/cargo/insurgents_6.png",
+      "face_fenius": "graphics/portraits/characters/fenius.png",
+      "face_simisola": "graphics/portraits/characters/simisola.png",
       "analyze_entity": "graphics/icons/intel/analyze_entity.png",
       "comms_local64": "graphics/icons/intel/comms_local64.png",
       "comms_secure64": "graphics/icons/intel/comms_secure64.png",

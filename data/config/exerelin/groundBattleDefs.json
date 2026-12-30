@@ -1,0 +1,37 @@
+{
+	"unitTypes":{
+		"upa_gunman":{
+			"name":"gunman",
+			"type":"MARINE",
+			"playerCanCreate":true,
+			"strength":0.5,
+			"moraleMult":0.8,
+			"pluginClass":"upa.GunmanUnit",
+			"personnel":{
+				"commodityId":"upa_gunmen",
+				"crewReplacerJobId":"upa_groundBattle_gunmen",
+				"mult":1
+			},
+			"tags":["marine"],
+			"sortOrder":1.2
+		},
+		"upa_insurgent":{
+			"name":"insurgent",
+			"type":"MARINE",
+			"playerCanCreate":false,
+			"strength":0.6,
+			"moraleMult":0.8,
+			"pluginClass":"upa.InsurgentUnit",
+			"personnel":{
+				"commodityId":"upa_insurgents",
+				"crewReplacerJobId":"upa_groundBattle_insurgents",
+				"mult":1
+			},
+			"tags":["marine"],
+			"sortOrder":1.4
+		}
+	},
+	"plugins":{
+		"upa_gunmen":"upa.GunmenInBattle"
+	}
+}

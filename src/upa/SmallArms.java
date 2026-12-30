@@ -31,21 +31,21 @@ public final class SmallArms {
         int spare=u==null?0:carried()-Math.max(0,reserved);
         if(spare<=0)return null;
         // With a full depot the choice stays, so that the leader can say why.
-        int n=handable(carried(),reserved,Ledger.room(u));
+        int n=handable(carried(),reserved,Ledger.rack(u));
         return "Hand over "+(n>0?Words.count(n,"crate","crates")+" of small arms":"small arms");
     }
     /** Moves the crates into the network's supplies and says what happened. */
     public static String handOver(MarketAPI m,int reserved){
         Underground u=taker(m);
         if(u==null)return "The network here can't take them now.";
-        int room=Ledger.room(u), n=handable(carried(),reserved,room);
+        int room=Ledger.rack(u), n=handable(carried(),reserved,room);
         if(n<=0)return room<=0?"There's no room left to store them. A bigger Underground Depot would help.":"You have no small arms to spare.";
         CargoAPI cargo=Sanctuary.cargo();
         cargo.removeCommodity(ID,n);
-        int got=Ledger.depositSupplies(u,Ledger.Source.FLEET_CARGO,n,"Small arms");
+        int got=Ledger.arm(u,n,false,"Handed over");
         // Room was read just above, so this only returns crates if storage changed in between.
         if(got<n)cargo.addCommodity(ID,n-got);
-        return Words.count(got,"crate","crates")+" of small arms went into the network's supplies, enough to arm "
-            +got*Underground.ARMED_PER_SUPPLY+" fighters.";
+        return Words.count(got,"crate","crates")+" of small arms went into the network's store. Each one turns "
+            +RaidBooks.ARMED_PER_CRATE+" recruits into Insurgents, a few more every month.";
     }
 }

@@ -9,7 +9,8 @@ public final class Shipments {
         STORES("supplies","supplies",30,VALUE_SUPPLIES),
         ARMS("hand_weapons","heavy armaments",20,VALUE_WEAPONS),
         TROOPS("marines","marines",40,VALUE_MARINES),
-        FOOD("food","food",30,VALUE_SUPPLIES);
+        FOOD("food","food",30,VALUE_SUPPLIES),
+        GUNMEN(Gunmen.ID,"Gunmen",40,VALUE_MARINES*Gunmen.WORTH);
         final String id,label;
         final int count;
         final float value;
@@ -24,7 +25,7 @@ public final class Shipments {
     public static final String OPPOSITION="opposition", GARRISON="garrison";
     static boolean accepts(int side,Load load){
         return switch(side){
-            case 1 -> load==Load.ARMS||load==Load.TROOPS;
+            case 1 -> load==Load.ARMS||load==Load.TROOPS||load==Load.GUNMEN;
             case -1 -> load==Load.STORES||load==Load.ARMS||load==Load.TROOPS;
             case 0 -> load==Load.STORES||load==Load.FOOD;
             default -> false;
@@ -43,10 +44,33 @@ public final class Shipments {
         if(side==1){
             if(u==null||u.frozen)return 0;
             int crowd=Underground.crowd(Muster.willing(Politics.cap(Politics.fin(v.support)),m.getSize()));
-            if(load==Load.TROOPS)n=Math.min(n,Math.max(0,crowd-Underground.enlisted(Underground.at(m))));
+            if(load==Load.TROOPS||load==Load.GUNMEN)n=Math.min(n,Math.max(0,crowd-Underground.enlisted(Underground.at(m))));
             if(load==Load.ARMS)n=Math.min(n,Math.max(0,crowd-Math.max(0,u.kits))/2);
         }
         return n*load.value>=Politics.TRADE_AID?n:0;
+    }
+    /**
+     * Why the movement can't take the fighters in the player's hold, or null when it can or there are none. Shown
+     * instead of leaving the option out: someone who hired Gunmen for the cause has to learn where they are wanted.
+     */
+    public static String crowded(MarketAPI m){
+        Politics v=m==null||Rebels.data()==null?null:Rebels.data().worlds.get(m.getId());
+        if(v==null||!Board.aid(m)||v.intervention==v.month+1||v.truce>0)return null;
+        Underground u=receiver(m,v);
+        if(u==null||u.frozen)return null;
+        boolean carried=false;
+        for(Load load:new Load[]{Load.TROOPS,Load.GUNMEN}){
+            float held=Sanctuary.cargo().getCommodityQuantity(load.id);
+            if(quantity(load,held)==0)continue;
+            if(amount(m,v,u,1,load,held)>0)return null;
+            carried=true;
+        }
+        return carried?refusal(Underground.crowd(Muster.willing(Politics.cap(Politics.fin(v.support)),m.getSize()))):null;
+    }
+    /** The two reasons differ in what the player can do: win people over first, or wait until some of them have left. */
+    static String refusal(int crowd){
+        return crowd<=0?"\"Nobody here would hide them. Bring fighters when the people have had enough of the government.\""
+            :"\"We can't hide any more fighters here. Every safe bed is taken.\"";
     }
     public static java.util.List<String[]> offers(MarketAPI m){
         var out=offers(m,OPPOSITION);
@@ -99,6 +123,7 @@ public final class Shipments {
             if(side==1){
                 if(load==Load.ARMS)Ledger.equip(u,n);
                 if(load==Load.TROOPS)Ledger.volunteers(u,n);
+                if(load==Load.GUNMEN)Ledger.hire(u,n,Gunmen.level(),Ledger.Source.FLEET_CARGO,"Gunmen who joined");
                 m.getFaction().adjustRelationship("player",-.03f);
                 Wrath.add(m.getFactionId(),SpaceRules.WRATH_SHIPMENT);
             }

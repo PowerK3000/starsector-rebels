@@ -35,7 +35,7 @@ public class Sanctuary implements CampaignEntityPickerListener {
     }
     static CargoAPI cargo(){return sector().getPlayerFleet().getCargo();}
     static boolean safe(StarSystemAPI sys){
-        return sys!=null && !protectedSystem(sys) && sys.getStar()!=null && sys.getHyperspaceAnchor()!=null
+        return sys!=null && !storySystem(sys) && sys.getStar()!=null && sys.getHyperspaceAnchor()!=null
             && !sys.hasTag(Tags.THEME_HIDDEN) && !sys.hasTag(Tags.SYSTEM_CUT_OFF_FROM_HYPER)
             && !sys.getStar().hasTag(Tags.STAR_HIDDEN_ON_MAP) && !sys.getStar().isBlackHole()
             && !sys.getStar().getTypeId().contains("neutron");

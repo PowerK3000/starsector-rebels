@@ -18,15 +18,29 @@ final class RaidBooks {
 
     /** Months are 30 days here, as in every other day-to-month conversion the underground makes. */
     static final int MONTH=30;
-    /** Militia retrained as marines each month per Training level, and weapons per month as a share of the garrison. */
-    static final float RETRAIN=.05f, ARSENAL=.01f;
+    /** Militia trained into Insurgents each month per Training level, and weapons per month as a share of the garrison. */
+    static final float RETRAIN=.08f, ARSENAL=.01f;
     /**
-     * Where home production stops: marines as a share of the reserve per Training level, and fighters in reserve per
+     * Where home production stops: trained fighters as a share of the reserve per Training level, and fighters in reserve per
      * weapon the Arsenal keeps. Without a ceiling a network left alone for two years outguns any garrison. Marines and
      * weapons from the fleet, black-market aid or a theft may go past both.
      */
-    static final float MARINES=.05f;
+    static final float MARINES=.08f;
     static final int FIGHTERS_PER_WEAPON=100;
+    /** Experience a month of training gives per level, and where it stops: beyond that only fighting teaches. */
+    static final float DRILL=.03f, DRILL_CEILING=.25f;
+    /**
+     * Small arms. A crate arms six recruits, who train with what they were given even without a Training Center. Both
+     * the monthly share and the ceiling grow with the center, and stop well short of everyone.
+     */
+    static final int ARMED_PER_CRATE=6;
+    static final float RIFLES=.05f, RIFLED=.25f;
+    /** Recruits that crates turn into Insurgents this month. */
+    static int rifled(int militia,int trained,int reserve,int crates,int training){
+        int room=Math.max(0,(int)(reserve*RIFLED*(1+training))-trained);
+        long most=Math.min((long)Math.max(0,crates)*ARMED_PER_CRATE,Underground.ceilShare(militia,RIFLES*(1+training)));
+        return (int)Math.max(0,Math.min(Math.min(most,room),militia));
+    }
     /** Share of stored supplies and weapons each government team carries off. */
     static final float SEIZE=.05f;
     /** What a warning from the Safe Houses leaves of the raid: half the teams, half the fighters caught. */
@@ -41,7 +55,7 @@ final class RaidBooks {
     record News(String head,String line){}
 
     static Force force(Underground u){
-        return RaidRules.muster(u.personnel.militia(),u.personnel.marines,u.kits,u.supplies,u.armedPerSupply());
+        return RaidRules.muster(u.personnel.militia(),u.personnel.marines,u.kits,u.supplies,u.armedPerSupply(),u.personnel.skill());
     }
 
     /**
@@ -52,7 +66,10 @@ final class RaidBooks {
         if(!Ledger.spendSupplies(u,Ledger.Use.MOBILIZATION,f.supplies(u.armedPerSupply()),"Raid equipment"))return -1;
         int marines=Math.round(f.marines()*rate), militia=Math.round(f.militia()*rate);
         Ledger.loseKits(u,Ledger.Use.MOBILIZATION,Math.round(f.weapons()*rate)*RaidRules.KITS_PER_WEAPON,"Lost on a raid");
-        return u.personnel.fall(militia,marines);
+        int lost=u.personnel.fall(militia,marines);
+        // Those who went and came back are the ones who learned something.
+        u.personnel.learn((int)((f.marines()-marines)*(long)u.personnel.insurgents/Math.max(1,u.personnel.marines)),Personnel.RAID,1);
+        return lost;
     }
 
     /**
@@ -118,16 +135,23 @@ final class RaidBooks {
     }
 
     /**
-     * Month end output of the facilities. People come first, then marines, then weapons, because each
+     * Month end output of the facilities. People come first, then Insurgents, then weapons, because each
      * needs the one before. The Rallying Point's recruits and the port's supplies are the existing recruit and
-     * procure steps; this adds the marines and the weapons. Runs whether or not raids are on.
+     * procure steps; this adds the Insurgents and the weapons. Runs whether or not raids are on.
      */
     static void produce(Underground u,int turn,float support,int size,StringBuilder news){
         int training=u.level(Facility.TRAINING);
         if(training>0){
             int room=Math.max(0,(int)(u.personnel.reserve*MARINES*training)-u.personnel.marines);
             int n=u.personnel.promote(Math.min(room,(int)Underground.ceilShare(u.personnel.militia(),RETRAIN*training*u.open(Facility.TRAINING))));
-            if(n>0)news.append(n==1?"One fighter":String.format("%,d fighters",n)).append(" completed marine training. ");
+            if(n>0)news.append(n==1?"One fighter":String.format("%,d fighters",n)).append(" finished training. ");
+            u.personnel.learn(Integer.MAX_VALUE,DRILL*training*u.open(Facility.TRAINING),DRILL_CEILING*training);
+        }
+        int armed=rifled(u.personnel.militia(),u.personnel.marines,u.personnel.reserve,u.rifles,training);
+        if(armed>0){
+            Ledger.hand(u,(armed+ARMED_PER_CRATE-1)/ARMED_PER_CRATE);
+            u.personnel.promote(armed);
+            news.append("Small arms went to ").append(Words.count(armed,"recruit","recruits")).append(armed==1?", who is an Insurgent now. ":", who are Insurgents now. ");
         }
         if(u.level(Facility.DEPOT)>=2){
             int room=Math.max(0,u.personnel.reserve/FIGHTERS_PER_WEAPON-Math.max(0,u.kits)/RaidRules.KITS_PER_WEAPON);

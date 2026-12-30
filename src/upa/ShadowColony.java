@@ -92,7 +92,18 @@ public final class ShadowColony {
             Global.getLogger(ShadowColony.class).error("Rebels: could not restore the tab bar colours",t);
         }
     }
+    /**
+     * The game's stockpile panel skips goods marked as outside the economy, and Insurgents carry that mark so no port
+     * ever sells them. It comes off only while the red screen is up; every way out of the screen puts it back.
+     */
+    private static void listInsurgents(boolean on){
+        var spec=Global.getSettings().getCommoditySpec("upa_insurgents");
+        if(spec==null)return;
+        String mark=com.fs.starfarer.api.impl.campaign.ids.Commodities.TAG_NON_ECONOMIC;
+        if(on)spec.getTags().remove(mark);else spec.getTags().add(mark);
+    }
     private static void wearRed(){
+        listInsurgents(true);
         wearRedTabs();
         var spec=sector().getPlayerFaction().getFactionSpec();
         if(saved==null){
@@ -122,6 +133,7 @@ public final class ShadowColony {
      * screenOptions), the tab bar, the banner and the faction colours. Runs on close, on a failed open and on load.
      */
     static void restoreColors(){
+        listInsurgents(false);
         // Own guard: a failure putting the option providers back must not leave the interface red.
         try{unscreenOptions();}
         catch(RuntimeException ex){Global.getLogger(ShadowColony.class).error("Rebels: could not restore other mods' industry options",ex);}
@@ -437,22 +449,27 @@ public final class ShadowColony {
     /**
      * The hidden stores column, read like an armoury. Each row borrows a vanilla commodity for its icon:
      * - Militia, crew icon: the locally raised trained reserve (Personnel.militia()).
-     * - Marines, marines icon: marines trained here or handed over, in the reserve (Personnel.marines).
+     * - Marines, marines icon: marines handed over, in the reserve (Personnel.regulars).
      * - Heavy weapons, hand_weapons icon: heavy weapons, two kits each in the books (Underground.kits).
      * - Supplies, supplies icon.
-     * Militia plus marines is the whole reserve, so the two rows never count a fighter twice. Fighters committed to a
+     * - Insurgents, their own icon: recruits trained and armed here, and Gunmen who joined (Personnel.insurgents).
+     * - Small arms, their own icon: crates waiting for recruits (Underground.rifles).
+     * Militia, Insurgents and marines are the whole reserve, so the rows never count a fighter twice. Fighters committed to a
      * battle are not in the stores (the Reserve tooltip shows them). Labels are for tooltips and docs; the row itself
      * shows only the icon and the count. Order is display intent; the panel orders rows by its own commodity list.
      */
-    static final String[][] STORES={{"Militia","crew"},{"Marines","marines"},{"Heavy weapons","hand_weapons"},{"Supplies","supplies"}};
+    static final String[][] STORES={{"Militia","crew"},{"Marines","marines"},{"Heavy weapons","hand_weapons"},{"Supplies","supplies"},
+        {"Insurgents","upa_insurgents"},{"Small arms",SmallArms.ID}};
     /** The count each STORES row shows, by row index. Never negative. */
     static int storeCount(Underground u,int row){
         Personnel p=u.personnel;
         int n=switch(row){
             case 0->p.militia();
-            case 1->Math.min(Math.max(0,p.marines),Math.max(0,p.reserve));
+            case 1->Math.min(p.regulars(),Math.max(0,p.reserve));
             case 2->u.kits/RaidRules.KITS_PER_WEAPON;
             case 3->u.supplies;
+            case 4->p.insurgents;
+            case 5->u.rifles;
             default->throw new IllegalArgumentException("no hidden stores row "+row);
         };
         return Math.max(0,n);
