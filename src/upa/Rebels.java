@@ -32,7 +32,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     int grants,expenses; String objective;
     boolean foundingPending;
     String foundingCrest;
-    Integer foundingColour;
+    Integer foundingColour; // No longer read: the underground is always red. Kept so that older saves load.
     int turn,paid,wars,settled;
     Recovery recovery=new Recovery();
     ArrayList<String> news=new ArrayList<>();
@@ -121,7 +121,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     List<MarketAPI> all=new ArrayList<>(sector().getEconomy().getMarketsCopy());
     all.sort(Comparator.comparing(MarketAPI::getId));return all;
  }
- public void onApplicationLoad()throws Exception{p=new Model(Global.getSettings().loadJSON("data/config/upa.json","upa_rebels"));Art.applySpecs();if(p.on("nations"))Art.loadNations();SupplyMovement.register();WarNews.load();}
+ public void onApplicationLoad()throws Exception{p=new Model(Global.getSettings().loadJSON("data/config/upa.json","upa_rebels"));Art.applySpecs();if(p.on("nations"))Art.loadNations();SupplyMovement.register();WarNews.load();Talk.load();}
  /**
   * Pushes the fighter-pool knobs into Muster: fairFight from upa.json and Nex's ground-battle garrison multiplier,
   * so the rebel pool scales with the same garrisons Nex will field. Run at game load rather than application load,
@@ -153,6 +153,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     if(data()==null){
         State s=new State();s.rng=new Random(sector().getSeedString().hashCode());sector().getPersistentData().put(KEY,s);
     }
+    CellJob.restore();
     Concord.install();Lawless.install();Raiders.install();Rumor.install();
     sector().getListenerManager().addListener(this,true);
     sector().getListenerManager().addListener(new Outsiders(),true);
@@ -209,6 +210,8 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     Concord.install();
     Remnants.reconcile();
     Remnants.aidResurgence();
+    Founding.adopt();
+    OldCell.check();
     if(founded())Logistics.observeTrade();
     for(MarketAPI m:markets()){
         Concord.reconcile(m,RebellionIntel.getOngoingEvent(m));
@@ -301,7 +304,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
             else{v.network=false;suspended++;}
         }
         if(paid>0){Sanctuary.cargo().getCredits().subtract(paid);s.expenses+=paid;}
-        if(suspended>0)s.note(suspended==1?"An unpaid cell suspended operations.":"Unpaid cells have suspended operations ("+suspended+").");
+        if(suspended>0)s.note(suspended==1?"A cell you could not pay is now a sleeper cell.":suspended+" cells you could not pay are now sleeper cells.");
     }
     if(founded())for(MarketAPI base:all)Routes.operate(base);
     Collections.shuffle(list,s.rng);

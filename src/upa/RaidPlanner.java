@@ -48,9 +48,10 @@ public final class RaidPlanner {
         chosen=null;
         if(!offered(m))return "There's no answer from the network.";
         Underground u=Underground.playerAt(m);Politics v=data().worlds.get(m.getId());int turn=Raids.current();
-        if(u.automatic)return "The network plans its own raids while it runs itself. Take direct control first.";
+        // What the player can't change right now comes first: taking control only to be refused again wastes the trip.
         String refusal=Raids.refusal(m,v,u,turn);
         if(refusal!=null)return refusal;
+        if(u.automatic)return "The network plans its own raids while it runs itself. To plan one yourself, choose "+WardView.ORDERS+" and take direct control first.";
         Raids.Plan plan=Raids.plan(m,v,u,turn);
         if(plan==null)return "We can't tell how many guards there are.";
         RaidRules.Force f=plan.force();

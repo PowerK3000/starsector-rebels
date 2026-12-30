@@ -26,20 +26,25 @@ import java.util.*;
  *   UPAWard supply <who>    lists the deliveries one contact accepts as dialog options; who is opposition or garrison.
  *   UPAWard picked          condition: the selected option is one of those deliveries.
  *   UPAWard deliver         performs the selected delivery, then returns to the contact's options.
- *   UPAWard dissolvable     condition: the player's chapter here can stand down now.
- *   UPAWard standDownAsk    explains what standing down means and asks to confirm.
- *   UPAWard standDown       stands the chapter down, then returns to the contact's options.
- *   UPAWard fund            lists the council's funding options: allocations, a supply courier, how it builds.
+ *   UPAWard dissolvable     condition: the player's cell here can become a sleeper cell now.
+ *   UPAWard standDownAsk    explains what a sleeper cell is and asks to confirm.
+ *   UPAWard standDown       puts the cell to sleep, then returns to the contact's options.
+ *   UPAWard fund            lists the council's funding options: allocations and a supply courier.
  *   UPAWard fundPicked      condition: the selected option is one of those.
+ *   UPAWard orders          shows how the network runs and what the movement fights for, with the choices to change both.
+ *   UPAWard orderPicked     condition: the selected option is one of those choices. ordersDo: makes it, shows them again.
  *   UPAWard raidOffer       condition: raids are on and the player's network answers here.
  *   UPAWard raid            opens the raid target picker for the network, then asks to confirm.
  *   UPAWard raidDo          launches the raid that was picked.
  *   UPAWard jobOffer        condition: the cell leader may have a job this month. job, jobYes, jobNo: hear, take, refuse it.
- *   UPAWard jobReady        condition: a job can be finished here; puts the words for it in $upa_handover. jobDone: finishes it.
+ *   UPAWard greet           the first thing the leader says on a call (upa.Talk).
+ *   UPAWard job             lists this month's jobs. jobPicked/jobPick: the leader explains one, to take or go back.
+ *   UPAWard jobReady        condition: a job is finished with this leader; puts the words for it in $upa_handover. jobDone: finishes it.
+ *   UPAWard jobShort        condition: the player carries too little to finish it; puts the reason in $upa_shortage.
  *   UPAWard fundDo          performs it and shows the funding options again.
  */
 public class UPAWard extends BaseCommandPlugin {
-    static final String SHIP="upaShip:", BACK="upaShipBack", FUND="upaFund:", RAID="upaRaidOpen", RAID_GO="upaRaidLaunch", JOB_YES="upaJobYes", JOB_NO="upaJobNo", STAND_DOWN="upaChapterCloseYes";
+    static final String SHIP="upaShip:", BACK="upaShipBack", FUND="upaFund:", ORDER="upaOrder:", AIM="aim:", RAID="upaRaidOpen", RAID_GO="upaRaidLaunch", JOB_YES="upaJobYes", JOB_NO="upaJobNo", JOB_PICK="upaJobPick:", JOB_LIST="upaJobList", STAND_DOWN="upaChapterCloseYes";
 
     @Override
     public boolean execute(String ruleId,InteractionDialogAPI dialog,List<Token> params,Map<String,MemoryAPI> memoryMap){
@@ -55,7 +60,9 @@ public class UPAWard extends BaseCommandPlugin {
             case "dissolvable": return upa.Board.dissolvable(market);
             case "standDownAsk": return standDownAsk(dialog,memoryMap,market);
             case "standDown": {
+                boolean awake=upa.Board.dissolvable(market);
                 dialog.getTextPanel().addPara(upa.Board.standDown(market),Misc.getHighlightColor());
+                if(awake)dialog.getTextPanel().addPara(upa.Talk.say(market,"sleep"));
                 FireAll.fire(null,dialog,memoryMap,"PopulateOptions");
                 return true;
             }
@@ -64,28 +71,59 @@ public class UPAWard extends BaseCommandPlugin {
             case "fund": return fund(dialog,memoryMap,market,null);
             case "fundDo": {
                 upa.Underground u=!upa.Board.contact(market)?null:upa.Underground.playerAt(market);
+                int before=u==null?0:u.fundCredits()+u.fundSupplies();
                 String result=u==null?"There's no answer from the network.":upa.WardView.act(u,"ward:"+option(memoryMap).substring(FUND.length()));
+                if(u!=null&&u.fundCredits()+u.fundSupplies()>before)dialog.getTextPanel().addPara(upa.Talk.say(market,"thanks_money"));
                 return fund(dialog,memoryMap,market,result);
+            }
+            case "orderPicked": return option(memoryMap).startsWith(ORDER);
+            case "orders": return orders(dialog,memoryMap,market,null);
+            case "ordersDo": {
+                String order=option(memoryMap).startsWith(ORDER)?option(memoryMap).substring(ORDER.length()):"";
+                upa.Underground u=!upa.Board.contact(market)?null:upa.Underground.playerAt(market);
+                String result=u==null?"There's no answer from the network."
+                    :order.startsWith(AIM)?upa.WardView.setAim(order.substring(AIM.length())):upa.WardView.act(u,"ward:"+order);
+                return orders(dialog,memoryMap,market,result);
             }
             case "jobOffer": return upa.CellJob.offered(market);
             case "job": {
-                String pitch=upa.CellJob.ask(market);
-                if(pitch==null){refuse(dialog,memoryMap,"\"Nothing this month. Come back later.\"");return false;}
-                dialog.getTextPanel().addPara(pitch);
+                var jobs=upa.CellJob.offers(market);
+                if(jobs.isEmpty()){refuse(dialog,memoryMap,upa.Talk.say(market,"jobs_none"));return false;}
+                // Coming back from one job to look at another needs no second introduction.
+                if(!JOB_LIST.equals(option(memoryMap)))dialog.getTextPanel().addPara(upa.Talk.say(market,"jobs"));
                 var options=dialog.getOptionPanel();
                 options.clearOptions();
-                options.addOption("Take the job",JOB_YES);
+                for(var j:jobs){options.addOption(j.label(),JOB_PICK+j.id());options.setTooltip(JOB_PICK+j.id(),j.tip());}
                 options.addOption("Not now",JOB_NO);
                 options.setShortcut(JOB_NO,org.lwjgl.input.Keyboard.KEY_ESCAPE,false,false,false,true);
                 return true;
             }
-            case "jobYes": upa.CellJob.take(dialog,memoryMap);FireAll.fire(null,dialog,memoryMap,"PopulateOptions");return true;
+            case "jobPicked": return option(memoryMap).startsWith(JOB_PICK);
+            case "jobPick": {
+                String pitch=!option(memoryMap).startsWith(JOB_PICK)||!upa.CellJob.offered(market)?null:upa.CellJob.pick(market,option(memoryMap).substring(JOB_PICK.length()));
+                if(pitch==null){refuse(dialog,memoryMap,upa.Talk.say(market,"jobs_none"));return false;}
+                dialog.getTextPanel().addPara(pitch);
+                var options=dialog.getOptionPanel();
+                options.clearOptions();
+                options.addOption("Take the job",JOB_YES);
+                options.addOption("Go back to the list",JOB_LIST);
+                options.setShortcut(JOB_LIST,org.lwjgl.input.Keyboard.KEY_ESCAPE,false,false,false,true);
+                return true;
+            }
+            case "greet": dialog.getTextPanel().addPara(upa.Talk.greet(market));return true;
+            case "jobYes": dialog.getTextPanel().addPara(upa.Talk.say(market,"job_yes"));upa.CellJob.take(dialog,memoryMap);FireAll.fire(null,dialog,memoryMap,"PopulateOptions");return true;
             case "jobNo": upa.CellJob.withdraw();FireAll.fire(null,dialog,memoryMap,"PopulateOptions");return true;
             case "jobReady": {
                 String line=upa.CellJob.handover(market);
                 if(line==null)return false;
                 // An option's words come from the job itself; the row in rules.csv decides where it stands.
                 memoryMap.get(MemKeys.LOCAL).set("$upa_handover",line,0);
+                return true;
+            }
+            case "jobShort": {
+                String reason=upa.CellJob.shortage(market);
+                if(reason==null)return false;
+                memoryMap.get(MemKeys.LOCAL).set("$upa_shortage",reason,0);
                 return true;
             }
             case "jobDone": dialog.getTextPanel().addPara(upa.CellJob.finish(market,dialog,memoryMap));FireAll.fire(null,dialog,memoryMap,"PopulateOptions");return true;
@@ -115,6 +153,7 @@ public class UPAWard extends BaseCommandPlugin {
                 if(!option(memoryMap).startsWith(SHIP)){refuse(dialog,memoryMap,"Delivery unavailable.");return false;}
                 String report=upa.Shipments.deliverAt(market,option(memoryMap).substring(SHIP.length()));
                 dialog.getTextPanel().addPara(report,Misc.getHighlightColor());
+                if(report.contains("delivered to the movement"))dialog.getTextPanel().addPara(upa.Talk.say(market,report.contains("marines")?"thanks_marines":"thanks_arms"));
                 FireAll.fire(null,dialog,memoryMap,"PopulateOptions");
                 return true;
             }
@@ -166,7 +205,7 @@ public class UPAWard extends BaseCommandPlugin {
         List<String[]> offers=upa.Shipments.offers(market,who);
         if(offers.isEmpty()){refuse(dialog,memoryMap,"There is nothing to arrange this month.");return false;}
         var text=dialog.getTextPanel();
-        if(opposition)text.addPara("One consignment a month. Supporting the opposition costs standing with "
+        if(opposition)text.addPara("One consignment a month. Supporting the movement costs standing with "
             +market.getFaction().getDisplayNameWithArticle()+".");
         else text.addPara("The authorities can accept one consignment this month.");
         var options=dialog.getOptionPanel();
@@ -183,7 +222,6 @@ public class UPAWard extends BaseCommandPlugin {
         if(u==null){refuse(dialog,memoryMap,"There's no answer from the network.");return false;}
         var text=dialog.getTextPanel();
         if(result!=null&&!result.isBlank())text.addPara(result,Misc.getHighlightColor());
-        else text.addPara(upa.WardView.policy(u.isAutomatic()));
         text.addPara("The local fund holds "+String.format("%,d",u.fundCredits())
             +" credits. The depot holds "+u.fundSupplies()+" supplies.");
         var options=dialog.getOptionPanel();
@@ -198,9 +236,33 @@ public class UPAWard extends BaseCommandPlugin {
         String courier=FUND+"deliver:"+Math.max(1,send);
         options.addOption(send>0?"Unload "+send+" supplies into the hidden depot":"Unload supplies into the hidden depot",courier);
         if(send<=0){options.setEnabled(courier,false);options.setTooltip(courier,cargo.getSupplies()<1?"Your fleet carries no supplies.":"The depot is full.");}
-        String change=FUND+(u.isAutomatic()?"auto:off":"auto:on");
+        options.addOption("Back",BACK);
+        options.setShortcut(BACK,org.lwjgl.input.Keyboard.KEY_ESCAPE,false,false,false,true);
+        return true;
+    }
+
+    /** Who runs the network here, and what the whole movement fights for. result: the last choice's report. */
+    private boolean orders(InteractionDialogAPI dialog,Map<String,MemoryAPI> memoryMap,MarketAPI market,String result){
+        upa.Underground u=market==null||!upa.Board.contact(market)?null:upa.Underground.playerAt(market);
+        if(u==null){refuse(dialog,memoryMap,"There's no answer from the network.");return false;}
+        boolean independence=upa.WardView.INDEPENDENCE.equals(upa.WardView.aim());
+        var text=dialog.getTextPanel();
+        if(result!=null&&!result.isBlank())text.addPara(result,Misc.getHighlightColor());
+        else{
+            text.addPara(upa.WardView.policy(u.isAutomatic()));
+            text.addPara("The movement is fighting for "+(independence?"independence":"reform")
+                +". That counts for every world where you have a cell, and you can change it at any time.");
+            text.addPara(upa.WardView.aimLine(upa.WardView.INDEPENDENCE));
+            text.addPara(upa.WardView.aimLine(upa.WardView.REFORM));
+        }
+        var options=dialog.getOptionPanel();
+        options.clearOptions();
+        String change=ORDER+(u.isAutomatic()?"auto:off":"auto:on");
         options.addOption(u.isAutomatic()?"Take direct control":"Delegate to the network",change);
         options.setTooltip(change,upa.WardView.policy(!u.isAutomatic()));
+        String other=independence?upa.WardView.REFORM:upa.WardView.INDEPENDENCE, aim=ORDER+AIM+other;
+        options.addOption(independence?"Settle for reform":"Fight for independence",aim);
+        options.setTooltip(aim,upa.WardView.aimLine(other));
         options.addOption("Back",BACK);
         options.setShortcut(BACK,org.lwjgl.input.Keyboard.KEY_ESCAPE,false,false,false,true);
         return true;
@@ -222,17 +284,17 @@ public class UPAWard extends BaseCommandPlugin {
     }
 
     /**
-     * Standing down cannot be undone except by a new Establish Local Presence order, so it gets the same two-step
+     * A sleeper cell can only be woken by a new Establish Local Presence order, so it gets the same two-step
      * confirmation native actions use. "Back" reuses the shared upaShipBack row, which repopulates the options.
      */
     private boolean standDownAsk(InteractionDialogAPI dialog,Map<String,MemoryAPI> memoryMap,MarketAPI market){
-        if(!upa.Board.dissolvable(market)){refuse(dialog,memoryMap,"There is no cell here that can stand down now.");return false;}
-        dialog.getTextPanel().addPara("If the cell stands down, you stop paying its 750 credits a month and it stops influencing local politics. "
-            +"Your sympathizers stay, and the underground network keeps its fund, stores, facilities and fighters, but it won't build, recruit or raid until there is a cell here again. "
-            +"For that you'd need another Establish Local Presence order.");
+        if(!upa.Board.dissolvable(market)){refuse(dialog,memoryMap,"There is no cell here that can go to sleep now.");return false;}
+        dialog.getTextPanel().addPara("A sleeper cell costs nothing and does nothing. You stop paying its 750 credits a month, and it stops influencing local politics. "
+            +"Your people stay in place, and so do the network's money, stores, facilities and fighters, but it won't build, recruit or raid until an agent wakes it. "
+            +"That takes another Establish Local Presence order, six months from now at the earliest.");
         var options=dialog.getOptionPanel();
         options.clearOptions();
-        options.addOption("Stand down the cell",STAND_DOWN);
+        options.addOption("Put the cell to sleep",STAND_DOWN);
         options.addOption("Back",BACK);
         options.setShortcut(BACK,org.lwjgl.input.Keyboard.KEY_ESCAPE,false,false,false,true);
         return true;

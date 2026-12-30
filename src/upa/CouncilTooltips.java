@@ -177,17 +177,25 @@ final class CouncilTooltips {
         int size=ghost.getSize(), keep=WardView.keep(u,v,size), willing=WardView.willing(v,size);
         switch(tile){
             case STORES->{
-                // Supplies have two jobs: construction materials, and arms when fighters take the field.
-                t.addPara("Supplies %s of %s. They build facilities and arm fighters when they take the field.",10f,hl,
-                    String.valueOf(u.supplies),String.valueOf(u.storage()));
-                t.addPara("Each supply arms %s fighters. Heavy weapons %s, and each needs two marines to crew it.",6f,hl,
-                    String.valueOf(u.armedPerSupply()),String.valueOf(ShadowColony.storeCount(u,2)));
-                // Same four rows as ShadowColony.STORES: militia + marines is the whole reserve, the field force is apart.
-                t.addPara("Militia %s: locally raised fighters, trained and in reserve. Marines %s: trained here or handed over by the fleet. In battle, marines count as marines and crewed weapons as heavy weapons.",6f,hl,
-                    String.valueOf(ShadowColony.storeCount(u,0)),String.valueOf(ShadowColony.storeCount(u,1)));
-                t.addPara("%s fighters in the field are not in the stores. Survivors rejoin the reserve when the fighting ends.",6f,hl,
-                    String.valueOf(n.committed));
-                t.addPara("These stores belong to the network. Hand supplies to the cell leader in the comm directory.",6f);
+                // One row, one thing. A row is only listed while it holds something, so no line has to say zero.
+                switch(stock){
+                    case 0->{
+                        t.addPara("Fighters raised on this world, trained and waiting in reserve.",10f);
+                        if(n.committed>0)t.addPara("%s more fighters are in the field. Survivors come back to the reserve when the fighting ends.",6f,hl,
+                            String.format("%,d",n.committed));
+                    }
+                    case 1->t.addPara("Trained here or handed over by your fleet. In a rising one marine is worth about 3 militia. It takes two to crew a heavy weapon.",10f);
+                    case 2->{
+                        t.addPara("Each one needs two marines to crew it. Without a crew it stays in the store.",10f);
+                        t.addPara("These belong to the network. Hand over more through the cell leader in the comm directory.",6f);
+                    }
+                    case 3->{
+                        t.addPara("There is room for %s. Supplies build facilities and arm fighters when they march, %s fighters to each one.",10f,hl,
+                            String.valueOf(u.storage()),String.valueOf(u.armedPerSupply()));
+                        t.addPara("These belong to the network. Hand over more through the cell leader in the comm directory.",6f);
+                    }
+                    default->t.addPara("What the network keeps hidden on this world.",10f);
+                }
             }
             case COVER->{
                 int cover=clamp(u.cover(),0,10);
@@ -198,6 +206,7 @@ final class CouncilTooltips {
             }
             case RECRUITS->{
                 t.addPara("%s joined last month.",10f,hl,String.valueOf(u.intake));
+                quiet(t,hl);
                 t.addPara(WardView.reserveLine(u.enlisted(),willing,keep),6f);
                 t.addPara("Each month %s of the open places are filled. The Rallying Point raises that, and a port brings in half again as many, or 80%% more as a Ghost Port.",6f,hl,Math.round(100*u.intakeRate())+"%");
                 t.addPara("Fewer join when the fund cannot carry their pay. Nobody joins in a month with a raid or an unpaid bill.",6f);
@@ -214,6 +223,7 @@ final class CouncilTooltips {
                 int ready=f.people(), unarmed=Math.max(0,n.reserve-ready), more=u.mobilization(unarmed);
                 t.addPara("%s of %s fighters in reserve could march today (%s).",10f,hl,
                     String.valueOf(ready),String.valueOf(n.reserve),n.reserve<=0?"0%":Math.round(100f*ready/n.reserve)+"%");
+                quiet(t,hl);
                 t.addPara("%s militia, %s marines and %s crewed heavy weapons. In a rising one marine is worth about 3 militia, and one crewed weapon about 19.",6f,hl,
                     String.valueOf(f.militia()),String.valueOf(f.marines()),String.valueOf(f.weapons()));
                 if(unarmed>0)t.addPara("%s more supplies would arm the other %s.",6f,bad,String.valueOf(more),String.valueOf(unarmed));
@@ -221,9 +231,11 @@ final class CouncilTooltips {
             }
             case RESERVE->{
                 t.addPara("Trained reserve %s.",10f,hl,String.valueOf(n.reserve));
+                quiet(t,hl);
                 t.addPara(WardView.reserveLine(u.enlisted(),willing,keep,u.intake),6f);
                 t.addPara("Reserve fighters are trained and paid but not yet committed to a fight. "+Bars.LOYALTY_ROLE,6f);
-                t.addPara("In the field %s. Lost %s.",6f,hl,String.valueOf(n.committed),String.valueOf(n.losses));
+                if(n.committed>0)t.addPara("%s in the field.",6f,hl,String.valueOf(n.committed));
+                if(n.losses>0)t.addPara("%s lost so far.",6f,hl,String.valueOf(n.losses));
                 t.addPara(WardView.fighterCostLine(),6f);
             }
             case EXPOSURE->{
@@ -246,6 +258,34 @@ final class CouncilTooltips {
         }
     }
 
+    /** Why nobody is joining yet: without this, hundreds of willing people beside 0 recruits reads as a fault. */
+    private static void quiet(TooltipMakerAPI t,Color hl){
+        int left=WardView.hold();
+        String line=Lines.quiet(left,(int)p.n("grace"));
+        if(line!=null)para(t,line,6f,hl,WardView.months(left));
+    }
+    /** Wording and text matching without the UI, so tests can read it. */
+    static final class Lines{
+        private Lines(){}
+        /** The opening months, when networks neither recruit nor build; null once they are over. */
+        static String quiet(int left,int grace){
+            return left<=0?null:"Networks lie low at first. They don't recruit or build for the first "+WardView.months(grace)+", with "+WardView.months(left)+" left.";
+        }
+        static String supplies(int n){return n==1?"1 supply":String.format("%,d supplies",n);}
+        /** The fund, longest wording first, for labels of different room. */
+        static List<String> fund(int credits,int supplies,boolean stores){
+            String c=String.format("%,d",Math.max(0,credits)), s=supplies(Math.max(0,supplies));
+            return stores?List.of("Network fund: "+c+" credits, "+s,"Fund: "+c+" credits, "+s,"Fund: "+c+", "+s)
+                :List.of("Network fund: "+c,"Fund: "+c);
+        }
+        private static final java.util.regex.Pattern MONEY=java.util.regex.Pattern.compile("(?:Credits|Network fund|Fund): -?\\d.*");
+        /** Vanilla's wallet label, or the same label already carrying the fund. */
+        static boolean money(String trimmed){return trimmed!=null&&MONEY.matcher(trimmed).matches();}
+        /** The numbers in a fund text, in order, for highlighting. */
+        static String[] figures(String text){
+            return java.util.regex.Pattern.compile("\\d+(?:[.,\\p{Zs}]\\d{3})*").matcher(text).results().map(java.util.regex.MatchResult::group).toArray(String[]::new);
+        }
+    }
     /** A plain line with its figures highlighted; the text is built by WardView so the wording is pinned in WardTrial. */
     private static void para(TooltipMakerAPI t,String text,float pad,Color hl,String... figures){
         LabelAPI l=t.addPara(text,pad);

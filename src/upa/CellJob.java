@@ -31,6 +31,24 @@ public class CellJob extends HubMissionWithBarEvent {
     int crates;
     Boolean freed;
 
+    /** A class of its own and never a lambda: the game saves these with the job, and a lambda comes back from a save as null. */
+    static final class Check implements ConditionChecker {
+        private final CellJob job;
+        /** Waits for this end of the transport. Null: waits for the leader to be gone. */
+        private final Boolean freed;
+        Check(CellJob job,Boolean freed){this.job=job;this.freed=freed;}
+        @Override public boolean conditionsMet(){
+            return freed!=null?freed.equals(job.freed):job.home==null||!job.home.isInEconomy()||!Board.contact(job.home);
+        }
+    }
+    /** Jobs saved by version 0.3.0 test builds lost their checks, which crashed the game on the next frame. */
+    static void restore(){
+        for(var i:sector().getIntelManager().getIntel(CellJob.class)){
+            CellJob j=(CellJob)i;
+            for(StageConnection c:j.connections)if(c.checker==null)c.checker=new Check(j,c.from==null?null:Boolean.valueOf(c.to==Stage.DONE));
+        }
+    }
+
     // ---- Talking to the leader (rules.csv, UPAWard) ----
     static CellJob active(MarketAPI m){
         for(var i:sector().getIntelManager().getIntel(CellJob.class)){
@@ -43,24 +61,43 @@ public class CellJob extends HubMissionWithBarEvent {
         return p.on("missions")&&Board.contact(m)&&target(m)&&!Underground.paused(Underground.player(m))&&active(m)==null
             &&(!mem(m).contains(LAST)||mem(m).getInt(LAST)!=data().turn);
     }
-    /** What the leader needs this month, or null when there is nothing. The same answer however often the player asks. */
-    public static String ask(MarketAPI m){
+    /** One line of the job list: which job, the words of the option, and what its tooltip adds. */
+    public record Offer(String id,String label,String tip){}
+    /** The jobs this leader has this month, the same however often the player asks. Nothing is held until one is picked. */
+    public static List<Offer> offers(MarketAPI m){
         withdraw();
-        PersonAPI leader=Chair.of(m);
-        if(leader==null)return null;
-        Random r=SpaceRules.dice(m.getId(),data().turn,7);
-        List<Kind> kinds=new ArrayList<>(List.of(Kind.values()));Collections.shuffle(kinds,r);
+        List<Offer> out=new ArrayList<>();
+        List<Kind> kinds=new ArrayList<>(List.of(Kind.values()));Collections.shuffle(kinds,SpaceRules.dice(m.getId(),data().turn,7));
         for(Kind k:kinds){
-            CellJob j=new CellJob();
-            j.kind=k;j.home=m;
-            j.setMissionId("upajob");j.setGenRandom(r);j.setPersonOverride(leader);
-            j.createAndAbortIfFailed(m,false);
-            if(j.isMissionCreationAborted())continue;
-            offer=j;
-            return j.pitch();
+            // Two or three to choose from. A prison transport leaves this month or never, so that one is always listed.
+            if(out.size()>=2&&k!=Kind.TRANSPORT&&SpaceRules.dice(m.getId(),data().turn,20+k.ordinal()).nextBoolean())continue;
+            CellJob j=draft(m,k);
+            if(j==null)continue;
+            out.add(new Offer(k.name(),j.getBaseName()+": "+j.summary()+" ("+Misc.getDGSCredits(j.getCreditsReward())+")","You have "+DAYS+" days to do it."));
+            j.abort();
+        }
+        return out;
+    }
+    /** Holds one job from the list and returns how the leader puts it, or null when it is gone. */
+    public static String pick(MarketAPI m,String id){
+        withdraw();
+        for(Kind k:Kind.values())if(k.name().equals(id)){
+            offer=draft(m,k);
+            return offer==null?null:offer.pitch();
         }
         return null;
     }
+    private static CellJob draft(MarketAPI m,Kind k){
+        PersonAPI leader=Chair.of(m);
+        if(leader==null)return null;
+        CellJob j=new CellJob();
+        j.kind=k;j.home=m;
+        // Dice of its own for every kind, so a job is the same one in the list and once picked.
+        j.setMissionId("upajob");j.setGenRandom(SpaceRules.dice(m.getId(),data().turn,30+k.ordinal()));j.setPersonOverride(leader);
+        j.createAndAbortIfFailed(m,false);
+        return j.isMissionCreationAborted()?null:j;
+    }
+    boolean returning(){return currentStage==Stage.RETURN;}
     public static void withdraw(){if(offer!=null)offer.abort();offer=null;}
     public static void take(InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
         CellJob j=offer;offer=null;
@@ -68,23 +105,33 @@ public class CellJob extends HubMissionWithBarEvent {
         mem(j.home).set(LAST,data().turn);
         j.accept(dialog,memory);
     }
-    /** The line that ends a job where the leader is, or null while there is nothing to hand over. */
+    /** True while a job here is waiting for heavy armaments, so the same crates can't be given away as a gift. */
+    static boolean wantsArms(MarketAPI m){CellJob j=active(m);return j!=null&&j.kind==Kind.ARMS;}
+    private int carried(){return (int)Sanctuary.cargo().getCommodityQuantity(Commodities.HAND_WEAPONS);}
+    /** Why the hand-over has to wait, or null when it can go ahead. */
+    public static String shortage(MarketAPI m){
+        CellJob j=active(m);
+        return j!=null&&j.kind==Kind.ARMS&&j.carried()<j.crates?"You're carrying "+j.carried()+".":null;
+    }
+    /** The line that ends a job where the leader is, or null while there is none. A gun run shows it from the start; see shortage. */
     public static String handover(MarketAPI m){
         CellJob j=active(m);
         if(j==null)return null;
-        if(j.kind==Kind.ARMS&&Sanctuary.cargo().getCommodityQuantity(Commodities.HAND_WEAPONS)>=j.crates)return "Hand over the "+j.crates+" heavy armaments";
+        if(j.kind==Kind.ARMS)return "Hand over the "+j.crates+" heavy armaments";
         return j.kind==Kind.PRISON&&j.currentStage==Stage.RETURN?"Bring in the freed prisoners":null;
     }
     public static String finish(MarketAPI m,InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
         CellJob j=active(m);
         if(j==null||handover(m)==null)return "There's nothing to hand over.";
+        String missing=shortage(m);
+        if(missing!=null)return "The job needs "+j.crates+" heavy armaments. "+missing;
         Underground u=Underground.player(m);
         if(j.kind==Kind.ARMS){
             Sanctuary.cargo().removeCommodity(Commodities.HAND_WEAPONS,j.crates);
             if(u!=null)Ledger.equip(u,Ledger.Source.AID_DELIVERY,j.crates,"Smuggled in");
         }
         j.setCurrentStage(Stage.DONE,dialog,memory);
-        return j.kind==Kind.ARMS?"\"That's all of it. We'll have these out of the crates by morning.\"":"\"I didn't think I would see any of them again. Thank you.\"";
+        return Talk.say(m,"done_"+j.kind);
     }
 
     // ---- The jobs ----
@@ -128,8 +175,8 @@ public class CellJob extends HubMissionWithBarEvent {
                 if(!v.war||!p.on("passages")||mem(at).getBoolean(Passage.KEY+"Prison"))return false;
                 target=at;
                 setCreditReward(CreditReward.HIGH);
-                connectWithCustomCondition(Stage.WORK,Stage.DONE,()->Boolean.TRUE.equals(freed));
-                connectWithCustomCondition(Stage.WORK,Stage.OFF,()->Boolean.FALSE.equals(freed));
+                connectWithCustomCondition(Stage.WORK,Stage.DONE,new Check(this,true));
+                connectWithCustomCondition(Stage.WORK,Stage.OFF,new Check(this,false));
             }
         }
         setStartingStage(Stage.WORK);
@@ -137,7 +184,7 @@ public class CellJob extends HubMissionWithBarEvent {
         addFailureStages(Stage.FAILED);
         addNoPenaltyFailureStages(Stage.OFF);
         // Nothing left to do once the leader is gone: the world changed hands, or the network there was broken up.
-        setStageOnCustomCondition(Stage.OFF,()->home==null||!home.isInEconomy()||!Board.contact(home));
+        setStageOnCustomCondition(Stage.OFF,new Check(this,null));
         setTimeLimit(Stage.FAILED,DAYS,null,Stage.RETURN);
         setRepFactionChangesNone();
         setRepPersonChangesLow();
@@ -166,14 +213,12 @@ public class CellJob extends HubMissionWithBarEvent {
         return best;
     }
     private String pitch(){
-        String pay=Misc.getDGSCredits(getCreditsReward());
-        return switch(kind){
-            case PRISON -> "\"Some of our people are in a prison on "+target.getName()+". They'll be moved deeper into "+gov()+" space soon, and then we won't get them back. You'd need about "
-                +Misc.getWithDGS(getMarinesRequiredForCustomObjective(target,danger))+" marines to break them out. We can pay "+pay+".\"";
-            case ARMS -> "\"We have more volunteers than guns. Bring me "+crates+" heavy armaments and don't let the port inspectors see them. We'll pay "+pay+", which is more than they're worth.\"";
-            case PASSAGE -> "\"One of our organizers has been named. They have to be off this world tonight. Take them to "+target.getName()+" and we'll pay "+pay+". Security will be looking for the ship.\"";
-            case TRANSPORT -> "\"They're about to ship our prisoners offworld, and we have nothing that could stop a transport under guard. You do. We'll tell you when it leaves. The pay is "+pay+".\"";
-        };
+        return Talk.say(home,"pitch_"+kind,"target",target==null?home.getName():target.getName(),"pay",Misc.getDGSCredits(getCreditsReward()),"crates",""+crates,
+            "marines",kind==Kind.PRISON?Misc.getWithDGS(getMarinesRequiredForCustomObjective(target,danger)):"");
+    }
+    private String summary(){
+        return switch(kind){case PRISON -> "free the prisoners on "+target.getName();case ARMS -> "bring "+crates+" heavy armaments";
+            case PASSAGE -> "take a passenger to "+target.getName();case TRANSPORT -> "stop a prison transport";};
     }
     private String gov(){return home.getFaction().getPersonNamePrefix();}
     @Override public String getBaseName(){

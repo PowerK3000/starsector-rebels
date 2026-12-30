@@ -142,13 +142,19 @@ final class Raids {
         if(Uprising.engaged(m))return "Every fighter we can spare is already in the battle.";
         if(v.truce>0)return "There's still a settlement in place, and a raid would break it.";
         if(v.war?v.age<1:v.support<Politics.ORGANIZED)
-            return v.war?"The war has only just begun. Give us until the end of the month.":"Not enough people here would hide us afterward. Too many are still loyal to the government.";
+            return v.war?"The war has only just begun. Give us until the end of the month.":tooLoyal(v.support);
         if(u.raidTurn==turn)return "The government raided us this month. We need time to regroup.";
         if(u.struck==turn+1)return "We have already raided this month. The guards are watching for us.";
         Force f=RaidBooks.force(u).party(RaidRules.SENT);
         if(f.people()<RaidRules.CREW)
             return "A third of our armed fighters go on a raid. That is "+f.people()+" now, and we need at least "+RaidRules.CREW+".";
         return null;
+    }
+    /** The refusal below Politics.ORGANIZED, with the number to reach. Loyalty is shown rounded, so a near miss must not read as met. */
+    static String tooLoyal(float support){
+        int limit=Bars.loyalty(Politics.ORGANIZED),now=Bars.loyalty(support);
+        return "Not enough people here would hide us afterward. Too many are still loyal to the government. Loyalty must be "+limit
+            +"% or less, and it is "+(now>limit?now+"%":"just over "+limit+"%")+" now.";
     }
     /** Null when the garrison cannot be read, in which case nobody raids. */
     static Plan plan(MarketAPI m,Politics v,Underground u,int turn){
@@ -237,7 +243,7 @@ final class Raids {
         // Wartime demand skips industries that are down, so it has to be laid out again.
         if(shut&&v.war)WarEconomy.refresh(m,v);
         if(lost>0)text.append(RaidBooks.fallen(lost));
-        news(m,v,stole?"Armoury raided":orders.size()==1?"Industry raided":"Industries raided",text.toString());
+        news(m,v,stole?"Armory raided":orders.size()==1?"Industry raided":"Industries raided",text.toString());
         Global.getLogger(Raids.class).info("Rebels raid "+m.getId()+log+" of "+plan.teams()+" teams effectiveness "+Math.round(e*100)
             +"% force "+f.militia()+"/"+f.marines()+"/"+f.weapons()+" garrison "+Math.round(plan.site().garrison())
             +" lost "+lost+" unrest "+unrest);

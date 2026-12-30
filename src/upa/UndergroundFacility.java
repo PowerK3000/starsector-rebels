@@ -101,7 +101,7 @@ public class UndergroundFacility extends BaseIndustry {
         if(f.retired)return RETIRED;
         if(u.frozen)return "This world has just changed hands and the network is still in hiding.";
         if(Underground.paused(u))return Underground.PAUSED;
-        if(u.automatic)return "The network chooses its own projects. Take direct control through the cell leader in the comm directory.";
+        if(u.automatic)return WardView.DELEGATED;
         if(u.work!=null)return "The network is already building "+u.work.title+".";
         if(u.level(f)>=f.max)return "Fully developed.";
         if(u.credits<u.cost(f))return String.format("The local fund needs %,d credits.",u.cost(f));
@@ -115,7 +115,7 @@ public class UndergroundFacility extends BaseIndustry {
         if(!u.command())return "This network doesn't take orders from you.";
         if(u.frozen)return "This world has just changed hands and the network is still in hiding.";
         if(Underground.paused(u))return Underground.PAUSED;
-        if(u.automatic)return "The network chooses its own projects. Take direct control first.";
+        if(u.automatic)return WardView.DELEGATED;
         if(u.work!=null)return "The network is already building "+u.work.title+".";
         if(u.level(f)>=f.max)return "Fully developed.";
         if(u.credits<u.cost(f))return String.format("The local fund needs %,d credits.",u.cost(f));
@@ -125,7 +125,7 @@ public class UndergroundFacility extends BaseIndustry {
     static final String RETIRED="The network no longer builds this; its work is part of another facility now.";
     /** Paid from the local fund, so vanilla must never charge the player's wallet. */
     @Override public float getBuildCost(){return 0;}
-    @Override public float getBuildTime(){Facility f=facility();Underground u=books();return f==null||u==null?30:u.months(f)*30f;}
+    @Override public float getBuildTime(){Facility f=facility();Underground u=books();return f==null||u==null?30:(u.months(f)+WardView.hold())*30f;}
 
     /**
      * Vanilla calls this when the player orders the facility from "Add industry or structure". The council's books
@@ -147,7 +147,7 @@ public class UndergroundFacility extends BaseIndustry {
             super.startBuilding();
             showProgress(u.total,u.remaining);
         }
-        String msg=refusal==null?f.title+" started. It should be done in "+WardView.months(u.months(f))+".":refusal;
+        String msg=refusal==null?f.title+" started. "+WardView.eta(u.months(f)):refusal;
         Global.getSector().getCampaignUI().addMessage(msg,refusal==null?Misc.getPositiveHighlightColor():Misc.getNegativeHighlightColor());
         Global.getLogger(UndergroundFacility.class).info("Rebels: underground order "+f+" at "+u.key()+": "+msg);
         if(refusal==null)ShadowColony.restock(market,u);
@@ -195,15 +195,15 @@ public class UndergroundFacility extends BaseIndustry {
             }
         }
         if(u.work==f){
-            tooltip.addPara("Under construction, already paid from the network's fund. %s remaining.",10,h,WardView.months(u.remaining));
+            tooltip.addPara("Under construction, already paid from the network's fund. %s remaining."+WardView.holdNote(),10,h,WardView.wait(u.remaining));
             tooltip.addPara("Cancelling returns %s credits and %s supplies to the network's fund. The 0 the confirmation shows is your wallet, which is neither charged nor refunded.",
                 6,h,String.format("%,d",u.refund()),String.valueOf(u.refundSupplies()));
         }else if(level<f.max){
             boolean ordering=mode==IndustryTooltipMode.ADD_INDUSTRY||mode==IndustryTooltipMode.UPGRADE;
-            if(ordering)tooltip.addPara("Your wallet pays nothing (the confirmation shows 0). The network's fund pays %s credits and %s supplies. %s.",
-                10,h,String.format("%,d",u.cost(f)),String.valueOf(u.goods(f)),WardView.months(u.months(f)));
-            else tooltip.addPara("The next level costs the network's fund %s credits and %s supplies. %s.",10,h,
-                String.format("%,d",u.cost(f)),String.valueOf(u.goods(f)),WardView.months(u.months(f)));
+            if(ordering)tooltip.addPara("Your wallet pays nothing (the confirmation shows 0). The network's fund pays %s credits and %s supplies. %s to build."+WardView.holdNote(),
+                10,h,String.format("%,d",u.cost(f)),String.valueOf(u.goods(f)),WardView.wait(u.months(f)));
+            else tooltip.addPara("The next level costs the network's fund %s credits and %s supplies. %s to build."+WardView.holdNote(),10,h,
+                String.format("%,d",u.cost(f)),String.valueOf(u.goods(f)),WardView.wait(u.months(f)));
         }
         tooltip.addPara("Level %s of %s. Upkeep %s credits a month per level.",6,h,
             String.valueOf(level),String.valueOf(f.max),String.valueOf(f.upkeep));
@@ -221,7 +221,8 @@ public class UndergroundFacility extends BaseIndustry {
     void showProgress(int months,int remaining){
         building=true;
         upgradeId=books()!=null&&books().level(facility())>0?getSpec().getUpgrade():null;
-        buildTime=Math.max(1,months)*30f;
+        // The held months lengthen the bar, so vanilla's "days left" is the real wait and not a promise nobody keeps.
+        buildTime=(Math.max(1,months)+WardView.hold())*30f;
         buildProgress=Math.max(0,months-remaining)*30f;
     }
 
@@ -244,7 +245,7 @@ public class UndergroundFacility extends BaseIndustry {
         }
         // A refused upgrade adds nothing to the ghost (the built facility is the one asked to upgrade), so there is
         // no phantom to withdraw; the facility simply stays at its level.
-        String msg=refusal==null?f.title+" upgrade started. It should be done in "+WardView.months(u.months(f))+".":refusal;
+        String msg=refusal==null?f.title+" upgrade started. "+WardView.eta(u.months(f)):refusal;
         Global.getSector().getCampaignUI().addMessage(msg,refusal==null?Misc.getPositiveHighlightColor():Misc.getNegativeHighlightColor());
         Global.getLogger(UndergroundFacility.class).info("Rebels: underground upgrade "+f+" at "+u.key()+": "+msg);
         if(refusal==null)ShadowColony.restock(market,u);

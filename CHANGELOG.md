@@ -7,7 +7,7 @@
 - **A guide in the Codex.** Ten pages explain Loyalty, the underground, raids, the final battle, the war in space and everything else.
 - **Stations too.** An underground on a station opens the same colony screen as one on a planet.
 - **Supplies matter.** A supply arms six fighters at every Depot level. Armed shows how many of your fighters could march today.
-- **Facilities produce.** Training Centres turn militia into marines each month, and the Hidden Arsenal makes heavy weapons.
+- **Facilities produce.** Training Centers turn militia into marines each month, and the Hidden Arsenal makes heavy weapons.
 - **Raids.** Rebels raid industries and the government raids facilities, by the base game's own raid rules. Run a network directly and you can plan its raids with the cell leader. Raids wear a garrison down over time, and a raided facility shows as shut on the underground screen. A network that runs itself waits for a fair chance before it raids.
 - **Soldiers have doubts too.** Loyalty is also the share of the garrison that will fight its own people, never less than a third. Winning a world's people over weakens the force sent against them. Invasions still meet the whole garrison.
 - **The final battle.** A war builds to one announced, decisive battle. A strong opposition rises; a weak one is attacked in its own facilities, and you can join either side. Only a winning attacker ends the war. If the defender holds, Control shifts 20 points its way and the war isn't over.
@@ -22,7 +22,7 @@
 - **Every faction gets its own war icons.** The civil war page paints its skull, split marks and damage from the flag of the government being fought, factions from other mods included. Point at either end of the Control bar to see what that side is fighting for.
 - **Five kinds of nation.** Avenger, Liberator, Federalist, Merchant or Recluse, decided by how the war was won. Each has its own diplomacy, fleets, priorities and names, and a page in the faction list that tells its history. There are forty names, from the Varrine Dominion to Triton-Vance. Nations can found colonies.
 - **Winners go home.** A movement that wins its world stands down at the end of the month.
-- **Standing a cell down is a real pause.** Its network keeps what it has and does nothing until there is a new cell.
+- **Sleeper cells.** A cell you put to sleep costs nothing and does nothing. Its network keeps what it has until an agent wakes it.
 - **Long wars can win.** At month 18, a movement that fights for independence and holds 60% Control or more gets it.
 - **Free nations stick together.** Two that become friendly start an alliance of their own. Others join as they grow friendly, and with three nations in it the Independents can join too, but sit out its wars unless attacked.
 - **Faction Remnants.** A faction that has lost every world can still be restored by loyalists on its former worlds.

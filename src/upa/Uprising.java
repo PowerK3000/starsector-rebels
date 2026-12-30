@@ -429,11 +429,12 @@ public class Uprising extends LocalBattle {
     if(opposition!=null&&v!=null&&!FinalBattleRules.ends(opposition,p.on("finalBattle"))){
         launched().put(m.getId(),data().turn);v.finalWarningTurn=0;
         v.damage=Politics.cap(v.damage-Muster.offset(wrought,recentUnrest));
-        v.control=FinalBattleRules.repelled(opened(v),false);
+        // The fighting can push Control past the fixed price of a defeat. Settling back up is then the survivors, not the defeat.
+        float fought=v.control;v.control=FinalBattleRules.repelled(opened(v),false);
         String news=place+" - Security forces threw back "+movement+" after "+days+" of fighting.";
         data().note(news);
         // No message of our own: the battle's intel entry pops up with the same news.
-        Dispatch.field(v,"Rising thrown back",news);
+        Dispatch.field(v,v.control>fought?"The survivors regroup":"Rising thrown back",news);
         return;
     }
     if(v!=null&&FinalBattleRules.ends(opposition,p.on("finalBattle"))){

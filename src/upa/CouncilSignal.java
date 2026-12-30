@@ -27,7 +27,7 @@ public class CouncilSignal extends BaseMarketConditionPlugin {
             t.addPara("Exposure %s. "+WardView.exposure(e),10,Misc.getNegativeHighlightColor(),e+"%");
             t.addPara("A raid seizes part of the fund and stores, arrests part of the reserve and delays construction. Safe Houses keep exposure down and may give warning of a raid.",6);
         }else if(BUILD.equals(id)&&u.work!=null){
-            t.addPara("%s is under construction, %s left.",10,Misc.getHighlightColor(),u.work.title,WardView.months(u.remaining));
+            t.addPara("%s is under construction, %s left.",10,Misc.getHighlightColor(),u.work.title,WardView.wait(u.remaining));
             t.addPara("The network builds one thing at a time.",6);
         }
     }

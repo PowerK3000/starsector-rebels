@@ -381,7 +381,7 @@ public final class Underground {
         notice="The war is won and the fighters have gone home.";
         return home;
     }
-    static final String PAUSED="The cell here has stood down, so the network takes no orders until there is a new one.";
+    static final String PAUSED="This is a sleeper cell. It takes no orders until an agent wakes it with Establish Local Presence.";
     /** The player's network without a cell waits: no income, pay, building, recruits, raids or searches until a new one opens. */
     static boolean paused(Underground u,Politics v){return u!=null&&u.command()&&v!=null&&!v.network;}
     static boolean paused(Underground u){return u!=null&&paused(u,data().worlds.get(u.market));}

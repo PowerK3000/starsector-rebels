@@ -1,0 +1,148 @@
+{
+ "old_friend":[
+  "The link opens and nobody speaks. Then a chair goes over. \"$name? Is that really you?\" $He leans into the camera. \"We buried an empty box for you. Get down here, and don't use the front door.\"",
+  "$He looks at the screen for a long moment. \"$name. They told us you were dead. They were very pleased about it.\" $He wipes $his face with a sleeve. \"We kept your bunk. Somebody's been sleeping in it, but we kept it.\"",
+  "\"This line is for family, so whoever you are, you've got about five seconds to...\" $He stops. \"$name? You got old.\" Behind $him someone starts shouting for the others to come and look."
+ ],
+ "old_friend_again":[
+  "\"$name. Good. Half of them still think I made you up.\"",
+  "$He's eating something out of a tin and doesn't stop. \"It's you. Fine, I don't have to look respectable.\"",
+  "\"You know, you still owe me forty credits from before all this.\" $He waits. \"Never mind. What do you need, $name?\""
+ ],
+ "first":[
+  "The link opens on a dim back room. $He keeps one hand out of sight. \"You're the one the agent told us about. I expected somebody taller. Go ahead, we can talk.\"",
+  "It takes a while before $he answers. \"Before you say anything, I don't know your name, and I'd like to keep it that way. What can you do for $planet?\"",
+  "\"So you're the money,\" $he says, and looks you over. \"All right. We've had speeches before. Tell me what you've actually got.\""
+ ],
+ "calm":[
+  "After a short wait, the link opens on a dim back room. $He looks at something off-screen before turning to you. \"All right, we can talk. What do you need?\"",
+  "It takes a while before $he answers. \"Sorry, we have to route these calls the long way round. What do you need?\"",
+  "\"Hold on.\" You hear a door, then another door, then a bolt. \"Go ahead, captain.\"",
+  "The picture is mostly ceiling. \"Is this thing the right way up? Never mind. Talk.\"",
+  "$He turns down a radio. It was playing the $gov anthem, loudly. \"For the neighbors. What is it?\"",
+  "\"You picked a good time, the shift just changed. We have ten minutes before anybody walks past.\"",
+  "$He has grease up to the elbows. \"The water pump. We can plan a revolution, but nobody down here can fix a pump. What do you need?\"",
+  "\"Quiet week,\" $he says, and knocks on the table. \"Don't tell anybody I said that.\""
+ ],
+ "again":[
+  "\"Forget something?\"",
+  "\"You again. The line is still clean, go ahead.\"",
+  "$He hasn't moved since the last call. \"What else?\"",
+  "\"Two calls in a month. People will talk.\" $He doesn't seem worried about it."
+ ],
+ "long_time":[
+  "\"Captain. We had a bet going on whether you were dead.\" $He passes some credits to somebody off-screen. \"Where have you been?\"",
+  "\"Look who remembered us.\" $He lets you feel that for a second. \"It's all right, we kept busy. What do you need?\"",
+  "It takes four tries to get an answer. \"We changed the codes twice since you last called. I'm amazed you got through.\""
+ ],
+ "raided":[
+  "$He has a cut over one eye, badly taped. \"They came through last month. We moved the people first and the rest after. What do you need?\"",
+  "It's a different room this time, and half of it is still in boxes. \"Don't ask about the old place. There isn't one.\"",
+  "$He keeps $his voice down. \"They got close, captain. I'd like to know who talked, and so would everybody else in here.\""
+ ],
+ "sleeper":[
+  "$He's wearing dockyard overalls and has a lunch box under one arm. \"I work here now. We all work somewhere. Send an agent when you want us back.\"",
+  "\"Officially I sell plumbing supplies,\" $he says. \"Business is good, actually. Everything's where you left it.\"",
+  "$He answers in the middle of a family dinner, and gets up to close a door. \"We're all still here. We're just not doing anything about it.\""
+ ],
+ "job":[
+  "\"Is it done?\" $He reads your face. \"Not yet, then. All right. What do you need?\"",
+  "\"I was hoping you'd be calling about the job. No hurry. Well, some hurry.\"",
+  "\"If this is about the job, I can't tell you any more than I already did. If it's something else, go ahead.\""
+ ],
+ "job_back":[
+  "\"Tell me you have them.\" $He's already standing up.",
+  "There are six or seven people crowded in behind $him, all trying to see the screen. \"Are they with you? Are they all with you?\""
+ ],
+ "war_begins":[
+  "You can hear shooting, a few streets off. $He doesn't look round at it anymore. \"Well, it's started. I had a speech ready, and nobody wanted to hear it. What have you got for us?\"",
+  "\"They took the flag down off the port office this morning,\" $he says. \"It went back up an hour later, but they did take it down. We're in it now, captain.\""
+ ],
+ "war":[
+  "The lights dip and come back. \"That's the generator, not the shelling. The shelling is louder. What do you need?\"",
+  "$He's asleep at the desk when the link opens, and answers without lifting $his head. \"I'm awake. Go on.\"",
+  "\"We hold the block, they hold the street,\" $he says. \"Tomorrow we swap. What have you got?\"",
+  "Somebody is reading out names in the next room. $He closes the door. \"Go ahead.\""
+ ],
+ "war_winning":[
+  "It's daylight behind $him, and an actual window. \"They pulled out of here yesterday and left the coffee. What do you need, captain?\"",
+  "\"Their officers have started asking what our terms are.\" $He can't quite keep a straight face. \"I told them we'd get back to them.\"",
+  "\"I had a garrison sergeant come in this morning with his whole squad and ask who to see about a job. So that's how it's going.\""
+ ],
+ "war_losing":[
+  "\"Make it quick, we're moving again in five minutes.\" It looks like $he's said that a lot lately.",
+  "$He counts something on $his fingers and doesn't like the answer. \"We need guns, people and money. I'll take them in any order.\"",
+  "\"I won't lie to you, captain. If you've been saving something for later, this is later.\""
+ ],
+ "jobs":[
+  "\"There's always work. Pick something.\"",
+  "$He turns a sheet of paper around so you can read it. \"This is what we can't do ourselves.\"",
+  "\"I can't send my own people on these. They know our faces.\" $He slides a list into view.",
+  "\"Depends. How much do you like your ship?\""
+ ],
+ "jobs_none":[
+  "\"Nothing this month. Come back later.\"",
+  "\"Not right now. Believe me, you'll be the first to hear.\"",
+  "$He shakes $his head. \"Everything I have this month, we can do on foot.\""
+ ],
+ "job_yes":[
+  "\"Good. Be careful.\"",
+  "\"Good. We never had this talk.\"",
+  "\"I'll tell the others. No, I won't. I'll tell them when it's done.\"",
+  "\"Thank you. If it goes wrong, I don't know you. It isn't personal.\""
+ ],
+ "pitch_PRISON":[
+  "\"Some of our people are in a prison on $target. They'll be moved deeper into $gov space soon, and then we won't get them back. You'd need about $marines marines to break them out. We can pay $pay.\"",
+  "\"My brother-in-law is locked up on $target, with a lot of better people. The guards are lazy, but there are plenty of them. Bring about $marines marines. It's $pay, and we collected it in small bills, so don't complain.\"",
+  "\"They arrested a whole choir last week. All right, it wasn't really a choir. They're being held on $target. About $marines marines should get them out, and there's $pay in it for you.\""
+ ],
+ "pitch_ARMS":[
+  "\"We have more volunteers than guns. Bring me $crates heavy armaments and don't let the port inspectors see them. We'll pay $pay, which is more than they're worth.\"",
+  "\"I've got people drilling with broom handles. Find me $crates heavy armaments. I don't care whose they were. You get $pay when they're here.\"",
+  "\"$crates heavy armaments. Mark them as farm machinery, everybody does. We'll pay $pay, and I'll never ask what they cost you.\""
+ ],
+ "pitch_PASSAGE":[
+  "\"One of our organizers has been named. They have to be off this world tonight. Take them to $target and we'll pay $pay. Security will be looking for the ship.\"",
+  "\"I need a berth to $target, no name on the manifest. It's one passenger, very quiet, and very wanted. The pay is $pay.\"",
+  "\"There's a teacher here with her face on every wall in the city, and it's not even a good likeness. Get her to $target before somebody recognizes her anyway. $pay when she's safe.\""
+ ],
+ "pitch_TRANSPORT":[
+  "\"They're about to ship our prisoners offworld, and we have nothing that could stop a transport under guard. You do. We'll tell you when it leaves. The pay is $pay.\"",
+  "\"A prison ship is fueling at the port right now. Once it jumps, those people are gone. Stop it and there's $pay for you. Please don't blow it up, they're on it.\""
+ ],
+ "done_PRISON":[
+  "\"I didn't think I would see any of them again. Thank you.\"",
+  "Nobody says much. $He goes down the line and touches every one of them on the shoulder, as if $he's counting. Then $he counts again."
+ ],
+ "done_ARMS":[
+  "\"That's all of it. We'll have these out of the crates by morning.\"",
+  "$He opens the first crate, looks inside and closes it again. \"Farm machinery,\" $he says. \"Beautiful.\"",
+  "\"You actually did it. I owe somebody fifty credits.\" The money for you, at least, is ready."
+ ],
+ "thanks_money":[
+  "\"I'll have to hide this from our own treasurer. He'll want a receipt.\"",
+  "$He counts it twice. \"Sorry. Habit.\"",
+  "\"That's boots for everybody. Good boots, too.\"",
+  "\"I'll make it last. We're very good at making things last.\""
+ ],
+ "thanks_arms":[
+  "\"I know some people who'll be glad to see these.\"",
+  "\"Leave them where they are. Someone will come by with a laundry truck.\"",
+  "\"Good. Now we only need a government to use them on. Oh, wait.\""
+ ],
+ "thanks_marines":[
+  "\"Do they know how to stand in a queue and look bored? Good, then nobody will notice them.\"",
+  "$He shakes every one of them by the hand. \"Take the uniforms off first. We'll find you something ugly.\"",
+  "\"Real soldiers. I'd better clean up in here.\""
+ ],
+ "won":[
+  "$He answers with the window open behind $him. \"Sorry about the noise. They've been singing since we won.\"",
+  "\"They gave me an office,\" $he says. \"The door locks from the inside. I keep checking.\"",
+  "\"I gave my own name at a checkpoint today. First time in years. Go ahead.\"",
+  "\"We don't have to whisper anymore, and nobody here can stop. What can I do for you?\""
+ ],
+ "sleep":[
+  "\"So we go home.\" $He starts taking papers off the wall. \"All right. You know where we are.\"",
+  "\"I'll tell them. Some of them haven't slept in a real bed since spring, so don't feel too bad about it.\""
+ ]
+}

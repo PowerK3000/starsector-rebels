@@ -21,11 +21,11 @@ enum Facility {
     COUNCIL("Network Headquarters","population","Retired: the network no longer needs a building of its own.",800,3,2,0,0,true),
     SAFE_HOUSES("Safe Houses","commerce","Adds Cover, which makes the network harder to find. Raids do less damage, and each level improves the chance of a warning before one. The Stronghold also launches Broadswords and Warthogs in ground battles.",1000,4,2,40,2,false),
     RECRUITMENT("Rallying Point","militarybase","Recruits join faster. Each level fills another tenth of the Depot's open places every month.",800,2,1,30,2,false),
-    TRAINING("Training Centre","grounddefenses","Turns militia into marines each month. Fighters deal 15% more damage per level, and a fifth of battle casualties per level return to service.",1200,6,2,50,2,false),
+    TRAINING("Training Center","grounddefenses","Turns militia into marines each month. Fighters deal 15% more damage per level, and a fifth of battle casualties per level return to service.",1200,6,2,50,2,false),
     DEPOT("Underground Depot","waystation","With each level the network can keep another third of the people willing to fight, and store more supplies. The Hidden Arsenal also makes heavy weapons, which need two marines each.",1000,8,2,40,2,false),
     INTELLIGENCE("Intelligence Cell","patrolhq","Retired: folded into Safe Houses.",1000,2,1,0,0,true),
-    MEDICAL("Medical Centre","cryorevival","Retired: folded into Training.",900,4,1,0,0,true),
-    COMMUNICATIONS("Communications Centre","highcommand","Retired: sister cells now share funds automatically.",1200,2,1,0,0,true),
+    MEDICAL("Medical Center","cryorevival","Retired: folded into Training.",900,4,1,0,0,true),
+    COMMUNICATIONS("Communications Center","highcommand","Retired: sister cells now share funds automatically.",1200,2,1,0,0,true),
     WORKSHOP("Underground Workshop","lightindustry","Retired: folded into the Depot.",1200,8,1,0,0,true),
     PORT("Smugglers' Dock","spaceport","Half again as many recruits join each month, or 80% more at the second level. Smugglers bring in more supplies, and sister networks with a port share theirs. The traffic raises exposure.",1000,6,2,40,2,false);
 

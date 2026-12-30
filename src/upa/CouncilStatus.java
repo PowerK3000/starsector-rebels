@@ -35,7 +35,7 @@ public class CouncilStatus extends BaseMarketConditionPlugin {
         t.addPara("Exposure %s. "+WardView.exposure(e),4,e>=WardView.VISIBLE_EXPOSURE?bad:hl,e+"%");
         t.addPara("Facilities %s of %s levels built. "+(u.automatic?"The network chooses its own projects.":"Projects wait for your orders."),4,hl,
             String.valueOf(u.built()),String.valueOf(WardView.maxBuilt()));
-        if(u.work!=null)t.addPara("Building %s, %s left.",4,hl,u.work.title,WardView.months(u.remaining));
+        if(u.work!=null)t.addPara("Building %s, %s left.",4,hl,u.work.title,WardView.wait(u.remaining));
         String report=u.report();
         if(report!=null&&!report.isBlank())t.addPara(report,Misc.getGrayColor(),8);
         List<String> journal=Ledger.journal(u);

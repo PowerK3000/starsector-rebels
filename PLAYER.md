@@ -8,6 +8,8 @@ Open Intel and select the Rebels tag. Your movement appears as **Organization** 
 
 Rebels adds nothing to the port menu. Everything goes through what the game already has: a Nexerelin agent order founds a cell, the world's **Cell Leader** in the comm directory runs it, black-market sales arm the opposition, a government official takes aid for the garrison, and Intel shows the accounts. Worlds below size 3, official quest markets and systems, hidden colonies, pirate factions, the Sindrian Diktat, the Lion's Guard and player holdings are excluded.
 
+**Former Insurgent.** This background on Nexerelin's new game screen starts you with your old cell, hidden on a world whose people are already unhappy: its Loyalty starts at 60% or lower. Seventy fighters, forty heavy armaments and some supplies are waiting with the cell. Up to twenty marines come aboard, as many as you have free berths for, and the rest wait with the cell too. An Intel entry and a marker on the planet show you where to go. The government there remembers you.
+
 ## Loyalty
 
 Every eligible world has one **Loyalty** figure, 0 to 100%: the share of its people loyal to the government (high = loyal, low = backing the opposition). It belongs to the world, not to any movement, and every screen shows it the same way, as *Loyalty N%*. Hover it anywhere for the thresholds.
@@ -25,7 +27,7 @@ Every eligible world has one **Loyalty** figure, 0 to 100%: the share of its peo
 
 **Not every soldier will fight.** Only soldiers loyal to the government fight their own people. Loyalty is also the share of the garrison that turns out against a rising, in raids by either side and in an assault underground, never less than a third. The rest stay in barracks and return to duty afterward. Invasions from outside still meet the whole garrison. Ground defenses, military bases and high stability still make a garrison far stronger, so fortified worlds are the hardest to win.
 
-**Fighters.** Loyalty decides how many people are willing to fight. The Depot sets how many you can keep, the Rallying Point and the port how quickly they join, and the Training Centre how well they fight. At 50% Loyalty and full preparation, the willing crowd is roughly a match for the soldiers a lightly defended world sends against it; at 0% Loyalty the crowd is twice as large. The crowd does not grow with ground defenses or military bases, so a fortified world is harder to take.
+**Fighters.** Loyalty decides how many people are willing to fight. The Depot sets how many you can keep, the Rallying Point and the port how quickly they join, and the Training Center how well they fight. At 50% Loyalty and full preparation, the willing crowd is roughly a match for the soldiers a lightly defended world sends against it; at 0% Loyalty the crowd is twice as large. The crowd does not grow with ground defenses or military bases, so a fortified world is harder to take.
 
 | World size | Willing at 50% Loyalty | Willing at 0% Loyalty |
 |---|---:|---:|
@@ -36,13 +38,13 @@ Every eligible world has one **Loyalty** figure, 0 to 100%: the share of its peo
 | 7 | 2,800 | 5,600 |
 | 8 | 5,600 | 11,200 |
 
-Each network can keep a third of the willing crowd, two thirds with one Depot level and all of it with two. Recruiting closes a tenth of the gap each month, plus a tenth more per Rallying Point level, as long as the network can carry the monthly bill (see *The monthly bill* below). Each Training Centre level makes the rising hit 15% harder in battle and turns militia into marines. If Loyalty rises enough that the willing crowd drops below what is already sworn in, some supporters who lost heart go home each month; committed field fighters are never touched.
+Each network can keep a third of the willing crowd, two thirds with one Depot level and all of it with two. Recruiting closes a tenth of the gap each month, plus a tenth more per Rallying Point level, as long as the network can carry the monthly bill (see *The monthly bill* below). Each Training Center level makes the rising hit 15% harder in battle and turns militia into marines. If Loyalty rises enough that the willing crowd drops below what is already sworn in, some supporters who lost heart go home each month; committed field fighters are never touched.
 
 ## Nexerelin operatives
 
 Use a negotiator's local orders at an eligible world at peace and outside recovery. Check the displayed odds before committing. Detection can damage your standing.
 
-- **Establish Local Presence** is the only way to found a cell. It is available where you have no cell yet. The base cost is 15,000 credits and the base duration is 30 days; the order screen shows its success chance (75% at base), and it can be detected (15% on success, 40% on failure), which costs 3 to 8 reputation with the owner. Success opens a cell with monthly upkeep and its underground network, lowers Loyalty by 15 and puts the network's cell leader in the world's comm directory.
+- **Establish Local Presence** is the only way to found a cell. It is available where you have no cell yet, or only a sleeper cell. The base cost is 15,000 credits and the base duration is 30 days; the order screen shows its success chance (75% at base), and it can be detected (15% on success, 40% on failure), which costs 3 to 8 reputation with the owner. Success opens a cell with monthly upkeep and its underground network, lowers Loyalty by 15 and puts the network's cell leader in the world's comm directory.
 - **Support Local Movement** requires an existing cell and Loyalty above 0%. It costs 40,000 credits at base and takes 45 days. Success lowers Loyalty by 15 to 25. Repeat while the world remains eligible.
 - **Instigate Rebellion** needs no cell. Success lowers Loyalty by 15 to 25 points, scaled by the operative's level. If the world reaches the civil war threshold, the next monthly review can open a war when a slot is free.
 - **Counterinsurgency** raises Loyalty by 22 on success where a local movement is organized or a civil war is running, and exposes rival movements' networks on that world without touching yours.
@@ -53,7 +55,9 @@ Every world where you keep an underground network lists a **Cell Leader** in its
 
 **Visit the underground.** Opens the network's colony screen (see *Visit the underground* below). Closing it returns you to the cell leader.
 
-**Hand over credits or supplies.** Credits from your wallet, supplies into the hidden depot, and whether the network picks its own projects (see *Hand over credits or supplies* below).
+**Hand over credits or supplies.** Credits from your wallet and supplies into the hidden depot (see *Hand over credits or supplies* below).
+
+**Give the network its orders.** Choose whether the network runs itself (**Take direct control** or **Delegate to the network**) and whether your movement fights for Independence or Reform. The aim counts for every world where you have a cell.
 
 **Hand over arms or marines.** The maximum consignments for the opposition, from your cargo:
 
@@ -64,11 +68,11 @@ Every world where you keep an underground network lists a **Cell Leader** in its
 
 Deliveries use available cargo up to the listed quantities and the network's capacity. A consignment must meet the minimum aid value. It goes to your network in peace, otherwise to the network leading the opposition; with no receiving network the option is missing. Opposition aid costs 3 reputation with the owner. Before a war it lowers Loyalty by 8; in war it moves Control toward the opposition.
 
-**Stand the cell down.** Shown where you keep a cell and no war or ground battle is running there. A confirmation explains the result; **Back** or Escape returns to the cell leader. Standing down ends the cell's 750 credit monthly cost and its pull on local politics. Sympathizers stay, and the underground network keeps its fund, stores, facilities and reserve but waits: it earns, spends, builds, recruits and raids nothing until there is a new cell. The same goes for a cell that closes because its cost went unpaid or its war was lost. The cell leader stays in the comm directory with **Visit the underground** and **Hand over credits or supplies**. Without a cell you cannot command the network's columns in a later ground battle. A new cell takes another Establish Local Presence order, and the agents will not take it on until six months after the stand-down.
+**Turn it into a sleeper cell.** Shown where you keep a cell and no war or ground battle is running there. A confirmation explains the result; **Back** or Escape returns to the cell leader. A sleeper cell costs nothing and does nothing: you stop paying its 750 credits a month, and it stops influencing local politics. Sympathizers stay, and the underground network keeps its fund, stores, facilities and reserve but waits: it earns, spends, builds, recruits and raids nothing until an agent wakes the cell. A cell you can't pay for, or one whose war was lost, also becomes a sleeper cell. The cell leader stays in the comm directory with **Visit the underground** and **Hand over credits or supplies**. While the cell sleeps you cannot command the network's columns in a later ground battle. Waking it takes another Establish Local Presence order, six months after you put it to sleep at the earliest.
 
 Call with your transponder off: a fleet that is hostile to the world and broadcasting its identity gets no answer, the same as Nexerelin's own rebel contacts. The cell leader leaves the directory when an invasion takes the world over, and comes back when your network can be reached again.
 
-**Work.** Once a month a cell leader has a job for you: break rebels out of a prison, bring heavy armaments, take an organizer to a safe port, or stop a prison transport. It pays, and during a war it is worth 3 Control. In peace it lowers Loyalty by 4.
+**Work.** Once a month you can take a job from a cell leader. Ask, and you get a list to choose from: break rebels out of a prison, bring heavy armaments, take an organizer to a safe port, or stop a prison transport. Pick one to hear about it, then take it or go back to the list. It pays, and during a war it is worth 3 Control. In peace it lowers Loyalty by 4.
 
 **Rumors.** In bars within 15 light-years of a war you may meet a deserter with guard rosters, a clerk with a convoy's schedule, somebody recruiting marines, a naval officer who wants to change sides, or an engineer selling ship plans. You can also report them.
 
@@ -97,9 +101,9 @@ Choose supplies, heavy armaments or marines for the garrison, or supplies or foo
 
 **One intervention per world per month.** A delivery through the cell leader, a delivery through an official and black-market aid share the same monthly slot. The first reset comes after the six-month grace period.
 
-**Your movement.** Your first successful Establish Local Presence order opens movement setup. Close dialogs and Intel, then unpause briefly to see it. Choose a name of 3–36 characters (no percent signs), a flag, a colour and an aim of Reform or Independence, then confirm **Found**. If you cancel, open **Local Movement** in Intel and choose **Complete movement setup**. Close Intel and unpause briefly to reopen setup. The entry carries your movement's name after confirmation and shows foreign grants, cell expenses, allocations and the operating balance. It lists your regional cells with their **Loyalty** (lowest Loyalty first, plus civil war Control and underground markers).
+**Your movement.** Your first successful Establish Local Presence order opens movement setup. Close dialogs and Intel, then unpause briefly to see it. The game's own faction name and flag window opens, and your movement shares your faction's name and flag. You can change both later by clicking the flag. If you close the window without choosing, open **Local Movement** in Intel and choose **Complete movement setup**, then close Intel and unpause briefly. Your movement starts out fighting for Independence; to change that, ask a cell leader to **Give the network its orders**. The Intel entry carries your movement's name and shows foreign grants, cell expenses, allocations and the operating balance. It lists your regional cells with their **Loyalty** (lowest Loyalty first, plus civil war Control and underground markers).
 
-**Cells.** A cell comes only from the Establish Local Presence agent order (see *Nexerelin operatives* above). Every cell costs 750 credits a month from your wallet. If you cannot cover the whole bill, eligible cells go dormant. Local books remain, and another Establish Local Presence order restores the cell.
+**Cells.** A cell comes only from the Establish Local Presence agent order (see *Nexerelin operatives* above). Every cell costs 750 credits a month from your wallet. If you cannot cover the whole bill, the cells you can't pay for become sleeper cells. Their networks keep everything they have, and another Establish Local Presence order wakes them.
 
 A liberated world's income stays with that world.
 
@@ -116,7 +120,7 @@ Each active front has one report under Rebels in Intel, named after the world (*
 
 Keep an eye on merchant traffic. Civilian shipping losses count twice toward Damage.
 
-The aim chosen at founding shapes your movement. Reform can keep a victorious opposition in the host state when the side leading it stands for Reform and Damage is below 75%; from 75% to 99% Damage, even a Reform victory becomes Independence with heavy damage. Independence makes secession possible. Each cell costs 750 credits per month. With Loyalty at 85% or below during a sponsored war, it can receive up to 1,500 credits per month if relations are nonnegative and the patron has money left after provisioning convoys. The accounts show cumulative receipts and upkeep from the fleet wallet. Keep enough credits to cover the entire month's expenses before grants arrive.
+What your movement fights for shapes how a war ends. It starts as Independence, and you can change it through the cell leader's **Give the network its orders**. Reform can keep a victorious opposition in the host state when the side leading it stands for Reform and Damage is below 75%; from 75% to 99% Damage, even a Reform victory becomes Independence with heavy damage. Independence makes secession possible. Each cell costs 750 credits per month. With Loyalty at 85% or below during a sponsored war, it can receive up to 1,500 credits per month if relations are nonnegative and the patron has money left after provisioning convoys. The accounts show cumulative receipts and upkeep from the fleet wallet. Keep enough credits to cover the entire month's expenses before grants arrive.
 
 ## Events during a war
 
@@ -137,7 +141,7 @@ Each cell runs a clandestine administration beside the official government of it
 
 ### Visit the underground
 
-Open the comm directory at a world where you keep an underground network, talk to the **Cell Leader** and choose **Visit the underground**. The game opens the real colony screen on the hidden side of that world, the same planet in your movement's chosen colour (black-market red before founding), with the network's name on the banner. Close the screen to return to the cell leader. Stations open the same screen.
+Open the comm directory at a world where you keep an underground network, talk to the **Cell Leader** and choose **Visit the underground**. The game opens the real colony screen on the hidden side of that world, the same planet with the whole screen in black-market red and your movement's name on the banner. Close the screen to return to the cell leader. Stations open the same screen.
 
 | On the screen | What it shows |
 |---|---|
@@ -148,10 +152,11 @@ Open the comm directory at a world where you keep an underground network, talk t
 | Reserve | The trained reserve. Hover it for how many are trained, how many are willing, how many the Depot can keep and about how many join each month. |
 | Exposure | What the security services know, 0 to 100%. |
 | Upkeep/month | The whole monthly bill: fighters' pay plus facility upkeep. Hover it for what the bill is made of, what the fund holds and what households give. |
-| Hidden stores | The network's armoury, each row with its real count and shown once it holds anything: **Militia**, the locally raised trained reserve (crew icon); **Marines**, trained here or handed over, in the reserve (marines icon); **Heavy weapons**, each needing two marines (hand weapons icon); and **Supplies**. Fighters committed to a battle leave the stores until the fighting ends. It updates as soon as an order or delivery changes the stores. |
+| Hidden stores | The network's armory, each row with its real count and shown once it holds anything: **Militia**, the locally raised trained reserve (crew icon); **Marines**, trained here or handed over, in the reserve (marines icon); **Heavy weapons**, each needing two marines (hand weapons icon); and **Supplies**. Fighters committed to a battle leave the stores until the fighting ends. It updates as soon as an order or delivery changes the stores. |
 | Cell Leader | The cell leader listed in the comm directory, with the same name and face. |
 | Add facility | The build menu. Only network facilities are offered. |
 | Facilities (bottom bar) | How many of the five facilities are built, as built / 5 (in place of the colony screen's Industries counter). |
+| Network fund (bottom bar) | The credits the network can spend, in place of your own. |
 
 Hover the **Underground network** condition for the full books: fund, the monthly bill and what it is made of, stores, reserve, exposure, facility levels built, the current project, last month's report and recent transactions. The same figures are there if a row is missing from the Hidden stores column.
 
@@ -159,13 +164,13 @@ Hover Cover, Recruits, Loyalty, Armed, Reserve, Exposure or Upkeep/month for wha
 
 ### Facilities
 
-There are five facilities. Safe Houses keep the network hidden and the Rallying Point brings fighters in faster. The Training Centre makes them better in battle. The Depot sets how many you can keep and what you can store, and the port brings in people and supplies from outside.
+There are five facilities. Safe Houses keep the network hidden and the Rallying Point brings fighters in faster. The Training Center makes them better in battle. The Depot sets how many you can keep and what you can store, and the port brings in people and supplies from outside.
 
 | Facility | What it does | First level: credits / supplies / months | Upkeep per level | Max level |
 |---|---|---|---:|---:|
 | Safe Houses / Stronghold | Keeps the network hidden. Cover 2, 6 and 10 at levels 0, 1 and 2. Each level gives a one-in-four chance of warning, which halves the raiding party's work, and makes a raid more dangerous for the raiders. The Stronghold also keeps three Broadswords and three Warthogs for ground battles. | 1,000 / 4 / 2 | 40 | 2 |
 | Rallying Point / Clandestine HQ | Swears in the willing faster: another tenth of the gap to what the Depot can keep, each month. | 800 / 2 / 1 | 30 | 2 |
-| Training Centre / Combat Simulator | Each month 5% of the militia per level finish marine training, until one fighter in twenty per level is a marine. Fighters hit harder: +15% damage in battle per level. A fifth of battle casualties per level return to service. | 1,200 / 6 / 2 | 50 | 2 |
+| Training Center / Combat Simulator | Each month 5% of the militia per level finish marine training, until one fighter in twenty per level is a marine. Fighters hit harder: +15% damage in battle per level. A fifth of battle casualties per level return to service. | 1,200 / 6 / 2 | 50 | 2 |
 | Underground Depot / Hidden Arsenal | Keeps a third of the willing, two thirds at level 1 and all of them at level 2. Each level also stores more supplies. The Hidden Arsenal makes heavy weapons, up to one for every hundred fighters in reserve. | 1,000 / 8 / 2 | 40 | 2 |
 | Smugglers' Dock / Ghost Port | Half again as many recruits each month, or 80% more at level 2. Lets a network that buys its own supplies buy more of them, and share spare supplies with sister networks that have a port. The traffic raises exposure by 2 or 3 a month, so a full network needs the Stronghold to stay hidden. | 1,000 / 6 / 2 | 40 | 2 |
 
@@ -175,13 +180,13 @@ Trains run between the Depot and your other facilities. The Hidden Arsenal lays 
 
 Each further level costs the first-level price times the new level and takes one more month. Hover a facility for its current price. There are no slots: a network can build all five to level 2, 15,000 credits and 78 supplies in all, for 400 credits a month in upkeep.
 
-**Building.** Choose **Add facility** and pick one, exactly like a colony. Click a built facility and choose **Upgrade** for its next level. Every build and upgrade is paid in full from the network's local fund and stores, never your wallet, which is why the screen's cost column reads zero. The network builds one thing at a time; extra orders are refused with the reason. Cancelling a project returns the unbuilt share of what it cost to the network's fund. The confirmation shows only your wallet, which is never charged or refunded, so it reads zero; hover the facility to see what the fund pays, or what cancelling returns to it. A refused order is taken straight back off the screen. Hidden stores and cover update after each order; if they ever lag, close and reopen the underground.
+**Building.** Choose **Add facility** and pick one, exactly like a colony. Click a built facility and choose **Upgrade** for its next level. Every build and upgrade is paid in full from the network's local fund and stores, never your wallet. **Add facility** shows what the network can spend, and the real price and upkeep of each facility. The network builds one thing at a time; extra orders are refused with the reason. Canceling a project returns the unbuilt share of what it cost to the network's fund. The confirmation shows only your wallet, which is never charged or refunded, so it reads zero; hover the facility to see what the fund pays, or what canceling returns to it. A refused order is taken straight back off the screen. Hidden stores and cover update after each order; if they ever lag, close and reopen the underground.
 
 **Access.** An outside invasion suspends network access until that conflict ends. Official story worlds stay protected.
 
 **Who decides.** Leave the network in charge if you want it to buy supplies and choose projects. It sets aside five months of upkeep and aims to afford its next project. It can claim part of incoming grants up to its budget, and it passes surplus funds to your neediest sister network on its own; no building is needed. A network under your direct control keeps its money.
 
-For manual building ask the cell leader to **Hand over credits or supplies** and choose **Take direct control**. Your network can save local subscriptions for construction. Bring building materials yourself. Incoming grants go to the fleet. You can switch back with **Delegate to the network**.
+To choose projects yourself, ask the cell leader to **Give the network its orders** and choose **Take direct control**. Your network can save local subscriptions for construction. Bring building materials yourself. Incoming grants go to the fleet. You can switch back with **Delegate to the network**.
 
 ### Hand over credits or supplies
 
@@ -189,7 +194,6 @@ Every credit and supply in the fund has to come from somewhere. Talk to the cell
 
 - **Hand over 5,000 or 25,000 credits** from your wallet. Recorded as *Allocated to underground* in your movement's accounts.
 - **Unload up to 30 supplies** into the hidden depot, as far as it has room.
-- **Take direct control**, or **Delegate to the network** again.
 
 Arms and marines from the cell leader or the black market go into local stores or the reserve. Each month the network collects a local subscription from households; the world's household pool is capped at 12% of gross income or the world's size cap (2,880 credits at size 3 and more on larger worlds) and shared across any networks on that world. Each network can save toward its budget plus a month of purchases. The subscription stops in a month with a raid. In peace it is collected in full from stability 4; below that, fear thins it until nothing is collected at stability 2 or less. In a war households keep giving as if stability were 4: the opposition collects in the districts it holds. While the network chooses its own projects it keeps what its budget lacks from your patron's grants; the rest reaches your wallet as before.
 
@@ -205,7 +209,7 @@ Every larger system has its own switch, and all of them are on. With LunaLib ena
 
 ### Planning a raid
 
-Networks raid in war, and the government raids back. In peace your own network raids only on your orders. Each network raids at most once a month and sends a third of its armed fighters. A raid shuts an industry for a while, or steals supplies and heavy weapons for the network. It costs fighters, adds unrest and exposure, and wears the garrison down, which helps a later rising. The garrison recovers over the following months.
+Networks raid in war, and the government raids back. Raids need 68% Loyalty or less on that world. In peace your own network raids only on your orders. Each network raids at most once a month and sends a third of its armed fighters. A raid shuts an industry for a while, or steals supplies and heavy weapons for the network. It costs fighters, adds unrest and exposure, and wears the garrison down, which helps a later rising. The garrison recovers over the following months.
 
 When you run a network directly, ask the cell leader to **plan a raid**. The game's own raid screen opens: pick targets for the teams you have and check the expected losses before you confirm. You can go from 25% effectiveness; a network left to run itself waits for 40%. A raid counts for the month you order it in.
 

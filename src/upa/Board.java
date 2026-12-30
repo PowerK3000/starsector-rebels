@@ -168,7 +168,7 @@ public class Board extends BaseIntelPlugin {
     }
     t.addImage(Founding.crest(),48,6);
     t.addPara("Leader  /  "+sector().getPlayerPerson().getNameString(),5);
-    t.addPara("Aim  /  "+(s.objective==null?"Undecided":s.objective),Founding.colour(),8);
+    t.addPara("Aim  /  "+(s.objective==null?Founding.DEFAULT_AIM:s.objective),Misc.getHighlightColor(),8);
     if(p.on("nations")&&s.nations!=null){
         boolean heading=false;
         for(var entry:s.nations.entrySet()){
@@ -182,7 +182,7 @@ public class Board extends BaseIntelPlugin {
             t.addPara(nation.getDisplayName()+"  /  "+world.getName(),5);
         }
     }
-    if(Founding.pending())button(t,w,"setup","Complete movement setup");
+    if(Founding.pending())button(t,w,"setup","Choose a name and flag");
     title(t,"Accounts");
     // Compact contributions are a legacy account that new campaigns cannot earn; show it only when it holds money.
     if(s.paid!=0)t.addPara("World contributions   "+s.paid+" cr",6);
@@ -199,6 +199,8 @@ public class Board extends BaseIntelPlugin {
         t.addPara("%s   "+Bars.LOYALTY+" %s"+(v.war?"   civil war, Control "+Bars.pct(v.control)+"%%":"")+(Underground.player(m)!=null?"   underground":""),5,
             Misc.getHighlightColor(),m.getName(),Bars.loyaltyPct(v));
     }
+    for(MarketAPI m:markets())if(target(m)&&!record(m).network&&Underground.player(m)!=null)
+        t.addPara("%s   sleeper cell",5,Misc.getGrayColor(),Misc.getHighlightColor(),m.getName());
     // Founding goes through Nexerelin's agent order (Establish), so the empty list points there rather than at a port.
     if(list.isEmpty())t.addPara("No cells yet. Order an agent to Establish Local Presence.",Misc.getGrayColor(),5);
     t.addPara("Each cell costs 750 credits a month. Manage each underground through its cell leader in the world's comm directory.",8);
@@ -263,7 +265,7 @@ public class Board extends BaseIntelPlugin {
         if(!target(w))return "Couriers cannot reach the local network while other forces contest "+w.getName()+".";
         return WardView.act(Underground.player(w),id);
     }
-    if(id.equals("setup")){Founding.queue();return "";}
+    if(id.equals("setup")){Founding.queue();return "The name and flag window opens when you close this screen.";}
     if(id.equals("repair"))return s.recovery.repair();
     if(id.startsWith("put")||id.startsWith("take"))return s.recovery.store(id.substring(id.startsWith("put")?3:4),id.startsWith("put"));
     return "Unknown instruction.";
@@ -285,12 +287,12 @@ public class Board extends BaseIntelPlugin {
   * a new cell can be founded later through another Establish Local Presence order, after a six-month cooldown.
   */
  public static String standDown(MarketAPI m){
-    if(!dissolvable(m))return "There is no cell here that can stand down now.";
+    if(!dissolvable(m))return "There is no cell here that can go to sleep now.";
     record(m).network=false;
     // Starts the re-founding cooldown (six months) so standing down and re-founding cannot farm Support.
     record(m).stoodDown=data().turn+1;
-    data().note(m.getName()+" - the cell of "+data().name+" has stood down.");
-    return "The cell on "+m.getName()+" has stood down. Your sympathizers are still there, and the underground network keeps its fund, stores and fighters. It won't build or raid until there is a new cell.";
+    data().note(m.getName()+" - the cell of "+data().name+" is now a sleeper cell.");
+    return "The cell on "+m.getName()+" is now a sleeper cell. Its people, money and stores are still there. It won't build, recruit or raid until an agent wakes it.";
  }
  public void buttonPressConfirmed(Object id,IntelUIAPI ui){
     boolean wide=hasLargeDescription();

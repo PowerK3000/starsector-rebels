@@ -99,14 +99,16 @@ public final class ShadowColony {
             saved=new Color[]{spec.getBaseUIColor(),spec.getBrightUIColor(),spec.getDarkUIColor(),spec.getGridUIColor(),spec.getSecondaryUIColor()};
             savedName=spec.getDisplayName();savedLogo=spec.getLogo();
         }
-        Color base=founded()?Founding.colour():BASE;
+        // Always the black market's red: it is what tells the player this is the hidden side of the world.
+        Color base=BASE;
         spec.setBaseUIColor(base);spec.setBrightUIColor(base.brighter());
         spec.setDarkUIColor(base.darker().darker());spec.setGridUIColor(base);spec.setSecondaryUIColor(base.darker());
-        if(founded()){spec.setDisplayName(data().name);spec.setLogo(Founding.flag());}
         // The banner reads the faction's display-name override, which is saved with the faction: restored on close.
         var pf=sector().getPlayerFaction();
+        // A faction the player has named already carries the movement's name and flag.
         var mem=sector().getMemoryWithoutUpdate();
-        if(founded()&&!mem.contains(BANNER)){
+        if(founded()&&pf.getDisplayNameOverride()==null&&!mem.contains(BANNER)){
+            spec.setDisplayName(data().name);spec.setLogo(Founding.flag());
             String original=pf.getDisplayNameOverride();
             mem.set(BANNER,original==null?"":original);
             pf.setDisplayNameOverride(data().name);
@@ -126,6 +128,8 @@ public final class ShadowColony {
         // First, and independent of the faction spec below, so a missing sector can never leave the tab bar red.
         restoreTabs();
         var mem=sector().getMemoryWithoutUpdate();
+        // A flag chosen while the screen was open means the player named the faction there. That choice stays.
+        if(sector().getPlayerFaction().getFactionLogoOverride()!=null){mem.unset(BANNER);mem.unset(CREST);}
         if(mem.contains(BANNER)){
             String original=mem.getString(BANNER);
             sector().getPlayerFaction().setDisplayNameOverride(original==null||original.isEmpty()?null:original);
@@ -301,6 +305,7 @@ public final class ShadowColony {
             wearRed();
             screenOptions();
             ShadowColony.open=u;
+            OldCell.visited(m);
             // Taken last, after every change this method makes, so the guard records only the campaign's own state.
             final AdminGuard guard=new AdminGuard(market,chair);
             final SectorEntityToken g=ghost;final MarketAPI gm=market;
@@ -316,7 +321,12 @@ public final class ShadowColony {
                             // Before remove(): the repair needs the ghost market to still answer who sits on it.
                             try{guard.verify();}
                             catch(RuntimeException ex){Global.getLogger(ShadowColony.class).error("Rebels: could not verify administrators after the underground screen",ex);}
-                            finally{remove(g);restore.run();}
+                            finally{
+                                remove(g);
+                                try{Founding.resolve();Founding.adopt();}
+                                catch(RuntimeException ex){Global.getLogger(ShadowColony.class).error("Rebels: could not read the movement's name",ex);}
+                                restore.run();
+                            }
                         }
                     }
                 }
@@ -398,7 +408,7 @@ public final class ShadowColony {
             // The payroll row and retired facilities are never offered; a forged or stale queue entry is skipped.
             if(f==null||f.retired)continue;
             String refusal=u.start(f);
-            String msg=refusal==null?f.title+" started. It should be done in "+WardView.months(u.months(f))+".":f.title+": "+refusal;
+            String msg=refusal==null?f.title+" started. "+WardView.eta(u.months(f)):f.title+": "+refusal;
             sector().getCampaignUI().addMessage(msg);
             data().note(market.getName()+" - "+msg);
             Global.getLogger(ShadowColony.class).info("Rebels: underground order "+f+" at "+u.key()+": "+msg);

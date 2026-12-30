@@ -4,11 +4,8 @@ UPASanctuary here",,,1:upaPlot:Plot a slipspace jump or check drive status,
 upaChart,DialogOptionSelected,$option == upaPlot,"FireAll PopulateOptions
 UPASanctuary plot",,,
 upaChairGreeting,PickGreeting,$upa_chair score:1000,"ShowPersonVisual
-FireAll PopulateOptions","After a short wait, the link opens on a dim back room. $HeOrShe looks at something off-screen before turning to you.
-
-""All right, we can talk. What do you need?""
-OR
-It takes a while before $heOrShe answers. ""Sorry, we have to route these calls the long way round. What do you need?""",,The cell leader (upa.Chair). Every cell action on this world is reached from here.
+UPAWard greet
+FireAll PopulateOptions",,,The cell leader (upa.Chair). Every cell action on this world is reached from here. The words are in data/config/cell_talk.json.
 upaChairGreetingExposed,PickGreeting,"$upa_chair score:1000
 $player.transponderOn
 $hostileToMarket score:100","ShowPersonVisual
@@ -18,15 +15,17 @@ Your transponder is broadcasting your identity, and nobody in an underground cel
 upaChairVisit,PopulateOptions,"$upa_chair
 UPAWard available",,,1:upaWardContact:Visit the underground,
 upaChairFund,PopulateOptions,"$upa_chair
-UPAWard available",,,2:upaFundOpen:Hand over credits or supplies,"Allocations, the supply depot and whether the network builds on its own."
+UPAWard available",,,2:upaFundOpen:Hand over credits or supplies,Allocations and the supply depot.
+upaChairOrders,PopulateOptions,"$upa_chair
+UPAWard available",,,6:upaOrdersOpen:Give the network its orders,Who picks the projects and what the movement fights for. WardView.ORDERS repeats these words.
 upaChairArms,PopulateOptions,"$upa_chair
 UPAWard aid",,,3:upaSupplyContact:Hand over arms or marines,One consignment a month; costs standing with the government.
 upaChairRaid,PopulateOptions,"$upa_chair
 UPAWard raidOffer",,,4:upaRaidOpen:Plan a raid,Only with the raids switch on; the reason is given when no raid is possible.
 upaChairStandDown,PopulateOptions,"$upa_chair
-UPAWard dissolvable",,,9:upaChapterClose:Stand the cell down,Shown when the cell exists and no war or ground battle is running.
+UPAWard dissolvable",,,9:upaChapterClose:Turn it into a sleeper cell,Shown when the cell exists and no war or ground battle is running.
 upaWardOpen,DialogOptionSelected,$option == upaWardContact,UPAWard open,,,Opens the underground colony screen; the cell leader's portrait and options return when it closes.
-upaSupplyOpen,DialogOptionSelected,$option == upaSupplyContact,UPAWard supply opposition,,,The cell leader takes arms and marines for the opposition.
+upaSupplyOpen,DialogOptionSelected,$option == upaSupplyContact,UPAWard supply opposition,,,The cell leader takes arms and marines for the movement.
 upaSupplyPick,DialogOptionSelected,UPAWard picked,UPAWard deliver,,,Any upaShip: option from UPAWard supply.
 upaSupplyBack,DialogOptionSelected,$option == upaShipBack,FireAll PopulateOptions,,,
 upaChapterCloseAsk,DialogOptionSelected,$option == upaChapterClose,UPAWard standDownAsk,,,Explains the consequences and asks to confirm; Back uses upaSupplyBack.
@@ -35,6 +34,8 @@ upaRaidOpenRow,DialogOptionSelected,$option == upaRaidOpen,UPAWard raid,,,Opens 
 upaRaidGoRow,DialogOptionSelected,$option == upaRaidLaunch,UPAWard raidDo,,,
 upaFundOpen,DialogOptionSelected,$option == upaFundOpen,UPAWard fund,,,
 upaFundPick,DialogOptionSelected,UPAWard fundPicked,UPAWard fundDo,,,
+upaOrdersOpenRow,DialogOptionSelected,$option == upaOrdersOpen,UPAWard orders,,,
+upaOrdersPick,DialogOptionSelected,UPAWard orderPicked,UPAWard ordersDo,,,Any upaOrder: option from UPAWard orders.
 upaGarrisonOption,PopulateOptions,"Nex_IsBaseOfficial admin
 UPAWard garrison",,,"upaGarrisonContact:""I can help keep order here.""","Government side of a Rebels conflict, mirroring Nexerelin's nex_supplyCounterInsurgencyOption."
 upaGarrisonOptionTooLowRep,PopulateOptions,"Nex_IsBaseOfficial admin
@@ -45,10 +46,16 @@ upaGarrisonOpen,DialogOptionSelected,$option == upaGarrisonContact,UPAWard suppl
 upaChairJob,PopulateOptions,"$upa_chair
 UPAWard jobOffer",,,5:upaJobOpen:Ask whether there is work,One job a month from each cell leader (upa.CellJob).
 upaJobOpenRow,DialogOptionSelected,$option == upaJobOpen,UPAWard job,,,
-upaJobYesRow,DialogOptionSelected,$option == upaJobYes,UPAWard jobYes,"""Good. Be careful.""",,
+upaJobListRow,DialogOptionSelected,$option == upaJobList,UPAWard job,,,
+upaJobPickRow,DialogOptionSelected,UPAWard jobPicked,UPAWard jobPick,,,Any upaJobPick: option from UPAWard job.
+upaJobYesRow,DialogOptionSelected,$option == upaJobYes,UPAWard jobYes,,,
 upaJobNoRow,DialogOptionSelected,$option == upaJobNo,UPAWard jobNo,,,
 upaChairJobReady,PopulateOptions,"$upa_chair
-UPAWard jobReady",,,5:upaJobDone:$upa_handover,Only when the player has what the job asked for.
+UPAWard jobReady",,,5:upaJobDone:$upa_handover,"Freed prisoners once they are aboard, or a gun run from the day it is taken."
+upaChairJobShort,PopulateOptions,"$upa_chair
+UPAWard jobReady
+UPAWard jobShort","SetTooltip upaJobDone ""$upa_shortage""
+SetEnabled upaJobDone false",,,Greyed out while the player carries too few heavy armaments.
 upaJobDoneRow,DialogOptionSelected,$option == upaJobDone,UPAWard jobDone,,,
 upaJobPrison,OpenInteractionDialog,"$market.upajob_prison score:1000
 Call $market.upajob_ref updateData

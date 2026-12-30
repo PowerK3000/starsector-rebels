@@ -141,6 +141,8 @@ final class Nations {
             boolean player=led(v)&&!Founding.pending();
             Set<String> taken=new HashSet<>();
             for(Identity other:all.values())if(other!=null)taken.add(other.name);
+            // Two factions on the map must not share a name: with colonies of the player's own, the nation is "... of <world>".
+            if(player)for(MarketAPI o:markets())if(o.isPlayerOwned()){taken.add(data().name);break;}
             NationCharacter character=character(m,v);
             String name=player?NationRules.chosen(data().name,m.getName(),taken):NationRules.name(m.getName(),m.getId(),character,known(taken));
             String crest=player?Founding.crest():sector().getFaction(IND).getCrest();

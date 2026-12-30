@@ -182,10 +182,10 @@ public final class UndergroundAssault extends LocalBattle {
         }else{
             // Only a winning attacker ends the war.
             launched().put(m.getId(),data().turn);v.finalWarningTurn=0;
-            v.control=FinalBattleRules.repelled(opened(v),true);
+            float fought=v.control;v.control=FinalBattleRules.repelled(opened(v),true);
             String news=m.getName()+" - The network held its ground and the troops have pulled out.";
             data().note(news);
-            Dispatch.field(v,"The underground held",news);
+            Dispatch.field(v,v.control<fought?"Government forces regroup":"The underground held",news);
         }
     }
     @Override boolean valid(){

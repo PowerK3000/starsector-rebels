@@ -30,6 +30,8 @@ public final class Shipments {
             default -> false;
         };
     }
+    /** Arms owed to a gun run are kept out of the gifts: given away here, they would not count toward the job. */
+    static boolean owed(MarketAPI m,int side,Load load){return side==1&&load==Load.ARMS&&CellJob.wantsArms(m);}
     /** Whole units only. A contribution must meet the same value floor as trade aid. */
     static int quantity(Load load,float available){
         if(!Float.isFinite(available)||available<=0)return 0;
@@ -62,9 +64,9 @@ public final class Shipments {
         if(opposition&&receiver(m,v)==null)return out;
         var cargo=Sanctuary.cargo();
         for(int side:opposition?new int[]{1}:new int[]{-1,0}){
-            String who=side>0?"the opposition":side<0?"the government":"civilian relief";
+            String who=side>0?"the movement":side<0?"the government":"civilian relief";
             for(Load load:Load.values()){
-                if(!accepts(side,load))continue;
+                if(!accepts(side,load)||owed(m,side,load))continue;
                 int n=amount(m,v,side==1?receiver(m,v):null,side,load,cargo.getCommodityQuantity(load.id));
                 if(n>0)out.add(new String[]{load.key(side),"Give "+n+" "+load.label+" to "+who});
             }
@@ -86,6 +88,7 @@ public final class Shipments {
         var c=Sanctuary.cargo();
         for(int side:new int[]{1,-1,0})for(Load load:Load.values()){
             if(!accepts(side,load)||!load.key(side).equals(key))continue;
+            if(owed(m,side,load))return "Those heavy armaments are for the job. Hand them over as the job instead.";
             Underground u=side==1?receiver(m,v):null;
             if(side==1&&u==null)return "No contact answers.";
             if(side!=1&&!m.getFaction().isAtWorst("player",com.fs.starfarer.api.campaign.RepLevel.INHOSPITABLE))return "The authorities do not trust you.";
@@ -99,7 +102,7 @@ public final class Shipments {
                 m.getFaction().adjustRelationship("player",-.03f);
                 Wrath.add(m.getFactionId(),SpaceRules.WRATH_SHIPMENT);
             }
-            String report=n+" "+load.label+" delivered to "+(side>0?"the opposition":side<0?"the government":"relief workers");
+            String report=n+" "+load.label+" delivered to "+(side>0?"the movement":side<0?"the government":"relief workers");
             if(v.war)Dispatch.publish(v,report);
             return report+".";
         }

@@ -65,6 +65,50 @@ public final class WardView {
         ?"The network picks its own projects and buys its own supplies. It keeps what it needs from cell grants and sends any surplus to the sister cell that needs it most."
         :"You pick the projects. Cell grants are paid to your fleet, and the network keeps its own fund. It needs supplies from you to build and to arm its fighters.";
  }
+ /** The cell leader's option for direct control and the aim, exactly as rules.csv words it, for texts that point there. */
+ static final String ORDERS="\"Give the network its orders\"";
+ /** Why a network that runs itself takes no building orders, and where to change that. */
+ static final String DELEGATED="The network chooses its own projects. Contact the cell leader, choose "+ORDERS+" and take direct control first.";
+
+ public static final String INDEPENDENCE="Independence", REFORM="Reform";
+ /** What the movement fights for. One aim for every world where the player has a cell; nothing chosen reads as Independence. */
+ public static String aim(){
+    State s=p==null||sector()==null?null:data();
+    return s!=null&&REFORM.equals(s.objective)?REFORM:INDEPENDENCE;
+ }
+ /** Changes the aim and returns the words to show. The settlement compares these exact strings, so nothing else may be stored. */
+ public static String setAim(String aim){
+    if(!INDEPENDENCE.equals(aim)&&!REFORM.equals(aim)){
+        Global.getLogger(WardView.class).error("Rebels: unknown aim "+aim);
+        return "The instruction did not reach the network.";
+    }
+    State s=sector()==null?null:data();
+    if(s==null)return "There's no answer from the network.";
+    s.objective=aim;
+    return "The movement now fights for "+aim.toLowerCase(Locale.ROOT)+" on every world where you have a cell.";
+ }
+ /** What winning means under an aim, in one line. */
+ public static String aimLine(String aim){
+    return REFORM.equals(aim)
+        ?"Reform: the planet stays with its owner, and the owner has to give in."
+        :"Independence: the planet leaves its owner and becomes a new nation under your name and flag.";
+ }
+
+ /** Month ends still to pass before networks build at all: the new-game grace period holds their whole month. */
+ static int hold(){
+    if(p==null||sector()==null)return 0;
+    State s=data();
+    return s==null?0:Math.max(0,(int)p.n("grace")-s.turn);
+ }
+ /** The real wait for this many months of work, e.g. "8 months" for 2 months ordered in the first month of a campaign. */
+ static String wait(int months){return months(Math.max(0,months)+hold());}
+ /** Explains a wait the grace period makes longer, with a leading space; empty once networks build. */
+ static String holdNote(){return hold()>0?" "+early()+".":"";}
+ private static String early(){return "Networks don't build in the first "+months((int)p.n("grace"))+" of a campaign";}
+ /** When an order placed now will be done, as a full sentence. */
+ static String eta(int months){
+    return hold()>0?early()+", so it should be done in "+wait(months)+".":"It should be done in "+wait(months)+".";
+ }
  /** "1 credit" or "N credits": the per-fighter cost of the monthly bill. */
  static String perFighter(){return Underground.PER_FIGHTER==1?"1 credit":Underground.PER_FIGHTER+" credits";}
  /**
@@ -323,7 +367,7 @@ public final class WardView {
         Facility f=u.work;
         TooltipMakerAPI text=t.beginImageWithText(art(f),CARD);
         text.addPara(f.title,hl,0);
-        text.addPara("Under construction. %s remaining.",3,hl,months(u.remaining));
+        text.addPara("Under construction. %s remaining."+holdNote(),3,hl,wait(u.remaining));
         t.addImageWithText(10);
         note(t,f.use);
         if(command){
@@ -356,7 +400,7 @@ public final class WardView {
         t.addImageWithText(8);
         int cost=u.cost(f), goods=u.goods(f), time=u.months(f);
         note(t,f.use,
-            level<f.max?"Next level: "+credits(cost)+" and "+goods+" supplies, "+months(time)+" to build.":"This is the highest level.",
+            level<f.max?"Next level: "+credits(cost)+" and "+goods+" supplies, "+wait(time)+" to build."+holdNote():"This is the highest level.",
             "Upkeep "+credits(f.upkeep)+" a month for each level. Up to "+f.max+(f.max==1?" level.":" levels."));
         if(proposing){
             ButtonAPI b=t.addButton((level>0?"Expand":"Establish")+" - "+credits(cost)+", "+goods+" supplies",PREFIX+"make:"+f.name(),w,ROW,3);
@@ -422,7 +466,7 @@ public final class WardView {
             Facility f=facility(a.arg);
             int time=u.months(f);
             String refusal=u.start(f);
-            return refusal!=null?refusal:f.title+" started. It should be done in "+months(time)+".";
+            return refusal!=null?refusal:f.title+" started. "+eta(time);
         }
         case "cancel": {
             Facility f=u.work;

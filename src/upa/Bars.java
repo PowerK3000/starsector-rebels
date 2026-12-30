@@ -27,7 +27,7 @@ final class Bars {
         +loyalty(Politics.UNREST)+"% or below: unrest costs 1 stability. "
         +loyalty(Politics.BOILING)+"% or below for three months: civil war. "
         +"Loyalty is also the share of the garrison that will fight its own people, never less than a third.";
-    static final String LOYALTY_ROLE="Loyalty decides how many people are willing to fight. The Depot sets how many the network can keep, the Rallying Point how quickly they join, and the Training Centre how well they fight.";
+    static final String LOYALTY_ROLE="Loyalty decides how many people are willing to fight. The Depot sets how many the network can keep, the Rallying Point how quickly they join, and the Training Center how well they fight.";
     static String unrestWarning(){return "Loyalty is "+loyalty(Politics.UNREST)+"% or below. Unrest reduces stability by 1.";}
     static String lowerSeed(int points){return "Open a cell and lower Loyalty by "+points+". Maintenance is 750 credits a month.";}
     static String lowerRange(int min,int max){return "Lower Loyalty by "+min+" to "+max+".";}

@@ -121,7 +121,7 @@ final class CouncilScreen {
     if(v!=null&&v.war)list.add(new String[]{COND,"Civil war","The world is at war. Exposure rises faster. Households still give, as if stability were "+Underground.WAR_STABILITY+"."});
     if(Uprising.engaged(m))list.add(new String[]{"recent_unrest","Fighting in the streets","Volunteers are in the field. They are paid from the monthly bill, like the reserve."});
     if(u.exposure>=VISIBLE_EXPOSURE)list.add(new String[]{"pather_cells","Under surveillance",exposure(u.exposure)});
-    if(u.work!=null)list.add(new String[]{"organized_crime",u.work.title+" under construction",months(u.remaining)+" to completion."});
+    if(u.work!=null)list.add(new String[]{"organized_crime",u.work.title+" under construction",WardView.wait(u.remaining)+" to completion."+holdNote()});
     if(list.isEmpty())return;
     var t=panel.createUIElement(width,64,false);
     LabelAPI head=t.addPara("Network conditions",Misc.getGrayColor(),0);
@@ -167,7 +167,7 @@ final class CouncilScreen {
     var id=panel.createUIElement(170,BAND,false);
     id.addPara("Cell Leader",Misc.getGrayColor(),0);
     id.addPara(who.getNameString(),Misc.getTextColor(),2);
-    id.addPara("Aim: "+(data().objective==null?"Undecided":data().objective),Misc.getHighlightColor(),2);
+    id.addPara("Aim: "+aim(),Misc.getHighlightColor(),2);
     if(command){
         small(id,u.automatic?"Take direct control":"Delegate control",PREFIX+(u.automatic?"auto:off":"auto:on"),150,8);
         note(id,policy(!u.automatic));
@@ -244,14 +244,14 @@ final class CouncilScreen {
     t.addImage(WardView.art(f),cw,img,2);
     int price=u.cost(f),goods=u.goods(f);
     note(t,f.title,f.use,"Per level: "+benefit(f,m.getSize())+".","Upkeep "+credits(f.upkeep)+" per level each month.",
-        full?"Fully developed.":"Next level: "+credits(price)+", "+goods+" supplies, "+months(u.months(f))+".");
+        full?"Fully developed.":"Next level: "+credits(price)+", "+goods+" supplies, "+WardView.wait(u.months(f))+"."+holdNote());
     if(busy){
         // Progress under the art, like the population growth bar on the colony screen.
         float done=1f-u.remaining/(float)Math.max(1,u.months(f)-0);
         var bar=grid.createCustomPanel(cw,12,new Frame(Misc.getDarkPlayerColor(),null,Math.max(.05f,Math.min(1,done)),0,Misc.getBasePlayerColor()));
         grid.addComponent(bar).inTL(x,y+18+img+5);
         var label=grid.createUIElement(cw,14,false);
-        LabelAPI l=label.addPara((level>0?"Upgrading":"Building")+", "+months(u.remaining)+" left",Misc.getTextColor(),0);
+        LabelAPI l=label.addPara((level>0?"Upgrading":"Building")+", "+WardView.wait(u.remaining)+" left",Misc.getTextColor(),0);
         l.setAlignment(Alignment.MID);
         grid.addUIElement(label).inTL(x,y+18+img+3);
         if(command){
@@ -263,7 +263,7 @@ final class CouncilScreen {
     }else if(!full&&command&&!u.automatic&&u.work==null){
         boolean afford=u.credits>=price&&u.supplies>=goods;
         small(t,level>0?"Upgrade  "+level+" > "+(level+1):"Build  "+String.format("%,d",price),PREFIX+"make:"+f.name(),cw,6).setEnabled(afford);
-        note(t,credits(price)+" and "+goods+" supplies. Completion in "+months(u.months(f))+".",benefit(f,m.getSize()),
+        note(t,credits(price)+" and "+goods+" supplies. Completion in "+WardView.wait(u.months(f))+"."+holdNote(),benefit(f,m.getSize()),
             afford?"":"Needs the funds and the supplies.");
     }else{
         LabelAPI s=t.addPara(level==0?"Proposed":full?"Level "+level+", fully developed":"Level "+level+" of "+f.max,Misc.getGrayColor(),6);

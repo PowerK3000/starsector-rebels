@@ -4,11 +4,13 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.CommodityOnMarketAPI;
+import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import com.fs.starfarer.api.util.Misc;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -46,13 +48,24 @@ import org.apache.log4j.Logger;
  *   vanilla's AdminPickerDialog on the ghost, which can unseat a real colony's administrator and spend an AI core.
  *   So the portrait is disabled, the same state vanilla gives a foreign colony's portrait, and its face
  *   (coreui.voidsuper, public setDisabledAlphaStrength) is told to draw at full strength, exactly as vanilla does
- *   for foreign colonies, so the chair still looks like a person rather than a greyed control. Nothing but a rebuild
+ *   for foreign colonies, so the chair still looks like a person rather than a grayed control. Nothing but a rebuild
  *   re-enables it (u.advanceImpl only calls super), and every walk re-asserts it. A portrait that refuses the
  *   disabled state is hidden instead. If the lookup itself fails (another game version), the portrait stays live
  *   and ShadowColony.AdminGuard repairs anything the picker did when the screen closes.
  * - Hover tooltips. Vanilla stores each tile's tooltip with the public OOOo.setTooltip, so the tiles this walk already
  *   meets (the stability box, and the buttons owning the Access, Fleets, Defenses, Credits/month and Hazard rating
  *   titles) get council tooltips through the public TooltipMakerAPI.addTooltipTo; see CouncilTooltips.
+ * - Money. Nothing on this screen is paid from the player's wallet, so vanilla's "Credits: n" (ui.d.createCreditsLabel)
+ *   shows the network's fund instead, on the screen's bottom bar and in the facility picker. It is that label and not
+ *   the counter that carries it: on the 830 wide list the counter (inBR 40) would have to grow left across the credits,
+ *   and with Grand Colonies, which re-lays both, it would grow off the right edge. The wallet's place has the room, and
+ *   its vanilla tooltip ("Credits available.") stays true.
+ * - The facility picker (marketinfo.IndustryPickerDialog) hangs off the core UI, not off the trade panel, and has no
+ *   market getter. It counts as the ghost's only while the ghost's trade panel is on screen, no other trade panel is,
+ *   and every row it lists is a structure of the ghost.
+ * - The Resources button (o0OO.getMarketInfo) flips between the colony and the cargo view. It is hidden only while the
+ *   colony view shows, so nobody can be left in the cargo view without it. OOOo.processInput returns at opacity 0
+ *   before the button sees any key, so its shortcut stops as well. Leaving the screen is the core UI's own Escape.
  * The obfuscated names (o0O0, o0OO) are specific to 0.98.5a. If a lookup fails it is logged once and the screen simply
  * keeps vanilla labels; nothing is thrown into the game.
  */
@@ -109,6 +122,13 @@ final class UndergroundLabels implements EveryFrameScript {
     /** One industry or structure card. */
     private static final Class<?> CARD_CLASS;
     private static final MethodHandle DIALOG_PANEL;
+    /** The trade panel's view switch, whether the colony view shows, and what it returns to (null here). */
+    private static final MethodHandle VIEW_SWITCH, COLONY_VIEW, OUTPOST_PARAMS;
+    /** The facility picker, its table, and a row's structure and cells. Null when any of them is missing. */
+    private static final Class<?> PICKER_CLASS, TABLE_CLASS, ROW_CLASS;
+    private static final MethodHandle TABLE_ROWS, ROW_INDUSTRY, ROW_CELL;
+    /** Takes vanilla's tooltip off a label. */
+    private static final MethodHandle LABEL_TOOLTIP;
     static{
         MethodHandle app=null,state=null,buttonPanel=null,entity=null;
         Class<?> panel=null,button=null,trade=null;
@@ -146,6 +166,31 @@ final class UndergroundLabels implements EveryFrameScript {
         try{card=Class.forName("com.fs.starfarer.campaign.ui.marketinfo.r");}
         catch(ReflectiveOperationException|LinkageError e){warnOnce("lookup:card","facility cards (marketinfo.r); no trains are shown",e);}
         CARD_CLASS=card;
+        MethodHandle viewSwitch=null,colonyView=null,params=null;
+        try{
+            Class<?> panelClass=Class.forName("com.fs.starfarer.campaign.ui.o0OO");
+            viewSwitch=LOOKUP.findVirtual(panelClass,"getMarketInfo",MethodType.methodType(Class.forName("com.fs.starfarer.ui.o0O0")));
+            colonyView=LOOKUP.findVirtual(panelClass,"isShowingMarketInfo",MethodType.methodType(boolean.class));
+            params=LOOKUP.findVirtual(panelClass,"getOutpostPanelParams",MethodType.methodType(Class.forName("com.fs.starfarer.campaign.command.OutpostListPanel$Oo")));
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError e){viewSwitch=null;warnOnce("lookup:viewSwitch","Resources button (o0OO.getMarketInfo)",e);}
+        VIEW_SWITCH=viewSwitch;COLONY_VIEW=colonyView;OUTPOST_PARAMS=params;
+        Class<?> picker=null,table=null,row=null;
+        MethodHandle rows=null,industry=null,cell=null;
+        try{
+            table=Class.forName("com.fs.starfarer.campaign.ui.UITable");
+            row=Class.forName("com.fs.starfarer.campaign.ui.marketinfo.OO0o");
+            rows=LOOKUP.findVirtual(table,"getRows",MethodType.methodType(List.class));
+            industry=LOOKUP.findVirtual(row,"getIndustry",MethodType.methodType(Industry.class));
+            cell=LOOKUP.findVirtual(Class.forName("com.fs.starfarer.campaign.ui.new"),"getCol",MethodType.methodType(Class.forName("com.fs.starfarer.ui.interfacenew"),int.class));
+            picker=Class.forName("com.fs.starfarer.campaign.ui.marketinfo.IndustryPickerDialog");
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError e){picker=null;warnOnce("lookup:picker","facility picker (IndustryPickerDialog)",e);}
+        PICKER_CLASS=picker;TABLE_CLASS=table;ROW_CLASS=row;TABLE_ROWS=rows;ROW_INDUSTRY=industry;ROW_CELL=cell;
+        MethodHandle tooltip=null;
+        try{
+            tooltip=LOOKUP.findVirtual(Class.forName("com.fs.starfarer.ui.d"),"setTooltip",
+                MethodType.methodType(void.class,float.class,Class.forName("com.fs.starfarer.ui.publicsuper")));
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError e){warnOnce("lookup:labelTooltip","label tooltips (ui.d.setTooltip)",e);}
+        LABEL_TOOLTIP=tooltip;
         ADMIN_PANEL_CLASS=admin;PORTRAIT=portrait;PORTRAIT_FACE_CLASS=face;FACE_FULL_ALPHA=alpha;
         APP_INSTANCE=app;CURRENT_STATE=state;PANEL_CLASS=panel;
         BUTTON_CLASS=button;BUTTON_PANEL=buttonPanel;
@@ -166,6 +211,13 @@ final class UndergroundLabels implements EveryFrameScript {
     private final Set<String> shownStocks=new TreeSet<>();
     private boolean stockLookupFailed;
     private final TrainPanel trains=new TrainPanel();
+    /** Facility pickers met on this frame's walk, and whether a real market's trade panel was met as well. */
+    private final List<UIComponentAPI> pickers=new ArrayList<>();
+    private boolean foreign;
+    /** The panels around the node being walked, innermost first. */
+    private final Deque<UIPanelAPI> path=new ArrayDeque<>();
+    /** The full fund text each label was last written for, which may be longer than what fitted on it. */
+    private final Map<LabelAPI,String> funds=new IdentityHashMap<>();
 
     @Override public boolean isDone(){return done;}
     @Override public boolean runWhilePaused(){return true;}
@@ -178,8 +230,10 @@ final class UndergroundLabels implements EveryFrameScript {
         if(root==null)return;
         try{
             trains.begin();
+            pickers.clear();path.clear();foreign=false;
             boolean found=find(root,0);
             if(found)trains.end(ShadowColony.books(ghost));
+            if(found&&!foreign)for(UIComponentAPI p:pickers)picker(p);
             if(found){
                 sawGhost=true;
             }else if(!sawGhost&&frames==SEARCH_GRACE_FRAMES){
@@ -229,12 +283,14 @@ final class UndergroundLabels implements EveryFrameScript {
     private boolean find(UIComponentAPI node,int depth){
         if(node==null||depth>MAX_DEPTH)return false;
         if(DIALOG_CLASS!=null&&DIALOG_CLASS.isInstance(node))trains.cover();
+        if(PICKER_CLASS!=null&&PICKER_CLASS.isInstance(node))pickers.add(node);
         if(TRADE_PANEL_CLASS.isInstance(node)){
             // Another trade panel (a real market) is skipped whole: nothing under it may change.
             MarketAPI ghost=ghostMarket(node);
-            if(ghost==null)return false;
+            if(ghost==null){foreign=true;return false;}
             if(tips==null||tips.ghost()!=ghost)tips=new CouncilTooltips(ghost);
             this.ghost=ghost;
+            closeCargoView(node);
             relabel(node,null,depth);
             return true;
         }
@@ -292,12 +348,15 @@ final class UndergroundLabels implements EveryFrameScript {
         if(node instanceof UIPanelAPI p){
             // RC10 CommodityPanel adds each stock row as a direct button. Identity follows the actual
             // commodity on its face, not row order (empty stocks are omitted).
+            if(PICKER_CLASS!=null&&PICKER_CLASS.isInstance(node))pickers.add(node);
             boolean stores=tips!=null&&node.getClass().getName().equals("com.fs.starfarer.campaign.ui.marketinfo.CommodityPanel");
+            path.push(p);
             for(UIComponentAPI c:p.getChildrenCopy2()){
                 if(stores&&c instanceof ButtonAPI b)tips.attach(c,CouncilTooltips.Tile.STORES,stockRow(b));
                 if(CARD_CLASS!=null&&CARD_CLASS.isInstance(c))trains.meet(c);
                 relabel(c,owner,depth+1);
             }
+            path.pop();
         }
     }
 
@@ -406,6 +465,7 @@ final class UndergroundLabels implements EveryFrameScript {
             if(tile!=null)tips.attach(owner,tile);
         }
         if(ShadowColony.facilitiesCounter(trimmed)){counter(l,text);return;}
+        if(owner==null&&CouncilTooltips.Lines.money(trimmed)){fund(l,outer(),false);return;}
         if(HIDE.contains(trimmed)){
             if(owner!=null)hide(owner,trimmed);
             else{
@@ -433,13 +493,134 @@ final class UndergroundLabels implements EveryFrameScript {
         if(!to.equals(text.trim())){
             l.setText(to);
             if(!to.equals(l.getText())){miss(COUNTER_KEY,"label did not accept new text");return;}
-            // Vanilla's highlightLast marked the old "0 / 0"; mark the new count instead, in the label's highlight colour.
+            // Vanilla's highlightLast marked the old "0 / 0"; mark the new count instead, in the label's highlight color.
             l.setHighlight(value);
             float need=l.computeTextWidth(to);
             if(need>l.getPosition().getWidth())l.autoSizeToWidth(need+2f);
         }
         renamed.add(COUNTER_KEY);
     }
+    /** The nearest panel around the node being walked that spans the bottom bar; null if there is none. */
+    private UIPanelAPI outer(){
+        for(UIPanelAPI p:path)if(p.getPosition().getWidth()>=BAR)return p;
+        return null;
+    }
+    private static final float BAR=600f, GAP=10f;
+    /**
+     * Writes the network's fund where vanilla shows the player's wallet. Follows the books every frame, so an order or
+     * a delivery shows at once. The label keeps its left edge, and the longest text that fits before the next control
+     * on its row is used.
+     */
+    private void fund(LabelAPI l,UIPanelAPI around,boolean supplies){
+        Underground u=ShadowColony.books(ghost);
+        if(u==null){miss(WALLET_KEY,"no council books for the ghost on screen");return;}
+        List<String> texts=CouncilTooltips.Lines.fund(u.fundCredits(),u.fundSupplies(),supplies);
+        // Vanilla's text means a fresh label; ours is only touched when the books have moved.
+        if(texts.get(0).equals(funds.get(l))&&texts.contains(l.getText()))return;
+        float room=around==null?0:room(l,around);
+        String to=texts.get(texts.size()-1);
+        for(String s:texts)if(l.computeTextWidth(s)+2f<=room){to=s;break;}
+        write(l,to);
+        if(!to.equals(l.getText())){miss(WALLET_KEY,"label did not accept new text");return;}
+        l.setHighlight(CouncilTooltips.Lines.figures(to));
+        funds.put(l,texts.get(0));
+        renamed.add(WALLET_KEY);
+    }
+    static final String WALLET_KEY="Credits";
+    /** How wide a label may grow before it meets the next visible control on its row, or the edge of around. */
+    private static float room(LabelAPI l,UIPanelAPI around){
+        float x=l.getPosition().getX(),edge=around.getPosition().getX()+around.getPosition().getWidth();
+        return Math.min(edge,next(l,around,edge,0))-GAP-x;
+    }
+    private static float next(LabelAPI l,UIPanelAPI p,float edge,int depth){
+        var a=l.getPosition();
+        for(UIComponentAPI c:p.getChildrenCopy2()){
+            if(c==l)continue;
+            if(c instanceof LabelAPI||c instanceof ButtonAPI){
+                var b=c.getPosition();
+                if(c.getOpacity()>0&&b.getX()>a.getX()&&Math.abs(b.getCenterY()-a.getCenterY())<(a.getHeight()+b.getHeight())/2)
+                    edge=Math.min(edge,b.getX());
+            }else if(depth<5&&c instanceof UIPanelAPI q)edge=next(l,q,edge,depth+1);
+        }
+        return edge;
+    }
+    /** New text in a box of its own width. The box goes first: ui.d wraps text to the box it has when it is set. */
+    private static void write(LabelAPI l,String to){
+        var p=l.getPosition();
+        p.setSize(l.computeTextWidth(to)+2f,p.getHeight());
+        l.setText(to);
+    }
+
+    /**
+     * The facility picker opened from the ghost's screen: the network's money in place of the wallet, no industry
+     * count (the ghost has none), and what each facility costs the network in place of the wallet's 0.
+     */
+    private void picker(UIComponentAPI dialog){
+        try{
+            Underground u=ShadowColony.books(ghost);
+            UIPanelAPI inside=contents(dialog);
+            if(u==null||u!=ShadowColony.open||inside==null)return;
+            List<UIComponentAPI> parts=inside.getChildrenCopy2();
+            List<Object> rows=new ArrayList<>();
+            for(UIComponentAPI c:parts)if(TABLE_CLASS.isInstance(c))rows.addAll((List<?>)TABLE_ROWS.invoke(c));
+            // All of them first: one row of another market means this is a real colony's dialog, and nothing is touched.
+            for(Object r:rows){
+                if(!ROW_CLASS.isInstance(r))return;
+                Industry i=(Industry)ROW_INDUSTRY.invoke(r);
+                if(i==null||i.getMarket()!=ghost)return;
+            }
+            LabelAPI wallet=null;
+            for(UIComponentAPI c:parts)if(c instanceof LabelAPI l&&l.getText()!=null){
+                String s=l.getText().trim();
+                if(CouncilTooltips.Lines.money(s))wallet=l;
+                else if(ShadowColony.facilitiesCounter(s)&&l.getOpacity()>0){
+                    // Hidden before the fund is written, which needs its room. A label's tooltip outlives its opacity.
+                    l.setOpacity(0f);
+                    if(LABEL_TOOLTIP!=null)LABEL_TOOLTIP.invoke(l,0f,null);
+                }
+            }
+            if(wallet!=null)fund(wallet,inside,true);
+            for(Object r:rows)price(r,u);
+        }catch(Throwable t){
+            rethrowFatal(t);
+            warnOnce("picker:"+t.getClass().getName(),"writing the facility picker",t);
+        }
+    }
+    /** Columns of a picker row (OO0o.sizeChanged): name, type, build time, cost, base upkeep, upkeep. */
+    private static final int COST=3, BASE_UPKEEP=4, UPKEEP=5;
+    private void price(Object row,Underground u)throws Throwable{
+        if(!(ROW_INDUSTRY.invoke(row) instanceof UndergroundFacility uf))return;
+        Facility f=uf.facility();
+        if(f==null||f.retired||uf.payroll())return;
+        String credits=Misc.getDGSCredits(u.cost(f)), upkeep=Misc.getDGSCredits(f.upkeep);
+        cell(row,COST,credits+", "+CouncilTooltips.Lines.supplies(u.goods(f)),credits);
+        cell(row,BASE_UPKEEP,upkeep,upkeep);
+        cell(row,UPKEEP,upkeep,upkeep);
+    }
+    /** Writes a cell that holds exactly one label: the long text if it fits the column, the short one otherwise. */
+    private static void cell(Object row,int column,String full,String brief)throws Throwable{
+        if(!(ROW_CELL.invoke(row,column) instanceof UIPanelAPI box))return;
+        List<UIComponentAPI> in=box.getChildrenCopy2();
+        if(in.size()!=1||!(in.get(0) instanceof LabelAPI l))return;
+        String to=l.computeTextWidth(full)+6f<=box.getPosition().getWidth()?full:brief;
+        if(!to.equals(l.getText()))write(l,to);
+    }
+
+    /** Hides the ghost's Resources button (see the class comment). Re-asserted, as the panel enables it every frame. */
+    private void closeCargoView(UIComponentAPI tradePanel){
+        if(VIEW_SWITCH==null)return;
+        try{
+            if(!(VIEW_SWITCH.invoke(tradePanel) instanceof ButtonAPI b))return;
+            // With a list to return to, the same button is the way back.
+            if((boolean)COLONY_VIEW.invoke(tradePanel)&&OUTPOST_PARAMS.invoke(tradePanel)==null)hide(b,VIEW_KEY);
+            else if(b.getOpacity()<=0){b.setOpacity(1f);b.setEnabled(true);}
+        }catch(Throwable t){
+            rethrowFatal(t);
+            warnOnce("viewSwitch","hiding the Resources button",t);
+        }
+    }
+    static final String VIEW_KEY="Resources";
+
     private void applyButton(ButtonAPI b,String text){
         String trimmed=text.trim();
         if(HIDE.contains(trimmed)){hide(b,trimmed);return;}
@@ -511,6 +692,8 @@ final class UndergroundLabels implements EveryFrameScript {
         absent.addAll(RENAME_PREFIX.keySet());
         absent.addAll(HIDE);
         absent.add(COUNTER_KEY);
+        absent.add(WALLET_KEY);
+        absent.add(VIEW_KEY);
         absent.removeAll(renamed);absent.removeAll(hidden);
         absent.removeIf(k->renamed.stream().anyMatch(r->r.startsWith(k)));
         Set<CouncilTooltips.Tile> noTip=EnumSet.allOf(CouncilTooltips.Tile.class);
