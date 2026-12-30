@@ -180,19 +180,19 @@ final class CouncilTooltips {
                 // One row, one thing. A row is only listed while it holds something, so no line has to say zero.
                 switch(stock){
                     case 0->{
-                        t.addPara("Fighters raised on this world, trained and waiting in reserve.",10f);
+                        t.addPara("Volunteers raised on this world, waiting in reserve.",10f);
                         if(n.committed>0)t.addPara("%s more fighters are in the field. Survivors come back to the reserve when the fighting ends.",6f,hl,
                             String.format("%,d",n.committed));
                     }
-                    case 1->t.addPara("Trained here or handed over by your fleet. In a rising one marine is worth about 3 militia. It takes two to crew a heavy weapon.",10f);
+                    case 1->t.addPara("Trained here or handed over by your fleet. In an uprising one marine is worth about 3 militia. It takes two to crew a heavy weapon.",10f);
                     case 2->{
                         t.addPara("Each one needs two marines to crew it. Without a crew it stays in the store.",10f);
-                        t.addPara("These belong to the network. Hand over more through the cell leader in the comm directory.",6f);
+                        t.addPara("These belong to the network. Heavy armaments you hand over become its heavy weapons. Hand over more through the Cell Leader in the comm directory.",6f);
                     }
                     case 3->{
                         t.addPara("There is room for %s. Supplies build facilities and arm fighters when they march, %s fighters to each one.",10f,hl,
                             String.valueOf(u.storage()),String.valueOf(u.armedPerSupply()));
-                        t.addPara("These belong to the network. Hand over more through the cell leader in the comm directory.",6f);
+                        t.addPara("These belong to the network. Hand over more through the Cell Leader in the comm directory.",6f);
                     }
                     default->t.addPara("What the network keeps hidden on this world.",10f);
                 }
@@ -224,16 +224,16 @@ final class CouncilTooltips {
                 t.addPara("%s of %s fighters in reserve could march today (%s).",10f,hl,
                     String.valueOf(ready),String.valueOf(n.reserve),n.reserve<=0?"0%":Math.round(100f*ready/n.reserve)+"%");
                 quiet(t,hl);
-                t.addPara("%s militia, %s marines and %s crewed heavy weapons. In a rising one marine is worth about 3 militia, and one crewed weapon about 19.",6f,hl,
+                t.addPara("%s militia, %s marines and %s crewed heavy weapons. In an uprising one marine is worth about 3 militia, and one crewed weapon about 19.",6f,hl,
                     String.valueOf(f.militia()),String.valueOf(f.marines()),String.valueOf(f.weapons()));
                 if(unarmed>0)t.addPara("%s more supplies would arm the other %s.",6f,bad,String.valueOf(more),String.valueOf(unarmed));
                 if(n.committed>0)t.addPara("%s more are already in the field.",6f,hl,String.valueOf(n.committed));
             }
             case RESERVE->{
-                t.addPara("Trained reserve %s.",10f,hl,String.valueOf(n.reserve));
+                t.addPara("Reserve %s.",10f,hl,String.valueOf(n.reserve));
                 quiet(t,hl);
                 t.addPara(WardView.reserveLine(u.enlisted(),willing,keep,u.intake),6f);
-                t.addPara("Reserve fighters are trained and paid but not yet committed to a fight. "+Bars.LOYALTY_ROLE,6f);
+                t.addPara("Reserve fighters are sworn in and paid but not yet committed to a fight. "+Bars.LOYALTY_ROLE,6f);
                 if(n.committed>0)t.addPara("%s in the field.",6f,hl,String.valueOf(n.committed));
                 if(n.losses>0)t.addPara("%s lost so far.",6f,hl,String.valueOf(n.losses));
                 t.addPara(WardView.fighterCostLine(),6f);

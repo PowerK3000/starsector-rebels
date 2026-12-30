@@ -51,7 +51,7 @@ final class Collapse {
     }
     static String discardedBalances(Politics v){
         if(v==null||v.fund<=0&&v.depot<=0&&v.stock<=0)return "";
-        return " The local movement also lost "+v.fund+" credits in its patron fund, "+v.depot
+        return " The local movement also lost "+v.fund+" credits held for it abroad, "+v.depot
             +" supplies in its depot and "+v.stock+" "+v.cargo+" in stock.";
     }
 }

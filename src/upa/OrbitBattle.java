@@ -161,7 +161,7 @@ final class OrbitBattle implements EveryFrameScript {
         Underground u=Underground.leading(m,v);
         boolean ready=u!=null&&u.available()>=Muster.SMALLEST;
         Dispatch.event(v,"Rebels win the station",m.getName()+" - The station has fallen to the rebel fleet. "
-            +(ready?"The rising is starting now.":"There aren't enough armed fighters below to rise with them."));
+            +(ready?"The uprising is starting now.":"There aren't enough armed fighters below to rise with them."));
         if(!ready)return;
         launched().remove(m.getId());
         if(Uprising.launch(m,v))v.finalWarningTurn=0;

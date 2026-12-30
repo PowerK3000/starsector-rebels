@@ -16,7 +16,7 @@
  ],
  "calm":[
   "After a short wait, the link opens on a dim back room. $He looks at something off-screen before turning to you. \"All right, we can talk. What do you need?\"",
-  "It takes a while before $he answers. \"Sorry, we have to route these calls the long way round. What do you need?\"",
+  "It takes a while before $he answers. \"Sorry, we have to route these calls the long way round. Go on.\"",
   "\"Hold on.\" You hear a door, then another door, then a bolt. \"Go ahead, captain.\"",
   "The picture is mostly ceiling. \"Is this thing the right way up? Never mind. Talk.\"",
   "$He turns down a radio. It was playing the $gov anthem, loudly. \"For the neighbors. What is it?\"",
@@ -32,11 +32,11 @@
  ],
  "long_time":[
   "\"Captain. We had a bet going on whether you were dead.\" $He passes some credits to somebody off-screen. \"Where have you been?\"",
-  "\"Look who remembered us.\" $He lets you feel that for a second. \"It's all right, we kept busy. What do you need?\"",
+  "\"Look who remembered us.\" $He doesn't say anything for a bit. \"It's all right, we kept busy. What do you need?\"",
   "It takes four tries to get an answer. \"We changed the codes twice since you last called. I'm amazed you got through.\""
  ],
  "raided":[
-  "$He has a cut over one eye, badly taped. \"They came through last month. We moved the people first and the rest after. What do you need?\"",
+  "$He has a cut over one eye, badly taped. \"They came through last month. We moved the people first and the rest after. So. What've you got?\"",
   "It's a different room this time, and half of it is still in boxes. \"Don't ask about the old place. There isn't one.\"",
   "$He keeps $his voice down. \"They got close, captain. I'd like to know who talked, and so would everybody else in here.\""
  ],
@@ -59,9 +59,9 @@
   "\"They took the flag down off the port office this morning,\" $he says. \"It went back up an hour later, but they did take it down. We're in it now, captain.\""
  ],
  "war":[
-  "The lights dip and come back. \"That's the generator, not the shelling. The shelling is louder. What do you need?\"",
+  "The lights dip and come back. \"That's the generator, not the shelling. The shelling is louder. Go ahead.\"",
   "$He's asleep at the desk when the link opens, and answers without lifting $his head. \"I'm awake. Go on.\"",
-  "\"We hold the block, they hold the street,\" $he says. \"Tomorrow we swap. What have you got?\"",
+  "\"Same as last week,\" $he says. \"We've got the block, they've got the street. What have you got?\"",
   "Somebody is reading out names in the next room. $He closes the door. \"Go ahead.\""
  ],
  "war_winning":[
@@ -70,9 +70,9 @@
   "\"I had a garrison sergeant come in this morning with his whole squad and ask who to see about a job. So that's how it's going.\""
  ],
  "war_losing":[
-  "\"Make it quick, we're moving again in five minutes.\" It looks like $he's said that a lot lately.",
+  "\"Make it quick, we're moving again in five minutes.\" $He's already packing.",
   "$He counts something on $his fingers and doesn't like the answer. \"We need guns, people and money. I'll take them in any order.\"",
-  "\"I won't lie to you, captain. If you've been saving something for later, this is later.\""
+  "\"I won't lie to you, captain. Whatever you've been holding back, we need it now.\""
  ],
  "jobs":[
   "\"There's always work. Pick something.\"",
@@ -94,16 +94,21 @@
  "pitch_PRISON":[
   "\"Some of our people are in a prison on $target. They'll be moved deeper into $gov space soon, and then we won't get them back. You'd need about $marines marines to break them out. We can pay $pay.\"",
   "\"My brother-in-law is locked up on $target, with a lot of better people. The guards are lazy, but there are plenty of them. Bring about $marines marines. It's $pay, and we collected it in small bills, so don't complain.\"",
-  "\"They arrested a whole choir last week. All right, it wasn't really a choir. They're being held on $target. About $marines marines should get them out, and there's $pay in it for you.\""
+  "\"They picked up eleven of ours last week, at choir practice. Half of them can't even sing. They're on $target. About $marines marines should get them out, and there's $pay in it for you.\""
  ],
  "pitch_ARMS":[
   "\"We have more volunteers than guns. Bring me $crates heavy armaments and don't let the port inspectors see them. We'll pay $pay, which is more than they're worth.\"",
   "\"I've got people drilling with broom handles. Find me $crates heavy armaments. I don't care whose they were. You get $pay when they're here.\"",
   "\"$crates heavy armaments. Mark them as farm machinery, everybody does. We'll pay $pay, and I'll never ask what they cost you.\""
  ],
+ "pitch_ARMS_SMALL":[
+  "\"We have more volunteers than guns, and not one of us is a soldier. Rifles will do. Bring me $crates crates of small arms. We'll pay $pay.\"",
+  "\"I've got people drilling with broom handles. Find me $crates crates of small arms. The port's black market sometimes has them. You get $pay when they're here.\"",
+  "\"$crates crates of small arms. Old ones are fine, as long as they fire. Mark them as farm machinery. We'll pay $pay.\""
+ ],
  "pitch_PASSAGE":[
   "\"One of our organizers has been named. They have to be off this world tonight. Take them to $target and we'll pay $pay. Security will be looking for the ship.\"",
-  "\"I need a berth to $target, no name on the manifest. It's one passenger, very quiet, and very wanted. The pay is $pay.\"",
+  "\"I need a berth to $target for one person. No name on the manifest, please. There are posters. The pay is $pay.\"",
   "\"There's a teacher here with her face on every wall in the city, and it's not even a good likeness. Get her to $target before somebody recognizes her anyway. $pay when she's safe.\""
  ],
  "pitch_TRANSPORT":[
@@ -117,18 +122,23 @@
  "done_ARMS":[
   "\"That's all of it. We'll have these out of the crates by morning.\"",
   "$He opens the first crate, looks inside and closes it again. \"Farm machinery,\" $he says. \"Beautiful.\"",
-  "\"You actually did it. I owe somebody fifty credits.\" The money for you, at least, is ready."
+  "\"You actually did it. Now I owe somebody fifty credits.\" $He hands yours over first."
+ ],
+ "done_ARMS_SMALL":[
+  "\"That's all of it. Some of these are older than me. We'll clean them tonight.\"",
+  "$He opens the first crate and lifts out a rifle. \"Good,\" $he says. \"Now I have to teach them which end to hold.\"",
+  "\"Rifles. Real ones. I'll tell the broom handles they can go home.\""
  ],
  "thanks_money":[
   "\"I'll have to hide this from our own treasurer. He'll want a receipt.\"",
   "$He counts it twice. \"Sorry. Habit.\"",
   "\"That's boots for everybody. Good boots, too.\"",
-  "\"I'll make it last. We're very good at making things last.\""
+  "\"I'll make it last. We've had practice.\""
  ],
  "thanks_arms":[
   "\"I know some people who'll be glad to see these.\"",
   "\"Leave them where they are. Someone will come by with a laundry truck.\"",
-  "\"Good. Now we only need a government to use them on. Oh, wait.\""
+  "\"Good. I know just who to point them at.\""
  ],
  "thanks_marines":[
   "\"Do they know how to stand in a queue and look bored? Good, then nobody will notice them.\"",

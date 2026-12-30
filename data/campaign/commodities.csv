@@ -1,0 +1,2 @@
+name,id,demand class,base price,sell price mult,export value,price variability,utility,origin,tags,stack size,cargo space,icon,sound id,sound id drop,order,economyTier,econUnitOrigUnused,econUnit,baseRaidDanger,eU * base value,iconWidthMult,plugin,desc
+Small Arms,upa_small_arms,upa_small_arms,100,0.5,0,0,1,,"nonecon, military",1000,1,graphics/icons/cargo/handweapons.png,ui_cargo_handweapons,ui_cargo_handweapons_drop,2.05,,,,,,1,,

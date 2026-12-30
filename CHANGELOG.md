@@ -2,22 +2,27 @@
 
 ## 0.3.0 | First public release
 
+- **Agents run networks.** A new cell takes your orders. An agent who stays on the world with Run the Local Network lets it run itself.
+- **Small arms.** Black markets sell crated rifles for cells that have few marines; one crate arms six fighters.
+- **Your movement's window.** The faction window that opens with your first cell asks for a movement name.
 - **Marines and heavy weapons count.** In an uprising they fight as their own columns at Nexerelin's strength, and survivors come home as what they were. A heavy weapon needs two marines to crew it.
 - **A smuggling port.** The Smugglers' Dock and Ghost Port bring in recruits and supplies, share spare supplies between sister networks, and raise exposure. The port looks different on a planet and in space.
 - **A guide in the Codex.** Ten pages explain Loyalty, the underground, raids, the final battle, the war in space and everything else.
+- **Radio.** Fly into a system at war and you may catch a government or rebel broadcast.
+- **Contacts.** A Cell Leader you finish a job for can become one of your contacts.
 - **Stations too.** An underground on a station opens the same colony screen as one on a planet.
 - **Supplies matter.** A supply arms six fighters at every Depot level. Armed shows how many of your fighters could march today.
 - **Facilities produce.** Training Centers turn militia into marines each month, and the Hidden Arsenal makes heavy weapons.
-- **Raids.** Rebels raid industries and the government raids facilities, by the base game's own raid rules. Run a network directly and you can plan its raids with the cell leader. Raids wear a garrison down over time, and a raided facility shows as shut on the underground screen. A network that runs itself waits for a fair chance before it raids.
-- **Soldiers have doubts too.** Loyalty is also the share of the garrison that will fight its own people, never less than a third. Winning a world's people over weakens the force sent against them. Invasions still meet the whole garrison.
-- **The final battle.** A war builds to one announced, decisive battle. A strong opposition rises; a weak one is attacked in its own facilities, and you can join either side. Only a winning attacker ends the war. If the defender holds, Control shifts 20 points its way and the war isn't over.
+- **Raids.** Rebels raid industries and the government raids facilities, by the base game's own raid rules. Run a network directly and you can plan its raids with the Cell Leader. Raids wear a garrison down over time, and a raided facility shows as shut on the underground screen. A network that runs itself waits for a fair chance before it raids.
+- **Garrison loyalty.** Loyalty is also the share of the garrison that will fight its own people, never less than a third. Winning a world's people over weakens the force sent against them. Invasions still meet the whole garrison.
+- **The final battle.** A war builds to one announced, decisive battle. Strong rebels rise; weak ones are attacked in their own facilities, and you can join either side. Only a winning attacker ends the war. If the defender holds, Control shifts 20 points its way and the war isn't over.
 - **Aircraft.** A network with a Stronghold can send Broadswords to strafe and Warthogs to bomb in the final battle. Ground defenses and heavy units shoot back, and a government with a working military base has fighters of its own.
-- **The battle for orbit.** A movement with 45% Control or more may go for the station: three to ten small fleets of haulers, mining ships and old patrol boats that gather, then attack together. If the station falls the rising starts the same day, with 25% more damage from the ships overhead.
+- **The battle for orbit.** A movement with 45% Control or more may go for the station: three to ten small fleets of haulers, mining ships and old patrol boats that gather, then attack together. If the station falls the uprising starts the same day, with 25% more damage from the ships overhead.
 - **Smugglers and suppression fleets.** Real fleets bring arms to the rebels and troops to the government. Anyone can stop them on the way. Whoever gets through gains 4 Control.
-- **Pirates come for the weak.** As the government loses its grip, more pirates hunt in the system, trade suffers and nearby pirate bases send raids.
-- **Defenders have the edge at home.** Ground Defenses and Heavy Batteries protect the garrison in a rising, and Safe Houses protect the rebels underground. The battle's Info tab lists everything that helps or hurts each side.
+- **Pirates.** As the government loses its grip, more pirates hunt in the system, trade suffers and nearby pirate bases send raids.
+- **Defender bonuses.** Ground Defenses and Heavy Batteries protect the garrison in an uprising, and Safe Houses protect the rebels underground. The battle's Info tab lists everything that helps or hurts each side.
 - **War events.** Every month of a war something happens, from 205 different events: ambushes, strikes, assassinations, crackdowns, daily life under curfew. Many change the planet and its system for a month, and some add to or take from the rebels' stores.
-- **Freedom has to be defended.** A world that beats its old ruler in battle starts at war with it, and the old ruler's AI wants the world back. A ruler that let go when the war ran out of time is only on bad terms.
+- **New nations at war.** A world that beats its old ruler in battle starts at war with it, and the old ruler's AI wants the world back. A ruler that let go when the war ran out of time is only on bad terms.
 - **Independent nations.** A freed world becomes its own faction with a name, one of the base game's player flags and Nexerelin's AI. It looks for allies against its former rulers, and a conquered nation can win its freedom back.
 - **Every faction gets its own war icons.** The civil war page paints its skull, split marks and damage from the flag of the government being fought, factions from other mods included. Point at either end of the Control bar to see what that side is fighting for.
 - **Five kinds of nation.** Avenger, Liberator, Federalist, Merchant or Recluse, decided by how the war was won. Each has its own diplomacy, fleets, priorities and names, and a page in the faction list that tells its history. There are forty names, from the Varrine Dominion to Triton-Vance. Nations can found colonies.
@@ -29,12 +34,12 @@
 - **More of the war happens in space.** Prison transports leave with rebels waiting for them, and evacuation ships leave with a patrol behind them. Rebel raiders hunt shipping, hunting parties go after them, a patrol may change sides, and either side can hire mercenaries.
 - **Invasions have a third side.** People who hate their government help an invader land. Loyal ones rise against an invader who holds half their world for too long.
 - **Trains underground.** On the underground screen, trains run between the Depot and the network's other facilities. The Hidden Arsenal lays a second track. A facility shut by a raid gets none.
-- **Work from cell leaders.** Ask for a job once a month: break people out of a prison, run guns, get an organizer offworld or stop a prison transport.
+- **Work from Cell Leaders.** Ask for a job once a month: break people out of a prison, run guns, get an organizer offworld or stop a prison transport.
 - **Rumors.** Near a war, people in bars have something to offer: guard rosters, a convoy's schedule, a cause for your marines, ship plans, or themselves as an officer.
 - **Your own carriers.** In any ground battle you join, Nexerelin's invasions included, your fighters can strafe and your bombers can bomb.
-- **Key sites.** In a rising, the side with more of the ports, the factories or the food supply gets an edge.
+- **Key sites.** In an uprising, the side with more of the ports, the factories or the food supply gets an edge.
 - **Governments remember.** Arm enough rebels and a fleet comes looking for you.
-- **The sector feels the war.** Refugees fill nearby worlds, losing governments put bounties on pirates, and the power that lost a world may blockade it.
+- **Refugees, bounties and blockades.** Refugees fill nearby worlds, losing governments put bounties on pirates, and the power that lost a world may blockade it.
 - **Former Insurgent.** A new background for Nexerelin's new game screen. You start with a cell, some marines and guns, and a government that knows your name.
 - **Milestones and codex.** Five milestones, and a Rebels section in the codex.
 - **Settings menu.** With LunaLib enabled, every system has a switch in its menu. Without it, the switches are in `data/config/upa.json`.

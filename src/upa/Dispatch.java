@@ -221,14 +221,14 @@ public final class Dispatch extends BaseEventIntel {
             case 0 -> "Trade is still getting through.";
             case 1 -> "Each full quarter of the bar costs five accessibility points.";
             case 2 -> "Industry output falls by one, and by two at the top of the bar.";
-            case 3 -> "An opposition victory here brings Independence with heavy damage. "+collapseWarning();
+            case 3 -> "A rebel victory here brings Independence with heavy damage. "+collapseWarning();
             default -> collapseWarning();
         }+" Relief shipments lower Damage by one and a half points per point of cargo value.";
-        if(i<=0)return "The government has the opposition cornered. If it can't put fighters on the street, the movement here is finished.";
-        if(i<Bars.RISE)return "The government has the upper hand. "+(p!=null&&p.on("groundWar")&&p.on("finalBattle")?"A failed rising costs the opposition 20% Control and a failed assault underground costs the government as much. ":"")+"If this is below 40% when time runs out, the government wins.";
-        if(i==(int)Bars.RISE)return "From here up, the opposition can rise in the open. A Reform movement that never armed can negotiate instead.";
-        if(i<SCALE)return "The opposition has the upper hand. When time runs out, 40% or more brings Reform, and 60% or more brings Independence to a movement that is fighting for it.";
-        return "The opposition is close to winning. A victory in battle brings Reform or Independence.";
+        if(i<=0)return "The government has the rebels cornered. If they can't put fighters on the street, the movement here is finished.";
+        if(i<Bars.RISE)return "The government has the upper hand. "+(p!=null&&p.on("groundWar")&&p.on("finalBattle")?"A failed uprising costs the rebels 20% Control and a failed assault underground costs the government as much. ":"")+"If this is below 40% when time runs out, the government wins.";
+        if(i==(int)Bars.RISE)return "From here up, the rebels can rise in the open. A Reform movement that never armed can negotiate instead.";
+        if(i<SCALE)return "The rebels have the upper hand. When time runs out, 40% or more brings Reform, and 60% or more brings Independence to a movement that is fighting for it.";
+        return "The rebels are close to winning. A victory in battle brings Reform or Independence.";
     }
     String collapseWarning(){
         return "If the opposition wins while Damage is at 100%, the world collapses into ruin. Capitals and other protected worlds break away or stay with their owner instead.";
@@ -242,14 +242,14 @@ public final class Dispatch extends BaseEventIntel {
                 t.addTitle((at==SCALE?front.leader:ind?"Government":sector().getFaction(faction).getDisplayName())+" Victory");
                 t.addPara(Words.literal(at==0?WarGoals.government(faction,power(faction),place,!WarIcons.DIKTAT.equals(crest()))
                     :WarGoals.opposition(front.leader,faction,power(faction),place,"Reform".equals(front.platform),front.coalition)),10);
-                t.addPara(at==0?"At 0% Control the opposition is cornered. If it can't put fighters on the street, the movement here is finished."
+                t.addPara(at==0?"At 0% Control the rebels are cornered. If they can't put fighters on the street, the movement here is finished."
                     :"At 100% Control the government is close to falling. Winning the battle then brings Reform or Independence.",Misc.getGrayColor(),10);
                 return;
             }
             t.addPara(place+"   "+(ruin?"Damage ":"Control ")+n(id)+"%",Misc.getHighlightColor(),0);
             t.addPara(detail(n(id)),7);
             t.addPara(ruin?"Damage runs from 0% to 100%. It recedes 4% a month once the war is over."
-                :"Control runs from 0% (government) to 100% (opposition). During a rising the bar follows the objectives held. Between battles, you can move it by delivering aid. If the war is still going after "+Bars.TIME_LIMIT+" months, this bar decides how it ends.",7);
+                :"Control runs from 0% (government) to 100% (rebels). During an uprising the bar follows the objectives held. Between battles, you can move it by delivering aid. If the war is still going after "+Bars.TIME_LIMIT+" months, this bar decides how it ends.",7);
         }};
     }
     /** The highest mark at or below the bar, so exactly one stage carries the narrative text. */
@@ -275,9 +275,9 @@ public final class Dispatch extends BaseEventIntel {
             if(front.grievance!=null)t.addPara(front.grievance,6);
             t.addPara(front.cause+" at "+place,Misc.getHighlightColor(),0);
             t.addPara(front.leader+(front.coalition?" leads a common front of reformers and separatists.":" wants "+("Reform".equals(front.platform)?"a new charter.":"a break with "+power(faction)+".")),6);
-            if(front.sponsor!=null)t.addPara("The opposition is "+(front.sponsor.equals(front.recognized)?"recognized":"quietly supplied")+" by "+power(front.sponsor)+".",5);
+            if(front.sponsor!=null)t.addPara("The rebels are "+(front.sponsor.equals(front.recognized)?"recognized":"quietly supplied")+" by "+power(front.sponsor)+".",5);
             if(front.ally!=null)t.addPara("The administration is backed by "+power(front.ally)+".",5);
-            t.addPara(front.defected?"The local reserves have gone over to the opposition.":i>=Bars.OPPOSITION_TERMS?"Government forces are pulling back to the areas they still hold.":i<Bars.GOVERNMENT_TERMS?"Security forces are hunting the opposition's leaders.":"Neither side is clearly winning.",6);
+            t.addPara(front.defected?"The local reserves have gone over to the rebels.":i>=Bars.OPPOSITION_TERMS?"Government forces are pulling back to the areas they still hold.":i<Bars.GOVERNMENT_TERMS?"Security forces are hunting the rebels' leaders.":"Neither side is clearly winning.",6);
         }
     }
     /** "Month 7 of 18": the war's clock, read the same way on both bars. */
@@ -438,10 +438,10 @@ public final class Dispatch extends BaseEventIntel {
             return new BaseFactorTooltip(){public void createTooltip(TooltipMakerAPI t,boolean ex,Object p){
                 t.addPara(((Dispatch)intel).ruin?"Sustained fighting damages infrastructure. Foreign backers on either side prolong it, and a lopsided war adds more."
                     :new String[]{
-                        "Low Loyalty moves the bar toward the opposition each month; high Loyalty lets the government gain.",
+                        "Low Loyalty moves the bar toward the rebels each month; high Loyalty lets the government gain.",
                         "Stable government strengthens the security forces; unrest weakens them.",
-                        "A foreign sponsor of the opposition moves the bar 2% a month toward it; a foreign ally of the government moves it 2% back.",
-                        "A common front, local reserves that defected and your own network each add to the opposition's monthly gains.",
+                        "A foreign backer of the rebels moves the bar 2% a month toward it; a foreign ally of the government moves it 2% back.",
+                        "A common front, local reserves that defected and your own network each add to the rebels' monthly gains.",
                         "The side holding most of the world keeps gaining: "+Bars.MOMENTUM+"% a month while Control is under "+(int)Bars.MOMENTUM_LOW+"% or over "+(int)Bars.MOMENTUM_HIGH+"%."}[i],0);
             }};
         }

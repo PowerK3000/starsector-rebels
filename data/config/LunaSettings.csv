@@ -2,15 +2,16 @@ fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValu
 upa_nations,New nations,Boolean,TRUE,,Worlds that win independence become nations of their own.,,,Nations
 upa_alliance,The Alliance,Boolean,TRUE,,Free nations can join together against the powers they left.,,,Nations
 upa_automatic,Movements without you,Boolean,TRUE,,Worlds organize and rise whether or not you have a cell there.,,,War
-upa_groundWar,Ground battles,Boolean,TRUE,,Risings are fought on the ground battle screen.,,,War
+upa_groundWar,Ground battles,Boolean,TRUE,,Uprisings are fought on the ground battle screen.,,,War
 upa_finalBattle,Final battle,Boolean,TRUE,,A war that reaches its end is decided in one battle for the planet.,,,War
 upa_raids,Raids,Boolean,TRUE,,Networks raid armories and industry.,,,War
 upa_sabotage,Sabotage,Boolean,TRUE,,Networks sabotage industries.,,,War
 upa_warEvents,War events,Boolean,TRUE,,Things happen every month of a war.,,,War
 upa_warEventEffects,Lasting effects of events,Boolean,TRUE,,"Some events change the world for a month: fewer patrols, shorter sensor range, closed docks.",,,War
 upa_invasions,People rise during invasions,Boolean,TRUE,,"Locals join an invader against a government they hate, or fight one who holds their world too long.",,,War
-upa_keySites,Key sites,Boolean,TRUE,,"In a rising, holding most of the ports, factories or food gives a side an edge.",,,War
+upa_keySites,Key sites,Boolean,TRUE,,"In an uprising, holding most of the ports, factories or food gives a side an edge.",,,War
 upa_refugees,Refugees,Boolean,TRUE,,People leave badly damaged worlds for their neighbors.,,,War
+upa_radio,Radio broadcasts,Boolean,TRUE,,Government and rebel broadcasts when you enter a system at war.,,,War
 upa_remnants,Faction Remnants,Boolean,TRUE,,Loyalists can bring back a faction that has lost every world.,,,War
 upa_convoys,Smugglers and suppression fleets,Boolean,TRUE,,Ships bring arms to the rebels and troops to the garrison.,,,Space
 upa_passages,Prisoners and families,Boolean,TRUE,,"Prison transports and evacuation ships leave worlds at war, with somebody after them.",,,Space
@@ -20,7 +21,7 @@ upa_pirates,Pirates,Boolean,TRUE,,Pirates move in as a government loses control.
 upa_bounties,Pirate bounties,Boolean,TRUE,,A losing government pays others to deal with its pirates.,,,Space
 upa_mercenaries,Mercenaries,Boolean,TRUE,,Both sides can hire a mercenary company.,,,Space
 upa_sieges,Blockades,Boolean,TRUE,,The power that lost a world may blockade it.,,,Space
-upa_missions,Work from cell leaders,Boolean,TRUE,,Cell leaders offer one job a month.,,,You
+upa_missions,Work from Cell Leaders,Boolean,TRUE,,Cell Leaders offer one job a month.,,,You
 upa_rumors,Rumors in bars,Boolean,TRUE,,People in bars near a war have something to sell.,,,You
 upa_vengeance,Governments remember,Boolean,TRUE,,Arm enough rebels and a fleet comes looking for you.,,,You
 upa_carriers,Carrier runs,Boolean,TRUE,,Your own carriers can strafe and bomb in any ground battle you join.,,,You

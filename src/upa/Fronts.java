@@ -10,8 +10,8 @@ import exerelin.campaign.intel.rebellion.RebellionIntel;
 import static upa.Rebels.*;
 
 /**
- * Count each lost hull at its nearest eligible active front only, and credit the opposition for arms, marines and
- * supplies the player sells on a black market where Rebels runs the politics.
+ * Count each lost hull at its nearest eligible active front only, and credit the opposition for arms, rifles,
+ * marines and supplies the player sells on a black market where Rebels runs the politics.
  */
 final class Fronts extends BaseCampaignEventListener {
  /**
@@ -62,13 +62,16 @@ final class Fronts extends BaseCampaignEventListener {
         if(got<supplies)cargo.addCommodity(Commodities.SUPPLIES,supplies-got);
         supplies=got;
     }
-    if(marines+crates+supplies==0)return;
+    // Rifles go into the same store as supplies and count the same, up to the room left after them.
+    int rifles=take(cargo,t,SmallArms.ID,Ledger.room(u));
+    if(rifles>0)Ledger.deliverSupplies(u,rifles,"Small arms from a black-market sale");
+    if(marines+crates+supplies+rifles==0)return;
 
-    float points=marines*RebellionIntel.VALUE_MARINES+crates*RebellionIntel.VALUE_WEAPONS+supplies*RebellionIntel.VALUE_SUPPLIES;
+    float points=marines*RebellionIntel.VALUE_MARINES+crates*RebellionIntel.VALUE_WEAPONS+(supplies+rifles)*RebellionIntel.VALUE_SUPPLIES;
     float applied=v.addTradeAid(points);
     if(applied>0)Wrath.market(m);
-    String goods=goods(marines,crates,supplies);
-    if(applied>0&&v.war)Dispatch.publish(v,"Black-market arms reached the opposition");
+    String goods=goods(marines,crates,supplies,rifles);
+    if(applied>0&&v.war)Dispatch.publish(v,"Black-market arms reached the rebels");
     say(goods,points,applied,v);
  }
  /**
@@ -89,11 +92,12 @@ final class Fronts extends BaseCampaignEventListener {
     if(n>0)cargo.removeCommodity(id,n);
     return n;
  }
- private static String goods(int marines,int crates,int supplies){
+ private static String goods(int marines,int crates,int supplies,int rifles){
     var parts=new java.util.ArrayList<String>();
     if(marines>0)parts.add(Words.count(marines,"marine","marines"));
     if(crates>0)parts.add(Words.count(crates,"heavy armament","heavy armaments"));
     if(supplies>0)parts.add(supplies+" supplies");
+    if(rifles>0)parts.add(Words.count(rifles,"crate of small arms","crates of small arms"));
     return String.join(", ",parts);
  }
  /** One small line in the trade dialog, styled like Nex's own "Modified ... strength" line. */
@@ -101,11 +105,11 @@ final class Fronts extends BaseCampaignEventListener {
     InteractionDialogAPI dialog=sector().getCampaignUI().getCurrentInteractionDialog();
     if(dialog==null||dialog.getTextPanel()==null)return;
     String pts=String.format("%.1f",points);
-    String tail=applied>0?"the opposition acts on it this month."
+    String tail=applied>0?"the rebels act on it this month."
         :v.intervention==v.month+1?String.format("%.1f banked until next month.",v.tradeAid)
         :String.format("%.1f of %.0f banked.",v.tradeAid,Politics.TRADE_AID);
     dialog.getTextPanel().setFontSmallInsignia();
-    LabelAPI label=dialog.getTextPanel().addPara("The underground took "+goods+" off the black market: opposition aid +"+pts+"; "+tail);
+    LabelAPI label=dialog.getTextPanel().addPara("The underground took "+goods+" off the black market: rebel aid +"+pts+"; "+tail);
     label.setHighlight(goods,pts);
     label.setHighlightColors(Misc.getHighlightColor(),Misc.getHighlightColor());
     dialog.getTextPanel().setFontInsignia();

@@ -3,13 +3,13 @@ CATEGORY rebels_cat|generic|Rebels|game_mechanics
 CURRENT_CATEGORY rebels_cat
 
 BEGIN rebels_start|Getting started
-Rebels adds nothing to a planet's port menu. To begin, send an operative to a world with the order {{color:h|Establish Local Presence}}. If it works, a setup window lets you name your movement, and that world's comm directory lists a {{color:h|Cell Leader}}. Everything you do on that world goes through them.
+Rebels adds nothing to a planet's port menu. To begin, send an agent to a world with the order {{color:h|Establish Local Presence}}. If it works, a setup window lets you name your movement, and that world's comm directory lists a {{color:h|Cell Leader}}. Everything you do on that world goes through them.
 
 - {{color:h|Visit the underground}} shows your hidden base.
-- {{color:h|Hand over credits or supplies}} pays for it. This is also where you choose who runs it.
+- {{color:h|Hand over credits or supplies}} pays for it. {{color:h|Give the network its orders}} is where you set what it fights for and take it under your control.
 - {{color:h|Hand over arms or marines}} arms it.
 
-Each cell costs 750 credits a month. If you can't pay, it goes quiet until you send another operative.
+Each cell costs 750 credits a month. If you can't pay, it becomes a sleeper cell until you send another agent.
 
 Nothing builds, recruits or rebels in the first {{color:h|six months}} of a campaign.
 END
@@ -34,17 +34,19 @@ Rebels who win a world with 100% Damage inherit ruins.
 END
 
 BEGIN rebels_network|The underground
-The network collects money from households, recruits fighters and pays one bill a month: a credit for each fighter, plus the upkeep of its facilities. It never takes money from your wallet by itself.
+The network collects money from households, recruits fighters and pays one bill a month: a credit for each fighter, plus the upkeep of its facilities. The network never takes money from your wallet by itself. Keeping the cell open is separate: 750 credits a month, from your wallet.
 
 - {{color:h|Safe Houses}}, then the {{color:h|Stronghold}}, hide it and warn it of raids. The Stronghold also has aircraft.
 - The {{color:h|Rallying Point}}, then the {{color:h|Clandestine HQ}}, bring people in faster.
-- The {{color:h|Training Centre}}, then the {{color:h|Combat Simulator}}, make fighters hit harder and turn militia into marines.
+- The {{color:h|Training Center}}, then the {{color:h|Combat Simulator}}, make fighters hit harder and turn militia into marines.
 - The {{color:h|Underground Depot}}, then the {{color:h|Hidden Arsenal}}, set how many fighters and supplies it can keep. The Hidden Arsenal also makes heavy weapons.
 - The {{color:h|Smugglers' Dock}}, then the {{color:h|Ghost Port}}, bring in recruits and supplies, and attract attention.
 
-One supply arms six fighters. A heavy weapon needs two marines. Fighters without arms stay home.
+One supply arms six fighters. A heavy weapon needs two marines. Fighters without arms stay home. Heavy armaments you hand over become the network's heavy weapons.
 
-Left alone, a network builds and buys supplies by itself. If you take {{color:h|direct control}}, you do both.
+A new network takes your orders: you choose what it builds and bring its supplies. To have it do both by itself, send an agent to the world and give them {{color:h|Run the Local Network}}. It runs itself while the agent holds that order. The old cell of a former insurgent already runs itself; if you take {{color:h|direct control}}, handing it back takes an agent.
+
+{{color:h|Small arms}} are rifles sold on black markets. A crate becomes one supply and arms six fighters.
 END
 
 BEGIN rebels_raids|Raids
@@ -52,7 +54,7 @@ In a war both sides raid each other, at most once a month each. Rebels shut down
 
 The higher a network's {{color:h|Exposure}}, the more likely the government finds it. Safe Houses bring Exposure down. A military base on the world helps the search, and pirate activity gets in its way.
 
-To plan a raid yourself, take direct control and ask the cell leader.
+To plan a raid yourself, the network must be under your direct control. Ask the Cell Leader.
 END
 
 BEGIN rebels_battle|The final battle
@@ -60,7 +62,7 @@ It comes in the sixth month of a war, or sooner if one side is clearly winning, 
 
 Only the attacker can end the war by winning. If the defender holds, Control moves 20 points its way and the war goes on.
 
-In a rising, holding more ports than the other side moves more troops. Holding more mines and factories does more damage. Holding more farms and shops keeps spirits up.
+In an uprising, holding more ports than the other side moves more troops. Holding more mines and factories does more damage. Holding more farms and shops keeps spirits up.
 
 Networks with a Stronghold can strafe and bomb. A government with a military base has fighters too. Ground Defenses, Heavy Batteries and heavy units shoot at both. Your own carriers can fly the same runs in any ground battle you join.
 END
@@ -70,7 +72,7 @@ A war on the ground pulls ships in from all over. Smugglers bring arms to the re
 
 All of these are real fleets, and anybody can stop them or protect them. What happens to them moves Control.
 
-From the fourth month, a movement with at least {{color:h|45%}} Control may gather its own ships and go for the station. If the station falls, the rising begins the same day.
+From the fourth month, a movement with at least {{color:h|45%}} Control may gather its own ships and go for the station. If the station falls, the uprising begins the same day.
 END
 
 BEGIN rebels_invasion|Invasions
@@ -90,7 +92,7 @@ A world is left in peace for three years after a war.
 END
 
 BEGIN rebels_player|Working with either side
-A cell leader has one job a month for you. Marines, heavy armaments and supplies sold on the {{color:h|black market}} of a troubled world go to its local rebels. Your own network never buys from you, so bring it things through its cell leader.
+A Cell Leader has one job a month for you. Marines, heavy armaments and supplies sold on the {{color:h|black market}} of a troubled world go to its local rebels. Your own network never buys from you, so bring it things through its Cell Leader.
 
 To help a government, talk to an administrator, portmaster or commander on the world and offer to keep order.
 

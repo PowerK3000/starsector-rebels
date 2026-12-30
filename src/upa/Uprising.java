@@ -86,7 +86,7 @@ public class Uprising extends LocalBattle {
             v.finish("Reform",(int)p.n("truce"));
             Dispatch.close(v);Mobilization.release(m,v);settle(m,v);
         }else{
-            data().note(m.getName()+" - The rising collapsed before it started. There weren't enough armed fighters.");
+            data().note(m.getName()+" - The uprising collapsed before it started. There weren't enough armed fighters.");
             conclude(m,v,false);
         }
         return false;
@@ -276,7 +276,7 @@ public class Uprising extends LocalBattle {
  }
  void train(int level){
     float mult=Muster.training(level);
-    if(mult>1)getSide(true).getDamageDealtMod().modifyMult("upa_training",mult,"Trained cadres");
+    if(mult>1)getSide(true).getDamageDealtMod().modifyMult("upa_training",mult,"Training");
  }
  /** Battles started before 62240a9 never had local modifiers and keep native rules; later ones follow the current rule. */
  @Override void beforeTurn(){
@@ -382,7 +382,7 @@ public class Uprising extends LocalBattle {
     float prior=v.damage;
     v.damage=Politics.cap(v.damage+Muster.damage(dead,field+dead));
     wrought+=v.damage-prior;
-    String why=v.control>before+.01f?"Rising gains ground":v.control<before-.01f?"Security forces regain ground":"Fighting on the ground";
+    String why=v.control>before+.01f?"Uprising gains ground":v.control<before-.01f?"Security forces regain ground":"Fighting on the ground";
     if(lastHeld>=0&&held>lastHeld)why="Objectives taken";
     else if(lastHeld>=0&&held<lastHeld)why="Objectives lost";
     // Our own standoff test: the first report always counts as a change, after that only lost ground or blood does.
@@ -434,7 +434,7 @@ public class Uprising extends LocalBattle {
         String news=place+" - Security forces threw back "+movement+" after "+days+" of fighting.";
         data().note(news);
         // No message of our own: the battle's intel entry pops up with the same news.
-        Dispatch.field(v,v.control>fought?"The survivors regroup":"Rising thrown back",news);
+        Dispatch.field(v,v.control>fought?"The survivors regroup":"Uprising thrown back",news);
         return;
     }
     if(v!=null&&FinalBattleRules.ends(opposition,p.on("finalBattle"))){
@@ -451,7 +451,7 @@ public class Uprising extends LocalBattle {
         return;
     }
     String line;
-    if(result==BattleOutcome.CANCELLED)line=movement+" called off the rising before any fighting started.";
+    if(result==BattleOutcome.CANCELLED)line=movement+" called off the uprising before any fighting started.";
     else if(ceasefire)line="The fighting has died down into an armed ceasefire.";
     else if(result==BattleOutcome.DESTROYED)line="The settlement is gone. The fighting is over.";
     else if(v==null)line="The fighting has ended, and so has the conflict behind it.";
@@ -466,8 +466,8 @@ public class Uprising extends LocalBattle {
     BattleOutcome o=getOutcome();
     if(o==null)return title;
     return title+" - "+switch(o){
-        case ATTACKER_VICTORY -> "Rising won";
-        case DEFENDER_VICTORY -> "Rising thrown back";
+        case ATTACKER_VICTORY -> "Uprising won";
+        case DEFENDER_VICTORY -> "Uprising thrown back";
         case CANCELLED -> "Called off";
         default -> ceasefire?"Ceasefire":"Over";
     };

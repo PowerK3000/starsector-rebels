@@ -52,7 +52,10 @@ public class Establish extends CovertActionIntel {
             int min=(int)p.n("aidMin"),max=(int)p.n("aidMax");
             if(seed()){
                 record(market).network=true;
-                Underground.open(market,Underground.PLAYER);
+                // A new cell takes the player's orders. One woken from sleep keeps whoever was running it.
+                boolean fresh=Underground.player(market)==null;
+                Underground cell=Underground.open(market,Underground.PLAYER);
+                if(fresh)cell.delegate(false);
             }
             // Model guarantees aidMin <= aidMax, so the bound is at least 1. The save's RNG keeps results reproducible.
             add(market,seed()?p.n("seed"):min+data().rng.nextInt(max-min+1));
@@ -62,6 +65,8 @@ public class Establish extends CovertActionIntel {
                 Founding.firstCell();
                 Laurels.award("rebels_firstCell");
                 Chair.sync(market);
+                Underground cell=Underground.player(market);
+                if(cell!=null&&!cell.automatic)say(market.getName()+" - the new cell takes your orders. To leave your agent in charge, give them the order "+RunCell.NAME+".");
             }
         }
         adjustRepIfDetected(RepLevel.HOSTILE,null);reportEvent();

@@ -44,7 +44,16 @@ UPAWard garrison
 SetEnabled upaGarrisonContact false",,,Same Inhospitable gate as Nexerelin.
 upaGarrisonOpen,DialogOptionSelected,$option == upaGarrisonContact,UPAWard supply garrison,,,"Garrison arms, marines and supplies, or civilian relief."
 upaChairJob,PopulateOptions,"$upa_chair
-UPAWard jobOffer",,,5:upaJobOpen:Ask whether there is work,One job a month from each cell leader (upa.CellJob).
+UPAWard jobOffer
+!UPAWard hubbed",,,5:upaJobOpen:Ask whether there is work,One job a month from each cell leader (upa.CellJob).
+upaChairHubText,UpdateMHOpenOptionText,$upa_chair score:1000,"SetOptionText mh_open ""Ask whether there is work""",,,The base game's contact option on a cell leader.
+upaChairHubWork,DialogOptionSelected,"$option == mh_open
+$upa_chair score:1000
+UPAWard jobOffer
+!UPAWard suspended","$option = upaJobOpen
+FireBest DialogOptionSelected",,,A developed contact opens the same job list as anyone.
+upaChairHubNone,DialogOptionSelected,"$option == mh_open
+$upa_chair score:900",UPAWard noWork,,,
 upaJobOpenRow,DialogOptionSelected,$option == upaJobOpen,UPAWard job,,,
 upaJobListRow,DialogOptionSelected,$option == upaJobList,UPAWard job,,,
 upaJobPickRow,DialogOptionSelected,UPAWard jobPicked,UPAWard jobPick,,,Any upaJobPick: option from UPAWard job.
@@ -57,6 +66,9 @@ UPAWard jobReady
 UPAWard jobShort","SetTooltip upaJobDone ""$upa_shortage""
 SetEnabled upaJobDone false",,,Greyed out while the player carries too few heavy armaments.
 upaJobDoneRow,DialogOptionSelected,$option == upaJobDone,UPAWard jobDone,,,
+upaChairRifles,PopulateOptions,"$upa_chair
+UPAWard armsReady",,,5:upaRifles:$upa_arms,"Small arms beyond what a gun run here is waiting for (upa.SmallArms)."
+upaRiflesRow,DialogOptionSelected,$option == upaRifles,UPAWard armsDo,,,
 upaJobPrison,OpenInteractionDialog,"$market.upajob_prison score:1000
 Call $market.upajob_ref updateData
 !$upajob_addedRaidObjective","AddRaidObjective genericIcon ""Break out the rebel prisoners"" $upajob_danger 3000 UPAJobFreed

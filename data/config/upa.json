@@ -19,6 +19,7 @@
   "passages": true,
   "raiders": true,
   "refugees": true,
+  "radio": true,
   "invasions": true,
   "vengeance": true,
   "missions": true,

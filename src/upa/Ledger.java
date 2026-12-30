@@ -68,19 +68,19 @@ final class Ledger {
         if(crates<=0&&from!=Source.FLEET_CARGO)return;
         int n=2*crates;
         u.kits+=n;
-        post(u,"k+"+from,n,"+"+n+" kits",from.name(),memo);
+        post(u,"k+"+from,n,"+"+weapons(n),from.name(),memo);
     }
     /** Kits lost in a raid or seized by one. Never more than the store holds. */
     static void loseKits(Underground u,Use use,int n,String memo){
         n=Math.min(n,u.kits);
         if(n<=0)return;
         u.kits-=n;
-        post(u,"k-"+use,n,"-"+n+" kits",use.name(),memo);
+        post(u,"k-"+use,n,"-"+weapons(n),use.name(),memo);
     }
     static void issue(Underground u,int n){
         if(n<=0)return;
         u.kits-=n;
-        post(u,"k-"+Use.MOBILIZATION,n,"-"+n+" kits",Use.MOBILIZATION.name(),"Column equipment");
+        post(u,"k-"+Use.MOBILIZATION,n,"-"+weapons(n),Use.MOBILIZATION.name(),"Column equipment");
     }
     /** Adds credits that have already been removed from the named source. Returns the amount posted. */
     static int depositCredits(Underground u,Source from,int amount,String memo){
@@ -107,6 +107,12 @@ final class Ledger {
         u.supplies+=accepted;
         post(u,"s+"+from.name(),accepted,"+"+accepted+" supplies",from.name(),memo);
         return accepted;
+    }
+    /** What a gun run brought in. It all stays, past the storage limit if it has to: the network asked for it. */
+    static void stackSupplies(Underground u,int units,String memo){
+        if(u==null||units<=0)return;
+        u.supplies+=units;
+        post(u,"s+"+Source.AID_DELIVERY.name(),units,"+"+units+" supplies",Source.AID_DELIVERY.name(),memo);
     }
     /** Mission goods already removed from cargo: store what fits and distribute the rest immediately. */
     static void deliverSupplies(Underground u,int units,String memo){
@@ -135,7 +141,7 @@ final class Ledger {
      * or a refusal that reads as a field report.
      */
     static String allocate(Underground u,int amount){
-        if(u==null||!u.command())return "No contact with this administration.";
+        if(u==null||!u.command())return "No contact with this network.";
         if(u.frozen)return "The world has just changed hands and the network is in hiding. Any money we sent now would be seized.";
         if(amount<=0)return "Nothing to send.";
         var credits=Sanctuary.cargo().getCredits();
@@ -143,7 +149,7 @@ final class Ledger {
         // The treasury is debited before the deposit, so a failure in between can lose money but never mint it.
         credits.subtract(amount);
         Rebels.data().allocated+=amount;
-        int posted=depositCredits(u,Source.TREASURY,amount,"Allocation from the organization");
+        int posted=depositCredits(u,Source.TREASURY,amount,"Handed over by you");
         if(posted!=amount){
             // Only reachable at the integer ceiling: return the unposted part rather than losing it.
             credits.add(amount-posted);
@@ -191,7 +197,7 @@ final class Ledger {
     private static void loseKitsOnCollapse(Underground u,int n){
         if(n<=0)return;
         u.kits-=n;
-        post(u,"k-"+Use.MOBILIZATION,n,"-"+n+" kits lost",Use.MOBILIZATION.name(),"Lost with "+u.market);
+        post(u,"k-"+Use.MOBILIZATION,n,"-"+weapons(n)+" lost",Use.MOBILIZATION.name(),"Lost with "+u.market);
     }
 
     /**
@@ -239,7 +245,7 @@ final class Ledger {
         }else if(movement!=null&&from.movement.equals(movement.cell)){
             int cash=(int)Math.min((long)from.credits,Math.max(0L,(long)Integer.MAX_VALUE-movement.fund));
             if(cash>0){
-                if(!spendCredits(from,Use.TRANSFER,cash,"Returned to patron fund"))throw new IllegalStateException("Collapse patron debit failed");
+                if(!spendCredits(from,Use.TRANSFER,cash,"Returned to the backer"))throw new IllegalStateException("Collapse patron debit failed");
                 movement.fund+=cash;
                 result.creditsMoved+=cash;
             }
@@ -282,7 +288,19 @@ final class Ledger {
     }
     /** Most recent postings first. Never null. */
     static List<String> journal(Underground u){
-        return u==null||u.journal==null?Collections.emptyList():Collections.unmodifiableList(u.journal);
+        if(u==null||u.journal==null)return Collections.emptyList();
+        List<String> out=new ArrayList<>(u.journal.size());
+        // Entries saved by earlier versions still count in kits.
+        for(String entry:u.journal){
+            var old=OLD_KITS.matcher(entry);
+            out.add(old.find()?old.replaceFirst("  "+old.group(1)+weapons(Integer.parseInt(old.group(2)))):entry);
+        }
+        return Collections.unmodifiableList(out);
+    }
+    private static final java.util.regex.Pattern OLD_KITS=java.util.regex.Pattern.compile("  ([+-])(\\d+) kits");
+    /** The books count kits, two to a heavy weapon. Rounded up so that an odd kit never reads as nothing. */
+    private static String weapons(int kits){
+        return Words.count((kits+RaidRules.KITS_PER_WEAPON-1)/RaidRules.KITS_PER_WEAPON,"heavy weapon","heavy weapons");
     }
 
     // ---- Internals ----

@@ -117,7 +117,7 @@ public class Board extends BaseIntelPlugin {
  boolean salvage(){return SALVAGE.equals(section);}
  protected String getName(){
     if(salvage())return data().recovery.found?"Sanctuary":"Domain survey";
-    return founded()?data().name:"Organization";
+    return founded()?data().name:"Rebels";
  }
  public String getIcon(){
     String icon=salvage()?(data().recovery.found?"gate_hauler":"remote_survey_data"):"fleet_log";
@@ -188,7 +188,7 @@ public class Board extends BaseIntelPlugin {
     if(s.paid!=0)t.addPara("World contributions   "+s.paid+" cr",6);
     t.addPara("Foreign grants   "+s.grants+" cr",5);
     t.addPara("Cell expenses   "+s.expenses+" cr",5);
-    t.addPara("Allocated to underground   "+s.allocated+" cr",5);
+    t.addPara("Handed to your networks   "+s.allocated+" cr",5);
     // Allocations are spending from the same books, so they reduce the balance like any other expense.
     t.addPara("Operating balance   "+(s.paid+s.grants-s.expenses-s.allocated)+" cr",Misc.getHighlightColor(),6);
     title(t,"Regional cells");
@@ -203,7 +203,7 @@ public class Board extends BaseIntelPlugin {
         t.addPara("%s   sleeper cell",5,Misc.getGrayColor(),Misc.getHighlightColor(),m.getName());
     // Founding goes through Nexerelin's agent order (Establish), so the empty list points there rather than at a port.
     if(list.isEmpty())t.addPara("No cells yet. Order an agent to Establish Local Presence.",Misc.getGrayColor(),5);
-    t.addPara("Each cell costs 750 credits a month. Manage each underground through its cell leader in the world's comm directory.",8);
+    t.addPara("Each cell costs 750 credits a month. Manage each underground through its Cell Leader in the world's comm directory.",8);
  }
  /**
   * Sanctuary's single entry: restoration progress with every stage and its requirements (formerly the separate

@@ -64,14 +64,15 @@ public class OldCell extends BaseIntelPlugin {
     @Override public Set<String> getIntelTags(SectorMapAPI map){Set<String> tags=super.getIntelTags(map);tags.add(Tags.INTEL_MISSIONS);tags.add("Rebels");return tags;}
     @Override protected void addBulletPoints(TooltipMakerAPI info,ListInfoMode mode,boolean isUpdate,Color tc,float initPad){
         MarketAPI m=market();
-        if(m!=null)info.addPara("Contact the cell leader on %s",initPad,tc,Misc.getHighlightColor(),m.getName());
+        if(m!=null)info.addPara("Contact the Cell Leader on %s",initPad,tc,Misc.getHighlightColor(),m.getName());
     }
     @Override public void createSmallDescription(TooltipMakerAPI info,float width,float height){
         MarketAPI m=market();
         if(m==null){info.addPara("Contact with this world has been lost.",10);return;}
         info.addImage(getIcon(),64,10);
         info.addPara("Some of the people you fought beside are still hiding on %s, and they still have their guns.",10,Misc.getHighlightColor(),m.getName());
-        info.addPara("Go to %s, open the comm directory and call the %s. Then choose %s.",10,Misc.getHighlightColor(),m.getName(),"cell leader","Visit the underground");
+        info.addPara("They have been running themselves and will go on doing so. If you take direct control, handing it back takes an agent who stays there.",10);
+        info.addPara("Go to %s, open the comm directory and call the %s. Then choose %s.",10,Misc.getHighlightColor(),m.getName(),"Cell Leader","Visit the underground");
         info.addPara("If the port won't talk to you, turn your transponder off first.",Misc.getGrayColor(),10);
     }
 }

@@ -32,6 +32,6 @@ public class Instigate extends InstigateRebellion {
     }
     @Override public void addMainDescPara(TooltipMakerAPI info,float pad){
         if(!Concord.unified()){super.addMainDescPara(info,pad);return;}
-        info.addPara("Operatives lowered Loyalty on "+market.getName()+". A civil war can begin at a monthly review if a slot is free.",pad);
+        info.addPara("Agents lowered Loyalty on "+market.getName()+". A civil war can begin at a monthly review if a slot is free.",pad);
     }
 }

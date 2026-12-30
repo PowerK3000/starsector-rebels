@@ -6,6 +6,8 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.ids.*;
+import com.fs.starfarer.api.impl.campaign.intel.contacts.ContactIntel;
+import com.fs.starfarer.api.impl.campaign.intel.contacts.ContactIntel.ContactState;
 import com.fs.starfarer.api.impl.campaign.missions.hub.HubMissionWithBarEvent;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.MarketCMD.RaidDangerLevel;
 import com.fs.starfarer.api.ui.*;
@@ -29,6 +31,8 @@ public class CellJob extends HubMissionWithBarEvent {
     MarketAPI home,target;
     RaidDangerLevel danger;
     int crates;
+    /** A gun run for rifles. False on jobs saved before small arms, which go on asking for heavy armaments. */
+    boolean smallArms;
     Boolean freed;
 
     /** A class of its own and never a lambda: the game saves these with the job, and a lambda comes back from a save as null. */
@@ -106,8 +110,19 @@ public class CellJob extends HubMissionWithBarEvent {
         j.accept(dialog,memory);
     }
     /** True while a job here is waiting for heavy armaments, so the same crates can't be given away as a gift. */
-    static boolean wantsArms(MarketAPI m){CellJob j=active(m);return j!=null&&j.kind==Kind.ARMS;}
-    private int carried(){return (int)Sanctuary.cargo().getCommodityQuantity(Commodities.HAND_WEAPONS);}
+    static boolean wantsArms(MarketAPI m){CellJob j=active(m);return j!=null&&j.kind==Kind.ARMS&&!j.smallArms;}
+    /** Crates of small arms a gun run here is waiting for, so they are not handed over outside it. */
+    public static int smallArmsOwed(MarketAPI m){CellJob j=active(m);return j!=null&&j.kind==Kind.ARMS&&j.smallArms?j.crates:0;}
+    /**
+     * What a gun run pays. Heavy armaments: 1.6 times their value. Rifles cost far less, so theirs is their value plus
+     * the same profit as a run of as many heavy crates.
+     */
+    static float pay(int crates,float heavy,float small,boolean rifles){
+        return crates*(rifles?small+.6f*heavy:1.6f*heavy);
+    }
+    private String goods(){return smallArms?"crates of small arms":"heavy armaments";}
+    private String goodsId(){return smallArms?SmallArms.ID:Commodities.HAND_WEAPONS;}
+    private int carried(){return (int)Sanctuary.cargo().getCommodityQuantity(goodsId());}
     /** Why the hand-over has to wait, or null when it can go ahead. */
     public static String shortage(MarketAPI m){
         CellJob j=active(m);
@@ -117,21 +132,22 @@ public class CellJob extends HubMissionWithBarEvent {
     public static String handover(MarketAPI m){
         CellJob j=active(m);
         if(j==null)return null;
-        if(j.kind==Kind.ARMS)return "Hand over the "+j.crates+" heavy armaments";
+        if(j.kind==Kind.ARMS)return "Hand over the "+j.crates+" "+j.goods();
         return j.kind==Kind.PRISON&&j.currentStage==Stage.RETURN?"Bring in the freed prisoners":null;
     }
     public static String finish(MarketAPI m,InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
         CellJob j=active(m);
         if(j==null||handover(m)==null)return "There's nothing to hand over.";
         String missing=shortage(m);
-        if(missing!=null)return "The job needs "+j.crates+" heavy armaments. "+missing;
+        if(missing!=null)return "The job needs "+j.crates+" "+j.goods()+". "+missing;
         Underground u=Underground.player(m);
         if(j.kind==Kind.ARMS){
-            Sanctuary.cargo().removeCommodity(Commodities.HAND_WEAPONS,j.crates);
-            if(u!=null)Ledger.equip(u,Ledger.Source.AID_DELIVERY,j.crates,"Smuggled in");
+            Sanctuary.cargo().removeCommodity(j.goodsId(),j.crates);
+            if(u!=null&&j.smallArms)Ledger.stackSupplies(u,j.crates,"Small arms smuggled in");
+            else if(u!=null)Ledger.equip(u,Ledger.Source.AID_DELIVERY,j.crates,"Smuggled in");
         }
         j.setCurrentStage(Stage.DONE,dialog,memory);
-        return Talk.say(m,"done_"+j.kind);
+        return Talk.say(m,"done_"+j.line());
     }
 
     // ---- The jobs ----
@@ -156,8 +172,10 @@ public class CellJob extends HubMissionWithBarEvent {
                 Underground u=Underground.player(at);
                 if(u==null||u.frozen)return false;
                 makeImportant(leader,"$upajob_deliver",Stage.WORK);
-                float price=Global.getSettings().getCommoditySpec(Commodities.HAND_WEAPONS).getBasePrice();
-                setCreditReward(getRoundNumber(crates*price*1.6f));
+                smallArms=SmallArms.preferred(u.personnel.marines);
+                float heavy=Global.getSettings().getCommoditySpec(Commodities.HAND_WEAPONS).getBasePrice();
+                float small=Global.getSettings().getCommoditySpec(SmallArms.ID).getBasePrice();
+                setCreditReward(getRoundNumber(pay(crates,heavy,small,smallArms)));
             }
             case PASSAGE -> {
                 target=haven(at,v);
@@ -213,11 +231,13 @@ public class CellJob extends HubMissionWithBarEvent {
         return best;
     }
     private String pitch(){
-        return Talk.say(home,"pitch_"+kind,"target",target==null?home.getName():target.getName(),"pay",Misc.getDGSCredits(getCreditsReward()),"crates",""+crates,
+        return Talk.say(home,"pitch_"+line(),"target",target==null?home.getName():target.getName(),"pay",Misc.getDGSCredits(getCreditsReward()),"crates",""+crates,
             "marines",kind==Kind.PRISON?Misc.getWithDGS(getMarinesRequiredForCustomObjective(target,danger)):"");
     }
+    /** Which of the leader's lines fit this job. */
+    private String line(){return kind==Kind.ARMS&&smallArms?"ARMS_SMALL":kind.name();}
     private String summary(){
-        return switch(kind){case PRISON -> "free the prisoners on "+target.getName();case ARMS -> "bring "+crates+" heavy armaments";
+        return switch(kind){case PRISON -> "free the prisoners on "+target.getName();case ARMS -> "bring "+crates+" "+goods();
             case PASSAGE -> "take a passenger to "+target.getName();case TRANSPORT -> "stop a prison transport";};
     }
     private String gov(){return home.getFaction().getPersonNamePrefix();}
@@ -235,7 +255,31 @@ public class CellJob extends HubMissionWithBarEvent {
             if(j.kind==Kind.TRANSPORT&&j.home!=null&&world.equals(j.home.getId())&&j.freed==null)j.freed=taken;
         }
     }
+    private static final String TOLD="$upa_told_of_work";
+    private static final float TOLD_DAYS=120;
+    /** Checked monthly: each developed contact with a job open says so once. Suspended contacts stay quiet. */
+    static void announce(){
+        try{
+            for(ContactIntel c:Chair.cards()){
+                if(c.getState()!=ContactState.NON_PRIORITY&&c.getState()!=ContactState.PRIORITY)continue;
+                MarketAPI m=Chair.home(c);
+                if(m==null||!offered(m)||offers(m).isEmpty())continue;
+                // One word is enough: an offer left standing is mentioned again only after a while.
+                var memory=c.getPerson().getMemoryWithoutUpdate();
+                if(memory.getBoolean(TOLD))continue;
+                memory.set(TOLD,true,TOLD_DAYS);
+                say(c.getPerson().getNameString()+" on "+m.getName()+" has work, if you're passing.");
+            }
+        }catch(RuntimeException ex){
+            Global.getLogger(CellJob.class).error("Rebels: could not report work from contacts",ex);
+        }
+    }
     @Override protected void endSuccessImpl(InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
+        // The leader seated now, not the one the job was drawn up with: nobody who has left the port becomes a contact.
+        // The dialog is null when a job ends out in space, and the base game then posts the card as a message.
+        PersonAPI leader=Chair.of(home);
+        if(leader!=null)leader.getMemoryWithoutUpdate().unset(TOLD);
+        if(leader!=null)ContactIntel.addPotentialContact(1f,leader,home,dialog==null?null:dialog.getTextPanel());
         Politics v=data().worlds.get(home.getId());
         if(v==null||!v.owner.equals(home.getFactionId()))return;
         if(kind==Kind.PRISON){
@@ -256,10 +300,10 @@ public class CellJob extends HubMissionWithBarEvent {
 
     // ---- What the player reads ----
     @Override public void addDescriptionForNonEndStage(TooltipMakerAPI info,float width,float height){
-        if(currentStage==Stage.RETURN){info.addPara("Take the freed prisoners back to the cell leader on "+home.getName()+".",10);return;}
+        if(currentStage==Stage.RETURN){info.addPara("Take the freed prisoners back to the Cell Leader on "+home.getName()+".",10);return;}
         switch(kind){
             case PRISON -> {addStandardMarketDesc("Break the rebel prisoners out of confinement "+target.getOnOrAt(),target,info,10);addCustomRaidInfo(target,danger,info,10);}
-            case ARMS -> info.addPara("Bring %s heavy armaments to the cell leader on "+home.getName()+".",10,Misc.getHighlightColor(),""+crates);
+            case ARMS -> info.addPara("Bring %s "+goods()+" to the Cell Leader on "+home.getName()+".",10,Misc.getHighlightColor(),""+crates);
             case PASSAGE -> addStandardMarketDesc("Take the organizer to safety "+target.getOnOrAt(),target,info,10);
             case TRANSPORT -> info.addPara("Stop the prison transport leaving "+home.getName()+" before it reaches another "+gov()+" world.",10);
         }
@@ -267,7 +311,7 @@ public class CellJob extends HubMissionWithBarEvent {
     @Override public boolean addNextStepText(TooltipMakerAPI info,Color tc,float pad){
         info.addPara(currentStage==Stage.RETURN?"Return to "+home.getName():switch(kind){
             case PRISON -> "Break the prisoners out "+target.getOnOrAt()+" "+target.getName();
-            case ARMS -> "Bring "+crates+" heavy armaments to "+home.getName();
+            case ARMS -> "Bring "+crates+" "+goods()+" to "+home.getName();
             case PASSAGE -> "Take the organizer to "+target.getName();
             case TRANSPORT -> "Stop the prison transport leaving "+home.getName();},tc,pad);
         return true;

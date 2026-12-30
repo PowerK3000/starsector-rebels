@@ -24,12 +24,12 @@ public class CouncilStatus extends BaseMarketConditionPlugin {
         if(u==null){t.addPara("No contact with the network.",10);return;}
         Color hl=Misc.getHighlightColor(), bad=Misc.getNegativeHighlightColor();
         Personnel n=u.personnel;
-        t.addPara("Local fund %s credits. Monthly bill %s. Last month %s.",10,u.credits<u.upkeep()?bad:hl,
+        t.addPara("Network fund %s credits. Monthly bill %s. Last month %s.",10,u.credits<u.upkeep()?bad:hl,
             String.format("%,d",u.credits),String.format("%,d",u.upkeep()),String.format("%+,d",u.net));
         t.addPara(WardView.billLine(u.upkeep(),u.enlisted(),u.facilityUpkeep()),Misc.getGrayColor(),4);
         t.addPara("Stores %s of %s supplies, %s heavy weapons.",4,hl,
             String.valueOf(u.supplies),String.valueOf(u.storage()),String.valueOf(ShadowColony.storeCount(u,2)));
-        t.addPara("Trained reserve %s, %s ready to arm. In the field %s. Lost %s.",4,hl,
+        t.addPara("Reserve %s, %s ready to arm. In the field %s. Lost %s.",4,hl,
             String.valueOf(n.reserve),String.valueOf(u.available()),String.valueOf(n.committed),String.valueOf(n.losses));
         int e=Math.max(0,Math.min(100,u.exposure));
         t.addPara("Exposure %s. "+WardView.exposure(e),4,e>=WardView.VISIBLE_EXPOSURE?bad:hl,e+"%");
@@ -44,6 +44,6 @@ public class CouncilStatus extends BaseMarketConditionPlugin {
             for(int i=0;i<Math.min(5,journal.size());i++)t.addPara(journal.get(i),3);
         }
         // Rebels adds no port-menu options: funding and build policy are handled by the world's underground chair.
-        t.addPara("Fund the network and change how it builds through its cell leader in the comm directory.",Misc.getGrayColor(),10);
+        t.addPara("Fund the network and change how it builds through its Cell Leader in the comm directory.",Misc.getGrayColor(),10);
     }
 }

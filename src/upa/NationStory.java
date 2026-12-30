@@ -18,7 +18,7 @@ final class NationStory {
         // A player's own name has no entry, and neither has one from an older version.
         NationNames.Name name=n.led?null:NationNames.of(n.name);
         if(name!=null)opening+=" "+name.origin();
-        if(n.led)kept+=" Its name and flag were chosen by a starship captain who led the rising and holds no office in the state.";
+        if(n.led)kept+=" Its name and flag were chosen by a starship captain who led the uprising and holds no office in the state.";
         if(n.regained>0)kept+=" "+conquest(n);
         String extra="";
         for(String line:new String[]{n.unaligned?LOOSE:"",n.months>0?war(n):""})
@@ -61,7 +61,7 @@ final class NationStory {
             :"Much of the settled area was in ruins by the end, and a good part of the population was living in temporary shelter.";
     }
     private static String conquest(Nations.Identity n){
-        String until="another rising in cycle "+n.regained+".";
+        String until="another uprising in cycle "+n.regained+".";
         if(n.conqueror!=null&&n.conqueror.equals(n.from))return capital(n.conqueror)+" later took the world back and held it until "+until;
         return capital(world(n))+" was later conquered by "+(n.conqueror==null?"an outside power":n.conqueror)+" and remained under occupation until "+until;
     }

@@ -37,6 +37,6 @@ public class CounterMovement extends CounterInsurgency {
     }
     @Override public void addMainDescPara(TooltipMakerAPI info,float pad){
         if(!Concord.unified()){super.addMainDescPara(info,pad);return;}
-        info.addPara("Operatives worked against the local movement on "+market.getName()+". Success raises Loyalty and may expose rival networks.",pad);
+        info.addPara("Your agent worked against the local movement on "+market.getName()+". Success raises Loyalty and may expose rival networks.",pad);
     }
 }

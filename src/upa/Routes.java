@@ -117,7 +117,7 @@ final class Routes implements Script {
             // depot lost its only outlet when the Board world page was retired, so crediting it hid supplies the
             // player could never reach. Board.install folds any legacy depot into the player's council once.
             Underground lead=Underground.leading(dest,v);
-            if(lead!=null&&!lead.frozen)Ledger.depositSupplies(lead,Ledger.Source.AID_DELIVERY,Math.min(n,Ledger.room(lead)),"Patron aid convoy");
+            if(lead!=null&&!lead.frozen)Ledger.depositSupplies(lead,Ledger.Source.AID_DELIVERY,Math.min(n,Ledger.room(lead)),"Backer's aid convoy");
         }else v.control=Politics.cap(v.control+(defense?-6:6));
         Dispatch.publish(v,kind.equals("aid")?"Supplies delivered":"Expedition arrived");
         data().note(m.getName()+" forces reached "+dest.getName()+".");

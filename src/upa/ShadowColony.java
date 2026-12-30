@@ -427,7 +427,7 @@ public final class ShadowColony {
         float exposure=Math.max(0,Math.min(100,u.exposure))/100f;
         market.getHazard().modifyFlat("upa_exposure",exposure-market.getHazardValue(),"Exposure");
         var dyn=market.getStats().getDynamic();
-        dyn.getMod(com.fs.starfarer.api.impl.campaign.ids.Stats.GROUND_DEFENSES_MOD).modifyFlat("upa_reserve",u.personnel.reserve,"Trained reserve");
+        dyn.getMod(com.fs.starfarer.api.impl.campaign.ids.Stats.GROUND_DEFENSES_MOD).modifyFlat("upa_reserve",u.personnel.reserve,"Reserve");
         // Of the fighters it has, how many could march today: anything under 100% means supplies are short.
         int limit=Math.max(1,u.personnel.reserve);
         dyn.getMod(com.fs.starfarer.api.impl.campaign.ids.Stats.COMBAT_FLEET_SIZE_MULT).modifyFlat("upa_ready",Math.min(1f,u.available()/(float)limit),"Armed and ready");

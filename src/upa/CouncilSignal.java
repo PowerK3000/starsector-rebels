@@ -21,7 +21,7 @@ public class CouncilSignal extends BaseMarketConditionPlugin {
         if(u==null)return;
         String id=condition.getId();
         if(WAR.equals(id)){
-            t.addPara("This world is at war. Households in the districts the movement holds still give money, and Exposure rises each month. The trained reserve will be called up for the decisive battle.",10);
+            t.addPara("This world is at war. Households in the districts the movement holds still give money, and Exposure rises each month. The reserve will be called up for the decisive battle.",10);
         }else if(RAID.equals(id)){
             int e=Math.max(0,Math.min(100,u.exposure));
             t.addPara("Exposure %s. "+WardView.exposure(e),10,Misc.getNegativeHighlightColor(),e+"%");

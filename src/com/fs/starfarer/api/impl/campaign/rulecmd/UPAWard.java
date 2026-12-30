@@ -37,11 +37,14 @@ import java.util.*;
  *   UPAWard raid            opens the raid target picker for the network, then asks to confirm.
  *   UPAWard raidDo          launches the raid that was picked.
  *   UPAWard jobOffer        condition: the cell leader may have a job this month. job, jobYes, jobNo: hear, take, refuse it.
+ *   UPAWard hubbed          condition: the base game's contact work option is on this leader. noWork: it has nothing to show.
+ *   UPAWard suspended       condition: the player has suspended this leader's contact, so there is no work.
  *   UPAWard greet           the first thing the leader says on a call (upa.Talk).
  *   UPAWard job             lists this month's jobs. jobPicked/jobPick: the leader explains one, to take or go back.
  *   UPAWard jobReady        condition: a job is finished with this leader; puts the words for it in $upa_handover. jobDone: finishes it.
  *   UPAWard jobShort        condition: the player carries too little to finish it; puts the reason in $upa_shortage.
  *   UPAWard fundDo          performs it and shows the funding options again.
+ *   UPAWard armsReady       condition: the player carries small arms this network can take; words them in $upa_arms. armsDo: hands them over.
  */
 public class UPAWard extends BaseCommandPlugin {
     static final String SHIP="upaShip:", BACK="upaShipBack", FUND="upaFund:", ORDER="upaOrder:", AIM="aim:", RAID="upaRaidOpen", RAID_GO="upaRaidLaunch", JOB_YES="upaJobYes", JOB_NO="upaJobNo", JOB_PICK="upaJobPick:", JOB_LIST="upaJobList", STAND_DOWN="upaChapterCloseYes";
@@ -86,6 +89,9 @@ public class UPAWard extends BaseCommandPlugin {
                 return orders(dialog,memoryMap,market,result);
             }
             case "jobOffer": return upa.CellJob.offered(market);
+            case "hubbed": return upa.Chair.hubbed(market);
+            case "suspended": return upa.Chair.suspended(market);
+            case "noWork": refuse(dialog,memoryMap,upa.Talk.say(market,"jobs_none"));return true;
             case "job": {
                 var jobs=upa.CellJob.offers(market);
                 if(jobs.isEmpty()){refuse(dialog,memoryMap,upa.Talk.say(market,"jobs_none"));return false;}
@@ -127,6 +133,19 @@ public class UPAWard extends BaseCommandPlugin {
                 return true;
             }
             case "jobDone": dialog.getTextPanel().addPara(upa.CellJob.finish(market,dialog,memoryMap));FireAll.fire(null,dialog,memoryMap,"PopulateOptions");return true;
+            case "armsReady": {
+                String line=!upa.Board.contact(market)?null:upa.SmallArms.option(market,upa.CellJob.smallArmsOwed(market));
+                if(line==null)return false;
+                memoryMap.get(MemKeys.LOCAL).set("$upa_arms",line,0);
+                return true;
+            }
+            case "armsDo": {
+                String result=!upa.Board.contact(market)?"There's no answer from the network."
+                    :upa.SmallArms.handOver(market,upa.CellJob.smallArmsOwed(market));
+                dialog.getTextPanel().addPara(result,Misc.getHighlightColor());
+                FireAll.fire(null,dialog,memoryMap,"PopulateOptions");
+                return true;
+            }
             case "raidOffer": return upa.RaidPlanner.offered(market);
             case "raid": return raid(dialog,memoryMap,market);
             case "raidDo": {
@@ -222,7 +241,7 @@ public class UPAWard extends BaseCommandPlugin {
         if(u==null){refuse(dialog,memoryMap,"There's no answer from the network.");return false;}
         var text=dialog.getTextPanel();
         if(result!=null&&!result.isBlank())text.addPara(result,Misc.getHighlightColor());
-        text.addPara("The local fund holds "+String.format("%,d",u.fundCredits())
+        text.addPara("The network fund holds "+String.format("%,d",u.fundCredits())
             +" credits. The depot holds "+u.fundSupplies()+" supplies.");
         var options=dialog.getOptionPanel();
         options.clearOptions();
@@ -234,7 +253,7 @@ public class UPAWard extends BaseCommandPlugin {
         }
         int send=Math.min(30,Math.min((int)cargo.getSupplies(),u.freeStorage()));
         String courier=FUND+"deliver:"+Math.max(1,send);
-        options.addOption(send>0?"Unload "+send+" supplies into the hidden depot":"Unload supplies into the hidden depot",courier);
+        options.addOption(send>0?"Hand over "+send+" supplies":"Hand over supplies",courier);
         if(send<=0){options.setEnabled(courier,false);options.setTooltip(courier,cargo.getSupplies()<1?"Your fleet carries no supplies.":"The depot is full.");}
         options.addOption("Back",BACK);
         options.setShortcut(BACK,org.lwjgl.input.Keyboard.KEY_ESCAPE,false,false,false,true);
@@ -249,7 +268,7 @@ public class UPAWard extends BaseCommandPlugin {
         var text=dialog.getTextPanel();
         if(result!=null&&!result.isBlank())text.addPara(result,Misc.getHighlightColor());
         else{
-            text.addPara(upa.WardView.policy(u.isAutomatic()));
+            text.addPara(upa.WardView.runBy(u));
             text.addPara("The movement is fighting for "+(independence?"independence":"reform")
                 +". That counts for every world where you have a cell, and you can change it at any time.");
             text.addPara(upa.WardView.aimLine(upa.WardView.INDEPENDENCE));
@@ -259,7 +278,9 @@ public class UPAWard extends BaseCommandPlugin {
         options.clearOptions();
         String change=ORDER+(u.isAutomatic()?"auto:off":"auto:on");
         options.addOption(u.isAutomatic()?"Take direct control":"Delegate to the network",change);
-        options.setTooltip(change,upa.WardView.policy(!u.isAutomatic()));
+        String refusal=upa.WardView.handBackRefusal(u);
+        options.setTooltip(change,refusal!=null?refusal:upa.WardView.policy(!u.isAutomatic()));
+        if(refusal!=null){options.setEnabled(change,false);text.addPara(refusal,Misc.getGrayColor());}
         String other=independence?upa.WardView.REFORM:upa.WardView.INDEPENDENCE, aim=ORDER+AIM+other;
         options.addOption(independence?"Settle for reform":"Fight for independence",aim);
         options.setTooltip(aim,upa.WardView.aimLine(other));

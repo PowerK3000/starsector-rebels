@@ -186,6 +186,8 @@ public final class Underground {
     Facility work;
     int remaining, exposure, last=-1, net;
     boolean automatic=true;
+    /** The player has been told that taking control means an agent to hand it back. Not saved. */
+    transient boolean warned;
     String report="";
 
     // ---- Administration-lane state. All tolerate zero or null after load. ----
@@ -688,7 +690,7 @@ public final class Underground {
         int n=Math.min(units,Math.min(room,held));
         if(n<=0)return "The fleet carries no supplies to hand over.";
         cargo.removeSupplies(n);
-        int got=Ledger.depositSupplies(this,Ledger.Source.FLEET_CARGO,n,"Courier from the fleet");
+        int got=Ledger.depositSupplies(this,Ledger.Source.FLEET_CARGO,n,"Handed over by your fleet");
         // Storage was checked above, so this only returns units if something changed in between.
         if(got<n)cargo.addSupplies(n-got);
         return null;

@@ -79,8 +79,8 @@ final class Council {
         // the loyalty countdown for the confidence vote). Each fires from the bar alone and is announced once.
         if(v.coalitionDue()){
             v.coalition=true;
-            Dispatch.event(v,"Common front",m.getName()+": rival opposition groups unite behind "+v.leader
-                +". The opposition gains ground every month.");
+            Dispatch.event(v,"Common front",m.getName()+": rival rebel groups unite behind "+v.leader
+                +". The rebels gain ground every month.");
         }
         v.backing=v.coalition?1:0;
         if(v.confidenceDue())succeed(m,v,"a vote of no confidence","Leadership crisis");
@@ -114,7 +114,7 @@ final class Council {
                     // One grant, one destination per credit: the local council keeps what its budget lacks when the
                     // player has delegated funding to it; the rest reaches the treasury exactly as before.
                     Underground local=Underground.player(m);
-                    int keep=local==null?0:Ledger.depositCredits(local,Ledger.Source.CHAPTER_GRANT,local.claim(grant),"Patron grant");
+                    int keep=local==null?0:Ledger.depositCredits(local,Ledger.Source.CHAPTER_GRANT,local.claim(grant),"Foreign grant");
                     Sanctuary.cargo().getCredits().add(grant-keep);
                     data().grants+=grant;data().allocated+=keep;
                 }
@@ -134,7 +134,7 @@ final class Council {
         Underground party=Underground.get(m.getId(),Underground.movementOf(v));
         if(party!=null&&v.fund>0){
             int share=Math.min(v.fund,Math.min(Underground.SPONSOR_SHARE,party.claim(v.fund)));
-            if(share>0){v.fund-=share;Ledger.depositCredits(party,Ledger.Source.SPONSOR_FUND,share,"Patron fund");}
+            if(share>0){v.fund-=share;Ledger.depositCredits(party,Ledger.Source.SPONSOR_FUND,share,"Backer's money");}
         }
     }
     static String power(String id){return Dispatch.power(id);}

@@ -12,7 +12,7 @@ import java.util.Set;
 enum KeySites {
     PORTS("Control of the Ports","spaceport.png","The side that can bring people in by shuttle moves them faster."),
     ARMS("Factories and Mines","autofactory.png","The side with the workshops keeps its weapons firing."),
-    FOOD("Food and Goods","farmland_rich.png","The side that eats lasts longer.");
+    FOOD("Food and Goods","farmland_rich.png","The side with the food holds out longer.");
 
     static final String MOD="upa_keysite_";
     static final float MOVE=1.25f, ATTACK=1.08f, NERVE=.9f;

@@ -133,7 +133,7 @@ public final class UndergroundAssault extends LocalBattle {
     }
     private void train(int level){
         float mult=Muster.training(level);
-        if(mult>1)getSide(false).getDamageDealtMod().modifyMult("upa_training",mult,"Trained cadres");
+        if(mult>1)getSide(false).getDamageDealtMod().modifyMult("upa_training",mult,"Training");
     }
     /** Match the tunnel penalty to each side's current heavy weapon share after casualties and reinforcements. */
     private void tunnels(){

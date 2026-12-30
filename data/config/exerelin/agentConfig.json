@@ -50,6 +50,27 @@
       "xp": 600,
       "sortOrder": 9.5
     },
+    "upaRun": {
+      "name": "Run the Local Network",
+      "time": 30,
+      "baseCost": 0,
+      "successChance": 1,
+      "className": "upa.RunCell",
+      "specializations": [
+        "negotiator",
+        "saboteur",
+        "hybrid"
+      ],
+      "costScaling": false,
+      "detectionChance": 0,
+      "detectionChanceFail": 0,
+      "repLossOnDetectionMin": 0,
+      "repLossOnDetectionMax": 0,
+      "alertLevelIncrease": 0,
+      "injuryChanceMult": 0,
+      "xp": 0,
+      "sortOrder": 9.6
+    },
     "upaAid": {
       "name": "Support Local Movement",
       "time": 45,

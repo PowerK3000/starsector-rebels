@@ -15,14 +15,14 @@ enum NationCharacter {
         Map.of("rebels_formerRulers",1.5f,"revanchism",1.5f,"retaliation",1.5f,"invasion",1.5f,"raid",1.5f,"declareWar",1.5f,"diplomacyPositive",.75f),
         .25f,new Fleet(4,2,1,2,2,3,3,4),
         "a military government","Emergency powers granted to its officers have yet to be rescinded, on the reasoning that the war cannot be considered over while those responsible for it remain at large. Reconstruction is described as the first priority and is funded from whatever the fleet does not require. The Sector at large considers it a danger to its neighbors, though opinions differ on which neighbors.",
-        "a government of serving officers","A commission of inquiry into the conduct of the war has been sitting since independence and has not yet reached the question of when it ended. In the meantime most civilian posts are filled from the officer lists. The government maintains that its warships are for defense, and interprets the term broadly enough to cover any operation against the world's former rulers."),
+        "a government of serving officers","A commission of inquiry into the conduct of the war has been sitting since independence and has not yet reached the question of when it ended. In the meantime most civilian posts are filled from the officer lists. The government maintains that its warships are for defense, including when they are over someone else's world."),
     /** Born of raids and theft: exports the revolution. */
     LIBERATOR(List.of("devious","helps_allies","anarchist"),
         Map.of("MILITARIST",.5f,"HIERARCHICAL",-1f),
         Map.of("agentInstigateRebellion",3f,"agentSabotageIndustry",1.5f,"agentDestroyCommodityStocks",1.5f,"raid",1.25f,"buildEcon",.75f),
         .25f,new Fleet(3,1,3,2,1,4,2,3),
-        "a revolutionary government","Many of those now in office spent the rising on raids against the authorities, and the habits of that work have proved difficult to put down. Posts are filled by election, often at short notice, and visitors can find it hard to establish who is in charge. The state denies supplying insurgents on other worlds, and has been known to do so before the insurgency began.",
-        "a government of former insurgents","The networks that carried out raids during the rising were never formally disbanded, and the ministry created to oversee them has asked several times for a list of their members. The state holds that no world is free while its neighbors are governed without their consent. The larger powers class it as a sponsor of sedition, and it has not troubled to dispute this."),
+        "a revolutionary government","Many of those now in office spent the uprising on raids against the authorities, and the habits of that work have proved difficult to put down. Posts are filled by election, often at short notice, and visitors can find it hard to establish who is in charge. The state denies supplying insurgents on other worlds, and has been known to do so before the insurgency began.",
+        "a government of former insurgents","The networks that carried out raids during the uprising were never formally disbanded, and the ministry created to oversee them has asked several times for a list of their members. The state holds that no world is free while its neighbors are governed without their consent. The larger powers class it as a sponsor of sedition, and it has not troubled to dispute this."),
     /** Born of broad support: looks for company. */
     FEDERALIST(List.of("helps_allies"),
         Map.of("DIPLOMATIC",.5f,"HIERARCHICAL",-.5f),
@@ -36,14 +36,14 @@ enum NationCharacter {
         Map.of("buildEcon",2f,"buildForAccessibility",2f,"commodityCompetition",1.5f,"importDependency",1.5f,"invasion",.5f,"declareWar",.6f),
         1.25f,new Fleet(4,2,1,2,4,1,3,2),
         "a government of merchants","Voting rights are tied to commercial standing, and residents have largely stopped distinguishing between a public office and a seat on a board. The state keeps out of foreign wars, citing principle, and sells to whichever of the parties can pay. Rival traders accuse it of running a monopoly, to which the government replies that it welcomes competition and can recommend a licensing office.",
-        "a commercial polity","Its tariff schedule, adapted from a Domain-era original, was published some weeks before its constitution and is the longer of the two documents. Surplus revenue is set aside for new settlements, advertised as an opportunity for the landless and planned from the docks inward. It has declared itself neutral in nearly every recent dispute, which belligerents resent and, since they buy from it, seldom mention."),
+        "a commercial polity","Its tariff schedule, adapted from a Domain-era original, was published some weeks before its constitution and is the longer of the two documents. Surplus revenue is set aside for new settlements, advertised as an opportunity for the landless and planned from the docks inward. It has declared itself neutral in nearly every recent dispute, and sells to both sides in most of them."),
     /** Born small or battered: wants to be left alone. */
     RECLUSE(List.of("pacifist","neutralist","lowprofile"),
         Map.of("MILITARIST",-1f,"DIPLOMATIC",-.5f),
         Map.of("buildDefense",2f,"inadequateDefense",1.5f,"rebels_formerRulers",.5f,"invasion",.4f,"raid",.4f,"declareWar",.3f,"enterAlliance",.6f),
         0,new Fleet(2,4,1,3,2,2,3,1),
         "a small civilian state","The world has a small population and, as its government tells visitors early and often, nothing that anyone else could want. Much of the budget goes to defenses and to stores against a siege that nobody has announced. The state takes no side in the disputes of larger powers. Traders are welcome for as long as it takes to unload.",
-        "a small, self-contained state","It professes no ambitions beyond its own orbit, which the larger powers find plausible and their intelligence services do not. Foreign ships are met a long way out and asked, politely, how long they intend to stay. The government is small enough that most officials hold several posts, and correspondence addressed to the foreign ministry is answered, when it is answered, by the harbormaster.");
+        "a small, self-contained state","It professes no ambitions beyond its own orbit, though not everyone believes it. Foreign ships are met a long way out and asked, politely, how long they intend to stay. The government is small enough that most officials hold several posts, and correspondence addressed to the foreign ministry is answered, when it is answered, by the harbormaster.");
 
     /** Fleet doctrine on the game's own scale of 0 to 7; officers, quality and numbers always add up to seven. */
     record Fleet(int warships,int carriers,int phase,int officers,int quality,int numbers,int size,int aggression){}

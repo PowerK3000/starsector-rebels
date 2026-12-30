@@ -338,7 +338,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
   */
  String order(GroundUnit unit,IndustryForBattle target){
     if(getOutcome()!=null||reported)return "The fighting is over.";
-    if(!commandable())return "The section leaders are running this battle. You can't give them orders.";
+    if(!commandable())return "Your field commanders are running this battle. You can't give them orders.";
     if(unit==null||!locals.contains(unit.id)||!localSide().getUnits().contains(unit))return "That column is gone.";
     if(target==null||!getIndustries().contains(target))return "That objective is no longer on the map.";
     String name=unit.getName();
@@ -465,7 +465,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
     String place=m.getName()+(m.getContainingLocation()==null?"":", "+m.getContainingLocation().getNameWithLowercaseType());
     LabelAPI intro=info.addPara(allowPlayerJoin()
         ?getOutcome()==null?"Security forces are attacking the underground network on %s.":"The underground battle on %s is over."
-        :getOutcome()==null?"%s has taken up arms against %s on %s. The underground networks are fighting with their own trained reserve."
+        :getOutcome()==null?"%s has taken up arms against %s on %s. The underground networks are fighting with their own reserve."
         :"%s took up arms against %s on %s. The fighting is over.",pad,hl,allowPlayerJoin()?place:name,ownerName,place);
     intro.setHighlightColors(rising.getBaseUIColor(),owner.getBaseUIColor(),hl);
     if(getOutcome()==null){
@@ -514,7 +514,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
         boolean local=(o==BattleOutcome.ATTACKER_VICTORY)==localAttacker();
         String force=owner.getPersonNamePrefix()+" forces", name=movement==null||movement.isEmpty()?"The local resistance":Misc.ucFirst(movement);
         if(localAttacker()&&local)info.addPara("%s has won the battle for %s. The %s there have surrendered.",10,hl,name,m.getName(),force);
-        else if(localAttacker())info.addPara("The %s have put down the rising on %s.",10,hl,force,m.getName());
+        else if(localAttacker())info.addPara("The %s have put down the uprising on %s.",10,hl,force,m.getName());
         else if(local)info.addPara("%s has held its facilities under %s and driven out the %s.",10,hl,name,m.getName(),force);
         else info.addPara("The %s have cleared the underground facilities on %s.",10,hl,force,m.getName());
     }else info.addPara(o==BattleOutcome.CANCELLED?"The battle on %s was called off.":"The battle on %s is over.",10,hl,m.getName());
@@ -534,7 +534,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
     info.addPara("Movement points  %s / %s     Deployed  %s     Casualties  %s",pad,Misc.getHighlightColor(),
         ""+available,""+total,""+present(),""+casualties());
     if(commandable()){
-        info.addPara("Drag a column to a site or select Move. Unassigned columns follow their section leaders.",4);
+        info.addPara("Drag a column to a site or select Move. Unassigned columns follow their field commanders.",4);
         var units=localUnits();
         int across=Math.max(1,(int)((width-12)/(GroundUnit.PANEL_WIDTH+GroundUnit.PADDING_X)));
         int rows=(units.size()+across-1)/across;
@@ -583,7 +583,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
             +" Taking the military base grounds them.",6,Misc.getHighlightColor(),""+all);
     }
     info.addSectionHeading("Field support",Alignment.MID,pad);
-    info.addPara("The local commanders handle support. You can't use your fleet's resources here.",6);
+    info.addPara("Your field commanders handle support. You can't use your fleet's resources here.",6);
     for(AbilityPlugin ability:getSide(true).getAbilities()){
         if(ability instanceof AirRun&&(hands()||!runs.contains(ability)))continue;
         var def=ability.getDef();

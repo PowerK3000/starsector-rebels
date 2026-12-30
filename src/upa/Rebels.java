@@ -121,7 +121,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     List<MarketAPI> all=new ArrayList<>(sector().getEconomy().getMarketsCopy());
     all.sort(Comparator.comparing(MarketAPI::getId));return all;
  }
- public void onApplicationLoad()throws Exception{p=new Model(Global.getSettings().loadJSON("data/config/upa.json","upa_rebels"));Art.applySpecs();if(p.on("nations"))Art.loadNations();SupplyMovement.register();WarNews.load();Talk.load();}
+ public void onApplicationLoad()throws Exception{p=new Model(Global.getSettings().loadJSON("data/config/upa.json","upa_rebels"));Art.applySpecs();if(p.on("nations"))Art.loadNations();SupplyMovement.register();WarNews.load();Talk.load();Radio.load();}
  /**
   * Pushes the fighter-pool knobs into Muster: fairFight from upa.json and Nex's ground-battle garrison multiplier,
   * so the rebel pool scales with the same garrisons Nex will field. Run at game load rather than application load,
@@ -159,6 +159,8 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     sector().getListenerManager().addListener(new Outsiders(),true);
     sector().addTransientScript(this);
     sector().addTransientListener(new Fronts());
+    // Transient, like Fronts: the black market's rifle stock is kept in the save, the listener is not.
+    sector().getListenerManager().addListener(new SmallArms(),true);
     charge=new Sanctuary.Charge();
     Sanctuary.staff(Sanctuary.home());
     tune();
@@ -182,6 +184,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     Founding.restore();
     Insurgent.begin();
     for(MarketAPI m:markets())Chair.sync(m);
+    Chair.sweep();
     // Return personnel committed to battles that no longer exist (for example a removed intel) exactly once.
     Uprising.reconcileAll();
     // Underground ghost colonies exist only while their screen is open; remove any a crash left behind.
@@ -202,6 +205,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
  }
  public void advance(float dt){
     if(sector().isInNewGameAdvance())return;
+    Radio.advance();
     days+=sector().getClock().convertToDays(dt);
     if(p.on("hq"))charge.advance(dt,days>=1);
     if(days<1)return;days%=1;
@@ -223,6 +227,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
         Chair.sync(m);
         Lawless.trade(m);
     }
+    Chair.sweep();
  }
  public boolean runWhilePaused(){return false;}
  public boolean isDone(){return false;}
@@ -253,7 +258,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
         &&target(action.getMarket())){
         int hit=Underground.raid(action.getMarket(),"informant");
         if(hit>0){
-            String msg=action.getMarket().getName()+" - our operatives exposed "+(hit==1?"a rival underground network":hit+" rival underground networks")
+            String msg=action.getMarket().getName()+" - our agents exposed "+(hit==1?"a rival underground network":hit+" rival underground networks")
                 +" to the security services.";
             data().note(msg);
             if(founded())say(msg);
@@ -269,6 +274,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
             if(v!=null&&target(m)){Underground.standDown(m,v);Underground.settlement(Underground.at(m),v,s.turn,s.rng);}
         }
         if(p.on("alliance")&&p.on("nations"))Alliance.month();
+        CellJob.announce();
         return;
     }
     long start=System.nanoTime();
@@ -381,6 +387,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
         Raids.month(m,v,s.turn);
     }
     if(p.on("alliance")&&p.on("nations"))Alliance.month();
+    CellJob.announce();
     Global.getLogger(Rebels.class).info("Rebels month "+s.turn+" active "+active+" elapsed us "+(System.nanoTime()-start)/1000);
  }
  /** Sole settlement entry for a conflict decided on the ground. False when another path already closed it. */

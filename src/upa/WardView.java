@@ -62,13 +62,36 @@ public final class WardView {
   */
  public static String policy(boolean automatic){
     return automatic
-        ?"The network picks its own projects and buys its own supplies. It keeps what it needs from cell grants and sends any surplus to the sister cell that needs it most."
-        :"You pick the projects. Cell grants are paid to your fleet, and the network keeps its own fund. It needs supplies from you to build and to arm its fighters.";
+        ?"The network picks its own projects and buys its own supplies. It keeps what it needs from your foreign backer's money and sends the extra to whichever of your networks needs it most."
+        :"You pick the projects. Money from a foreign backer goes to you, and the network keeps its own fund. It needs supplies from you to build and to arm its fighters.";
+ }
+ /**
+  * Why control cannot be handed back to the network, or null when it can. Every screen that offers it asks here: once
+  * the player is in charge, only an agent holding {@link RunCell} can take over.
+  */
+ public static String handBackRefusal(Underground u){
+    if(u==null||!u.command()||u.automatic||RunCell.holder(u.market)!=null)return null;
+    return "Someone has to stay on "+worldName(u)+" to run the network. Order an agent there to "+RunCell.NAME+".";
+ }
+ /** Shown before a network nobody is minding comes under direct control; null when there is nothing to warn of. */
+ static String recallWarning(Underground u){
+    if(u==null||!u.command()||!u.automatic||RunCell.holder(u.market)!=null)return null;
+    return "Once you take control, handing the network back takes an agent who stays on "+worldName(u)
+        +". Choose Take direct control again to do it.";
+ }
+ private static String worldName(Underground u){
+    var m=com.fs.starfarer.api.Global.getSector()==null?null:com.fs.starfarer.api.Global.getSector().getEconomy().getMarket(u.market);
+    return m==null?"this world":m.getName();
+ }
+ /** Who runs this network now, naming the agent when one does. */
+ public static String runBy(Underground u){
+    String agent=RunCell.keeper(u.market);
+    return agent!=null&&u.automatic?agent+" is running the network. "+policy(true):policy(u.automatic);
  }
  /** The cell leader's option for direct control and the aim, exactly as rules.csv words it, for texts that point there. */
  static final String ORDERS="\"Give the network its orders\"";
  /** Why a network that runs itself takes no building orders, and where to change that. */
- static final String DELEGATED="The network chooses its own projects. Contact the cell leader, choose "+ORDERS+" and take direct control first.";
+ static final String DELEGATED="The network chooses its own projects. Contact the Cell Leader, choose "+ORDERS+" and take direct control first.";
 
  public static final String INDEPENDENCE="Independence", REFORM="Reform";
  /** What the movement fights for. One aim for every world where the player has a cell; nothing chosen reads as Independence. */
@@ -224,7 +247,7 @@ public final class WardView {
     return u==null||v==null?0:Math.max(0,u.keep(size,Politics.fin(v.support)));
  }
  /**
-  * The reserve line: "640 trained of 1,620 willing. The depot can keep 1,080. 130 joined last month."
+  * The reserve line: "640 signed up of 1,620 willing. The depot can keep 1,080. 130 joined last month."
   * monthly is the council's last recorded intake: it is the only intake figure the books hold, so the line reports
   * what actually happened rather than a second copy of the recruitment formula that could disagree with it.
   */
@@ -234,7 +257,7 @@ public final class WardView {
  }
  /** The same line without last month's intake, for a tooltip that has already given it. */
  static String reserveLine(int trained,int willing,int keep){
-    return String.format("%,d trained of %,d willing. The depot can keep %,d.",Math.max(0,trained),Math.max(0,willing),Math.max(0,keep));
+    return String.format("%,d signed up of %,d willing. The depot can keep %,d.",Math.max(0,trained),Math.max(0,willing),Math.max(0,keep));
  }
  static String credits(int n){return String.format("%,d credits",n);}
 
@@ -256,7 +279,7 @@ public final class WardView {
  /** Display name of the movement. Never hardcoded: the charter name or the party of a world on the same cell. */
  static String name(Underground u){
     State s=data();
-    if(u!=null&&u.command())return s!=null&&s.name!=null&&!s.name.isEmpty()?s.name:"Your organization";
+    if(u!=null&&u.command())return s!=null&&s.name!=null&&!s.name.isEmpty()?s.name:"Your movement";
     if(u!=null&&s!=null){
         Politics v=s.worlds.get(u.market);
         if(v!=null&&u.movement.equals(v.cell)&&v.party!=null)return v.party;
@@ -328,7 +351,7 @@ public final class WardView {
     if(!u.command()){summary(t,u);return;}
     Color hl=Misc.getHighlightColor(), bad=Misc.getNegativeHighlightColor(), gray=Misc.getGrayColor();
     String where=place(u);
-    t.addSectionHeading(name(u)+" - underground administration",Alignment.MID,8);
+    t.addSectionHeading(name(u)+" - underground network",Alignment.MID,8);
     String report=u.report();
     if(report!=null&&!report.isEmpty())t.addPara(report,6);
 
@@ -337,16 +360,16 @@ public final class WardView {
         new String[]{credits(u.credits),credits(upkeep),String.format("%+,d",u.net)},
         billLine(upkeep,u.enlisted(),u.facilityUpkeep()),
         "Money held for the "+where+" network. It counts toward your movement's accounts.",
-        "It comes from what you hand over, a share of cell grants and what local households give; "
+        "It comes from what you hand over, a share of any foreign backer's money and what local households give; "
             +"in a war they give as if stability were "+Underground.WAR_STABILITY+". The bill is paid first each month.");
     int storage=u.storage();
     row(t,icon("supplies"),"Stores %s of %s supplies.",hl,new String[]{String.format("%,d",u.supplies),String.format("%,d",storage)},
         "Building materials and arms hidden in safe houses. A Depot raises the limit.",
-        "Stores arrive by courier from your fleet and from patron aid convoys. Raids seize part of them.");
+        "Stores arrive from your fleet and from a foreign backer's aid convoys. Raids seize part of them.");
     Personnel n=u.personnel;
-    row(t,icon("crew"),"Trained reserve %s.  In the field %s.  Lost %s.",hl,
+    row(t,icon("crew"),"Reserve %s.  In the field %s.  Lost %s.",hl,
         new String[]{String.format("%,d",n.reserve),String.format("%,d",n.committed),String.format("%,d",n.losses)},
-        "Volunteers recruited and trained on "+where+". They belong to the network and can't join your fleet.",
+        "Volunteers recruited on "+where+". They belong to the network and can't join your fleet.",
         "Those in the field return to the reserve when the fighting ends. Training brings some of the wounded back.",
         fighterCostLine());
     MarketAPI world=sector().getEconomy().getMarket(u.market);
@@ -378,11 +401,15 @@ public final class WardView {
         }
     }
     if(u.automatic){
-        t.addPara(policy(true),gray,8);
+        t.addPara(runBy(u),gray,8);
         if(command)t.addButton("Take direct control",PREFIX+"auto:off",w,ROW,4);
     }else{
         t.addPara(policy(false),gray,8);
-        if(command)t.addButton("Delegate to the network",PREFIX+"auto:on",w,ROW,4);
+        if(command){
+            String refusal=handBackRefusal(u);
+            t.addButton("Delegate to the network",PREFIX+"auto:on",w,ROW,4).setEnabled(refusal==null);
+            if(refusal!=null)t.addPara(refusal,gray,4);
+        }
     }
 
     t.addSectionHeading("Facilities",Alignment.MID,10);
@@ -413,14 +440,14 @@ public final class WardView {
 
     t.addSectionHeading("Funding",Alignment.MID,10);
     int cash=treasury();
-    t.addPara("Your movement has %s. Money sent here is listed in its accounts.",6,hl,credits(cash));
+    t.addPara("You have %s aboard. What you hand over is listed in your movement's accounts.",6,hl,credits(cash));
     for(int g:GRANTS){
-        t.addButton("Allocate "+credits(g),PREFIX+"allocate:"+g,w,ROW,4).setEnabled(cash>=g);
+        t.addButton("Hand over "+credits(g),PREFIX+"allocate:"+g,w,ROW,4).setEnabled(cash>=g);
     }
     int room=Math.max(0,storage-u.supplies), units=Math.min(COURIER,room), held=fleetSupplies();
-    ButtonAPI courier=t.addButton(units>0?"Send "+units+" supplies by courier":"The depot is full",PREFIX+"deliver:"+Math.max(1,units),w,ROW,4);
+    ButtonAPI courier=t.addButton(units>0?"Hand over "+units+" supplies":"The depot is full",PREFIX+"deliver:"+Math.max(1,units),w,ROW,4);
     courier.setEnabled(units>0&&held>=units);
-    note(t,"A courier collects supplies from your fleet. Your fleet must be within reach of "+where+".",
+    note(t,"The supplies come out of your fleet's hold. Your fleet must be within reach of "+where+".",
         "Your fleet carries "+String.format("%,d",held)+" supplies.");
  }
 
@@ -478,6 +505,14 @@ public final class WardView {
         }
         case "auto": {
             boolean on=a.arg.equals("on");
+            String no=on?handBackRefusal(u):null;
+            if(no!=null)return no;
+            // The first press on a network that needs no agent yet only warns.
+            String warning=on||u.warned?null:recallWarning(u);
+            if(warning!=null){u.warned=true;return warning;}
+            u.warned=false;
+            RunCell held=on?null:RunCell.holder(u.market);
+            if(held!=null)held.abort();
             u.delegate(on);
             return policy(on);
         }
@@ -485,7 +520,7 @@ public final class WardView {
             int before=u.credits;
             String refusal=u.allocate(number(a.arg));
             if(refusal!=null)return refusal;
-            return credits(Math.max(0,u.credits-before))+" paid into the local fund.";
+            return credits(Math.max(0,u.credits-before))+" paid into the network fund.";
         }
         case "deliver": {
             int before=u.supplies;

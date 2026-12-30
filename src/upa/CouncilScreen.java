@@ -169,20 +169,22 @@ final class CouncilScreen {
     id.addPara(who.getNameString(),Misc.getTextColor(),2);
     id.addPara("Aim: "+aim(),Misc.getHighlightColor(),2);
     if(command){
-        small(id,u.automatic?"Take direct control":"Delegate control",PREFIX+(u.automatic?"auto:off":"auto:on"),150,8);
-        note(id,policy(!u.automatic));
+        String refusal=handBackRefusal(u);
+        small(id,u.automatic?"Take direct control":"Delegate to the network",PREFIX+(u.automatic?"auto:off":"auto:on"),150,8)
+            .setEnabled(refusal==null);
+        note(id,refusal!=null?refusal:policy(!u.automatic));
         int send=Math.min(COURIER,Math.min(fleetSupplies(),Ledger.room(u)));
-        small(id,send>0?"Courier "+send+" supplies":"Courier unavailable",PREFIX+"deliver:"+Math.max(1,send),150,4)
+        small(id,send>0?"Hand over "+send+" supplies":"Cannot hand over",PREFIX+"deliver:"+Math.max(1,send),150,4)
             .setEnabled(send>0&&Recovery.near(sector().getEconomy().getMarket(u.market).getPrimaryEntity()));
         note(id,"Hands supplies from your fleet to the depot. Your fleet must be within 400 units. Free storage: "+Ledger.room(u)+".");
     }
     panel.addUIElement(id).inTL(x+106,y);
 
     float cx=x+286, col=Math.max(120,(width-cx-10)/3);
-    figure(panel,cx,y,col,"Local fund",String.format("%,d",u.credits),u.credits<u.upkeep()?Misc.getNegativeHighlightColor():Misc.getHighlightColor(),
+    figure(panel,cx,y,col,"Network fund",String.format("%,d",u.credits),u.credits<u.upkeep()?Misc.getNegativeHighlightColor():Misc.getHighlightColor(),
         "What this network has to spend. It counts toward your movement's accounts.");
     figure(panel,cx+col,y,col,"Last month",String.format("%+,d",u.net),u.net<0?Misc.getNegativeHighlightColor():Misc.getPositiveHighlightColor(),
-        "Change in the local fund at the last month-end.");
+        "Change in the network fund at the last month-end.");
     figure(panel,cx+2*col,y,col,"Monthly bill",String.format("%,d",u.upkeep()),Misc.getTextColor(),
         billLine(u.upkeep(),u.enlisted(),u.facilityUpkeep()));
     if(command){
@@ -191,8 +193,8 @@ final class CouncilScreen {
         float bx=0;
         for(int g:GRANTS){
             var b=row.createUIElement(150,24,false);
-            small(b,"Allocate "+String.format("%,d",g),PREFIX+"allocate:"+g,146,0).setEnabled(treasury()>=g);
-            note(b,"Moves "+credits(g)+" from your fleet wallet into the local fund.","Listed as Allocated to underground in your movement's accounts.");
+            small(b,"Hand over "+String.format("%,d",g),PREFIX+"allocate:"+g,146,0).setEnabled(treasury()>=g);
+            note(b,"Moves "+credits(g)+" from your fleet wallet into the network fund.","Listed as Handed to your networks in your movement's accounts.");
             row.addUIElement(b).inTL(bx,0);
             bx+=154;
         }
@@ -289,12 +291,12 @@ final class CouncilScreen {
     Politics v=data().worlds.get(m.getId());
     int size=m.getSize(), keep=keep(u,v,size);
     int militia=ShadowColony.storeCount(u,0), marines=ShadowColony.storeCount(u,1);
-    line(t,width-20,"crew",militia,Math.min(1,militia/Math.max(1f,keep)),militia+" militia: locally raised, trained and in reserve.",
+    line(t,width-20,"crew",militia,Math.min(1,militia/Math.max(1f,keep)),militia+" militia: local volunteers in reserve.",
         reserveLine(u.enlisted(),willing(v,size),keep,u.intake),
         Bars.LOYALTY_ROLE);
     line(t,width-20,"marines",marines,Math.min(1,marines/Math.max(1f,keep)),marines+" marines, trained here or handed over by the fleet, in reserve.",
         n.committed+" fighters are in the field and rejoin the reserve when the fighting ends. "+n.losses+" have been lost so far.");
-    line(t,width-20,"hand_weapons",ShadowColony.storeCount(u,2),Math.min(1,u.kits/400f),ShadowColony.storeCount(u,2)+" heavy weapons.","Each needs two marines to crew it, and is then worth about 19 militia in a rising.");
+    line(t,width-20,"hand_weapons",ShadowColony.storeCount(u,2),Math.min(1,u.kits/400f),ShadowColony.storeCount(u,2)+" heavy weapons.","Each needs two marines to crew it, and is then worth about 19 militia in an uprising.");
     line(t,width-20,"supplies",u.supplies,u.supplies/(float)storage,"Supplies "+u.supplies+" of "+storage+".",
         "Supplies build facilities and arm fighters when they take the field: each supply arms "+u.armedPerSupply()+". A Depot raises storage, and a port brings in more.");
     t.addSpacer(8);

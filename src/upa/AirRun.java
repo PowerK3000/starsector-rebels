@@ -54,7 +54,7 @@ final class AirRun extends AbilityPlugin {
     /** Nexerelin's own reasons are about fleets in orbit and are not asked: these aircraft fly from under the city. */
     @Override public Pair<String,Map<String,Object>> getDisabledReason(PersonAPI user){
         if(!battle().flying(side.isAttacker()))return no("noStronghold",ours()?"Needs a Stronghold":"Needs a military base");
-        if(user!=null&&user.isPlayer()&&!battle().hands(side.isAttacker()))return no("notInCommand","Section leaders decide");
+        if(user!=null&&user.isPlayer()&&!battle().hands(side.isAttacker()))return no("notInCommand","Your field commanders decide");
         AirWing w=wing();
         if(w.craft(bombs)<=0)return no("noCraft","No "+many()+" left");
         if(w.sorties<=0)return no("noSorties","No runs left in this battle");

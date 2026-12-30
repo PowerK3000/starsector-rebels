@@ -47,10 +47,10 @@ public class Insurgent extends BaseCharacterBackground {
         var cargo=Sanctuary.cargo();
         int aboard=Math.max(0,Math.min(MARINES,cargo.getFreeCrewSpace()));
         cargo.addMarines(aboard);
-        if(aboard<MARINES)Ledger.join(cell,MARINES-aboard,true,"Survivors of the last rising");
-        Ledger.join(cell,FIGHTERS,false,"Survivors of the last rising");
-        Ledger.equip(cell,Ledger.Source.STORY,WEAPONS,"Hidden since the last rising");
-        Ledger.depositSupplies(cell,Ledger.Source.STORY,SUPPLIES,"Hidden since the last rising");
+        if(aboard<MARINES)Ledger.join(cell,MARINES-aboard,true,"Survivors of the last uprising");
+        Ledger.join(cell,FIGHTERS,false,"Survivors of the last uprising");
+        Ledger.equip(cell,Ledger.Source.STORY,WEAPONS,"Hidden since the last uprising");
+        Ledger.depositSupplies(cell,Ledger.Source.STORY,SUPPLIES,"Hidden since the last uprising");
         best.getFaction().adjustRelationship(Factions.PLAYER,-.2f);
         Founding.firstCell();
         Chair.sync(best);

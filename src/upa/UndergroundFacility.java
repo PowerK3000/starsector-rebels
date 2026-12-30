@@ -104,7 +104,7 @@ public class UndergroundFacility extends BaseIndustry {
         if(u.automatic)return WardView.DELEGATED;
         if(u.work!=null)return "The network is already building "+u.work.title+".";
         if(u.level(f)>=f.max)return "Fully developed.";
-        if(u.credits<u.cost(f))return String.format("The local fund needs %,d credits.",u.cost(f));
+        if(u.credits<u.cost(f))return String.format("The network fund needs %,d credits.",u.cost(f));
         if(u.supplies<u.goods(f))return "The network's stores need "+u.goods(f)+" supplies.";
         return null;
     }
@@ -118,7 +118,7 @@ public class UndergroundFacility extends BaseIndustry {
         if(u.automatic)return WardView.DELEGATED;
         if(u.work!=null)return "The network is already building "+u.work.title+".";
         if(u.level(f)>=f.max)return "Fully developed.";
-        if(u.credits<u.cost(f))return String.format("The local fund needs %,d credits.",u.cost(f));
+        if(u.credits<u.cost(f))return String.format("The network fund needs %,d credits.",u.cost(f));
         if(u.supplies<u.goods(f))return "The network's stores need "+u.goods(f)+" supplies.";
         return null;
     }

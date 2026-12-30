@@ -84,7 +84,7 @@ public class Rumor extends BaseBarEventWithPerson {
             case DESERTER -> "A "+getManOrWoman()+" in a civilian jacket and military boots is sitting where "+getHeOrShe()+" can see both doors.";
             case CLERK -> "A "+getManOrWoman()+" with a shipping company's badge turned face down has been looking at your uniform for some time.";
             case RECRUITER -> "A "+getManOrWoman()+" is buying drinks for the marines at the next table and asking them what they get paid.";
-            case OFFICER -> "A naval officer without rank tabs has put "+getHisOrHer()+" cap on the seat beside "+getHimOrHer()+", the way people do when they are expecting nobody.";
+            case OFFICER -> "A naval officer without rank tabs has put "+getHisOrHer()+" cap on the seat beside "+getHimOrHer()+" so nobody sits there.";
             case ENGINEER -> "A "+getManOrWoman()+" in shipyard overalls is drawing a hull section on the table in spilled beer, and correcting it.";});
         d.getOptionPanel().addOption(switch(kind){
             case DESERTER -> "Sit down across from the "+getManOrWoman()+" in military boots";

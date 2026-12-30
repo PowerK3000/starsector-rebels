@@ -11,7 +11,9 @@ import static upa.Rebels.*;
  * cell forms and changeable there later, so the movement and the player's colonies are never two different things.
  */
 public final class Founding {
-    static final String UNNAMED="Local Movement", DEFAULT_AIM="Independence";
+    static final String UNNAMED="Unnamed Movement", DEFAULT_AIM="Independence";
+    /** The placeholder older saves hold; it read the same as the local movement the player does not control. */
+    private static final String OLD_UNNAMED="Local Movement";
     /** The game's own mark that its faction window was shown. Without it the window opens on a page about first colonies. */
     private static final String SHOWN="$shownFactionConfigDialog";
     /** Flags the retired setup window offered. Campaigns founded with it keep theirs until the player picks a new one. */
@@ -60,8 +62,15 @@ public final class Founding {
             for(Politics v:s.worlds.values())if(v!=null&&v.network){s.name=UNNAMED;s.foundingPending=true;break;}
         }
         if(founded()&&s.objective==null)s.objective=DEFAULT_AIM;
+        renamePlaceholder(s);
         adopt();
         if(pending())queue();
+    }
+    /** Only while a name is still pending: after that, "Local Movement" is a name the player chose. */
+    private static void renamePlaceholder(State s){
+        if(!s.foundingPending||!OLD_UNNAMED.equals(s.name))return;
+        s.name=UNNAMED;
+        for(Politics v:s.worlds.values())if(v!=null&&OLD_UNNAMED.equals(v.cause))v.cause=UNNAMED;
     }
     /** Follows a name or flag changed in the game's window since the last look. */
     static void adopt(){
@@ -114,6 +123,7 @@ public final class Founding {
             CampaignUIAPI ui=sector().getCampaignUI();
             if(ui==null)return;
             if(opened){
+                FoundingWords.apply();
                 // A few frames, so that a window still on its way in is not taken for one already closed.
                 if(++ready<10||ui.isShowingDialog())return;
                 close();
