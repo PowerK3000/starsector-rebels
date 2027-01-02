@@ -29,7 +29,7 @@ public class SupplyMovement extends SupplyRebellion {
             if(marines>0)Ledger.volunteers(u,marines);
             if(arms>0)Ledger.equip(u,arms);
             if(supplies>0)Ledger.deliverSupplies(u,supplies,"Rebellion supply mission");
-            v.addTradeAid(marines*.25f+arms*.5f+supplies*.1f);
+            v.addTradeAid(marines*.25f+arms*.5f+supplies*.1f,m.getSize());
         }else Rebels.add(m,5);
     }
 }

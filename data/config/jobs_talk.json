@@ -1,0 +1,114 @@
+{
+ "double_warn_gov": [
+  "You keep a cell on $planet. Doing this will cost your own people, and the Cell Leader may start asking where you've been.",
+  "Your cell is on $planet too. If you finish this for the government, the Cell Leader may hear about it."
+ ],
+ "double_warn_cell": [
+  "You've been taking the Commissioner's money on $planet. Finishing this may get noticed over there.",
+  "The Commissioner has been paying you on $planet. If this gets traced to your ship, there'll be questions."
+ ],
+ "doubt_cell_1": [
+  "\"Funny thing. Somebody saw your shuttle down by the government offices. I told them they were mistaken.\"",
+  "$He waits a second before $he speaks. \"Busy lately, $name? You've been busy somewhere.\""
+ ],
+ "doubt_cell_2": [
+  "\"People here are talking about you. I've been defending you, but don't make it harder.\"",
+  "\"We've had bad luck lately, and you've been around each time. I have to mention it.\""
+ ],
+ "doubt_cell_ask": [
+  "$He doesn't offer a greeting. \"They took a house on this street last week. Where were you that night, $name?\"",
+  "\"I've got to ask, and I want a straight answer. Have you been working for them?\""
+ ],
+ "doubt_cell_again": [
+  "\"I let it go last time. Somebody else has been picked up since. Where were you, $name?\"",
+  "\"You told me you were in orbit. I'm asking once more, and it's the last time I will.\""
+ ],
+ "doubt_cell_truth": [
+  "$He sits quiet for a long while. \"Well. You told me. We'll write down what you saw, and you won't get any work from us for a good while.\"",
+  "\"I'd rather know. Don't expect me to trust you with anything for six months or so.\""
+ ],
+ "doubt_cell_lie": [
+  "\"All right,\" $he says, and doesn't sound like it. \"In orbit. I'll tell them.\"",
+  "\"Fine. I believe you this time. Don't make me look stupid.\""
+ ],
+ "doubt_cell_caught": [
+  "\"We had somebody watching the office this time. He saw you go in. We're done, $name.\"",
+  "$He holds up a picture of your ship at the government dock. \"Don't bother. Nobody here will work with you.\""
+ ],
+ "doubt_cell_shunned": [
+  "\"You can still send things. I just won't be asking you for anything.\"",
+  "\"Nothing for you, not yet. Some of them haven't got over it.\""
+ ],
+ "doubt_gov_1": [
+  "\"Your ship has been mentioned in a report. Probably nothing.\"",
+  "$He looks at you a moment longer than usual. \"You seem to know this planet very well, Captain.\""
+ ],
+ "doubt_gov_2": [
+  "\"My staff have opened a file on your visits. There isn't much in it yet.\"",
+  "\"There have been incidents, and your transponder was nearby for several of them. I'm sure there's a reason.\""
+ ],
+ "doubt_gov_ask": [
+  "\"A patrol logged your shuttle at an address we've been watching. What were you doing there, Captain?\"",
+  "\"I'm going to ask you directly, and it goes in the record. Have you been working for the rebels?\""
+ ],
+ "doubt_gov_again": [
+  "\"You gave me an explanation last time. I've had it checked. Would you like to give me another?\"",
+  "\"The same question as before, Captain, and I advise you to think about it. Who have you been working for?\""
+ ],
+ "doubt_gov_truth": [
+  "\"I see. It's noted. This office won't be hiring you for some months.\"",
+  "\"Thank you for being honest. I still can't hire you. Come back in half a year.\""
+ ],
+ "doubt_gov_lie": [
+  "\"A cargo run. Very well. I'll close the file for now.\"",
+  "$He writes something down and underlines it. \"Then we'll say no more about it.\""
+ ],
+ "doubt_gov_caught": [
+  "\"We have the manifests, Captain. Your contract is withdrawn, and you're on a list.\"",
+  "\"You've been paid by both of us. Security has your name, and this office is closed to you.\""
+ ],
+ "doubt_gov_shunned": [
+  "\"There's nothing for you here. You know why.\"",
+  "\"I've been told not to give you work, Captain. I agree with the instruction.\""
+ ],
+ "passenger": [
+  "\"The name is $who. That's for you. It doesn't go on your manifest.\"",
+  "$He turns a picture toward the screen. \"$who. Get a good look, so you take the right one aboard.\""
+ ],
+ "passenger_free": [
+  "\"You don't want paying? All right. I'll tell them. I think they'll remember that.\"",
+  "$He looks at you for a moment. \"Nobody's turned down money in this room before. Thank you.\""
+ ],
+ "known_free": [
+  "\"You wouldn't take any money. We didn't have much to give you anyway. I've got a whole planet now and not a lot else, but you're welcome on it.\"",
+  "\"It's you. You got me out and wouldn't let anybody pay for it. I still tell people. Come and see what we made of the place.\""
+ ],
+ "known_paid": [
+  "\"Cycle $cycle. It cost the cell $fee to get me out of here, and we went short of food to pay it. I'd do it again. Come in.\"",
+  "\"I know you. $fee, cycle $cycle, and a bunk that smelled of coolant. I'm running things on $planet now. Sit down.\""
+ ],
+ "known_again": [
+  "\"Good to see you again, $name. What do you need?\"",
+  "\"Still flying, $name? Good. I've got a few minutes.\""
+ ],
+ "blurb_FREIGHTER": [
+  "\"There's a freighter due in with the garrison's supplies. We need them more than they do.\"",
+  "\"We're running out of everything. They've got a ship full of it coming from $target.\""
+ ],
+ "pitch_FREIGHTER": [
+  "\"A supply freighter leaves $target for here soon. Stop it before it lands. Our boats will follow you in and take what's in the holds. I can pay you $pay.\"",
+  "\"The garrison gets fed by one ship, and it loads at $target. If you stop it on the way, we eat and they don't. It's $pay.\""
+ ],
+ "blurb_SHUTTLE": [
+  "\"We need a shuttle. There's a good one parked on $target that belongs to the government.\"",
+  "\"We can't move our own people around. One government shuttle would fix that.\""
+ ],
+ "pitch_SHUTTLE": [
+  "\"There's a government shuttle on the pad on $target. We want it here. You can rush the pad with $marines marines, or you can pay off the ground crew yourself. Either way we pay you $pay.\"",
+  "\"I want that shuttle on $target. Its clearance codes still work anywhere on $planet. Take $marines marines, or find out what the crew chief costs. It's $pay when it's parked here.\""
+ ],
+ "done_SHUTTLE": [
+  "$He walks around it on the screen with $his hands in $his pockets. \"Look at that. It even has seats.\"",
+  "\"We'll paint over the flag tonight. Now we can get people out when they come looking.\""
+ ]
+}

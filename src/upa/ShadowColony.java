@@ -386,6 +386,7 @@ public final class ShadowColony {
      */
     private static void stock(MarketAPI market,Underground u){
         for(Facility f:Facility.BUILT){
+            waits(f,u);
             if(u.level(f)<=0&&u.work!=f)continue;
             market.addIndustry(UndergroundFacility.PREFIX+f.name().toLowerCase(Locale.ROOT));
             Industry ind=market.getIndustry(UndergroundFacility.PREFIX+f.name().toLowerCase(Locale.ROOT));
@@ -396,6 +397,17 @@ public final class ShadowColony {
         }
         payroll(market,u);
     }
+    /**
+     * A facility ordered from the picker waits in vanilla's construction queue until the screen closes, and its card
+     * there shows the days written in industries.csv, not the industry's own. Only this screen uses these entries, so
+     * they can carry what this network would really need, as the picker and the finished order do.
+     */
+    private static void waits(Facility f,Underground u){
+        var spec=Global.getSettings().getIndustrySpec(UndergroundFacility.PREFIX+f.name().toLowerCase(Locale.ROOT));
+        if(spec!=null)spec.setBuildTime(buildDays(f,u));
+    }
+    /** Days from the order to the finished facility or level, with the quiet months at the start of a campaign. */
+    static float buildDays(Facility f,Underground u){return (u.months(f)+WardView.hold())*30f;}
     /**
      * The payroll row is present exactly while the council has anyone enlisted, so an empty council's bill shows only
      * facility upkeep and no zero line. Hidden from the structure grid (UndergroundFacility.isHidden).
@@ -454,12 +466,13 @@ public final class ShadowColony {
      * - Supplies, supplies icon.
      * - Insurgents, their own icon: recruits trained and armed here, and Gunmen who joined (Personnel.insurgents).
      * - Small arms, their own icon: crates waiting for recruits (Underground.rifles).
+     * - Gunmen, their own icon: handed over and still training (Personnel.greenReserve). Not counted again as Insurgents.
      * Militia, Insurgents and marines are the whole reserve, so the rows never count a fighter twice. Fighters committed to a
      * battle are not in the stores (the Reserve tooltip shows them). Labels are for tooltips and docs; the row itself
      * shows only the icon and the count. Order is display intent; the panel orders rows by its own commodity list.
      */
     static final String[][] STORES={{"Militia","crew"},{"Marines","marines"},{"Heavy weapons","hand_weapons"},{"Supplies","supplies"},
-        {"Insurgents","upa_insurgents"},{"Small arms",SmallArms.ID}};
+        {"Insurgents","upa_insurgents"},{"Small arms",SmallArms.ID},{"Gunmen",Gunmen.ID}};
     /** The count each STORES row shows, by row index. Never negative. */
     static int storeCount(Underground u,int row){
         Personnel p=u.personnel;
@@ -468,8 +481,9 @@ public final class ShadowColony {
             case 1->Math.min(p.regulars(),Math.max(0,p.reserve));
             case 2->u.kits/RaidRules.KITS_PER_WEAPON;
             case 3->u.supplies;
-            case 4->p.insurgents;
+            case 4->p.insurgents-p.greenReserve();
             case 5->u.rifles;
+            case 6->p.greenReserve();
             default->throw new IllegalArgumentException("no hidden stores row "+row);
         };
         return Math.max(0,n);
@@ -489,8 +503,8 @@ public final class ShadowColony {
     /** Vanilla's bottom-bar counter on any market, or this one already relabelled (see UndergroundLabels.COUNTER_KEY). */
     private static final java.util.regex.Pattern COUNTER=java.util.regex.Pattern.compile("(?:Industries|Facilities): \\d+ / \\d+");
     static boolean facilitiesCounter(String trimmed){return trimmed!=null&&COUNTER.matcher(trimmed).matches();}
-    /** "built / 5", the highlighted part of the facilities counter: distinct facilities at level 1 or more. */
-    static String facilitiesValue(Underground u){return u.facilitiesBuilt()+" / "+Facility.BUILT.length;}
+    /** "built / sites", the highlighted part of the facilities counter, as the colony screen counts industries. */
+    static String facilitiesValue(Underground u){return u.facilitiesBuilt()+" / "+u.sites();}
     /** The whole counter as the ghost's bottom bar shows it. */
     static String facilitiesText(Underground u){return "Facilities: "+facilitiesValue(u);}
     /** The stability box reads as the council's cover (0 to 10). Same modifier id, so a repeat replaces it. */

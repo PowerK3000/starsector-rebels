@@ -1,0 +1,19 @@
+{
+ "baseHullId": "lasher",
+ "skinHullId": "upa_lasher",
+ "hullName": "Lasher (R)",
+ "hullDesignation": "Frigate",
+ "descriptionId": "lasher",
+ "descriptionPrefix": "A surplus Lasher that has changed owners many times. The crew has braced the hull. Its systems break down quickly in a long fight.",
+ "tags": [
+  "upa_rebel",
+  "no_bp_drop"
+ ],
+ "tech": "Rebel",
+ "baseValueMult": 0.7,
+ "spriteName": "graphics/ships/lasher/lasher_base.png",
+ "builtInMods": [
+  "reinforcedhull",
+  "fragile_subsystems"
+ ]
+}

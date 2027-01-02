@@ -35,6 +35,12 @@ final class Personnel {
     int insurgents, fieldInsurgents;
     /** Average experience of the insurgents, 0 to 1. */
     float drill;
+    /** Gunmen still in training, counted among the insurgents until they finish. Null in older saves. */
+    java.util.List<Recruits> training;
+    static final class Recruits{
+        int months,count;
+        Recruits(int count){this.count=count;}
+    }
     /** What an Insurgent is worth in a fight against a marine's 1: new, and with every rank earned. A recruit is about .4. */
     static final float GREEN=.6f, PROVEN=.95f;
     static float worth(float drill){return GREEN+(PROVEN-GREEN)*Math.max(0,Math.min(1,drill));}
@@ -68,7 +74,53 @@ final class Personnel {
     /** Real marines in the reserve. */
     int regulars(){return Math.max(0,marines-insurgents);}
     /** What the average trained fighter in the reserve is worth, a marine being 1. */
-    float skill(){return marines<=0||insurgents<=0?1:1-insurgents/(float)marines*(1-worth(drill));}
+    float skill(){return marines<=0||insurgents<=0?1:1-insurgents/(float)marines*(1-insurgentWorth());}
+    /** The average over trained insurgents and Gunmen still in training. */
+    float insurgentWorth(){
+        int all=insurgents+fieldInsurgents, green=green();
+        return all<=0||green<=0?worth(drill):((all-green)*worth(drill)+green*Gunmen.WORTH)/all;
+    }
+    /** Gunmen still in training, in reserve and in the field together. */
+    int green(){
+        long n=0;
+        if(training!=null)for(Recruits r:training)n+=Math.max(0,r.count);
+        return (int)Math.min(n,insurgents+fieldInsurgents);
+    }
+    /** Those of them in the reserve. */
+    int greenReserve(){return part(green(),insurgents+fieldInsurgents,insurgents);}
+    int enlistGunmen(int n,float experience){
+        int got=enlistInsurgents(n,experience);
+        if(got>0){
+            if(training==null)training=new java.util.ArrayList<>();
+            training.add(new Recruits(got));
+        }
+        return got;
+    }
+    /** A month passes. Those who have had enough of them are Insurgents. Returns how many finished. */
+    int train(int enough){
+        if(training==null)return 0;
+        int done=0;
+        for(var it=training.iterator();it.hasNext();){
+            Recruits r=it.next();
+            // The first month end only closes the month they arrived in, so the wait is never short of full months.
+            if(++r.months>enough){done+=r.count;it.remove();}
+            else if(r.count<=0)it.remove();
+        }
+        return Math.min(done,insurgents+fieldInsurgents);
+    }
+    /** Gunmen in training die and go home in the same share as the other insurgents. */
+    private void thin(int gone,int before){
+        if(training==null||gone<=0||before<=0)return;
+        long green=0;
+        for(Recruits r:training)green+=Math.max(0,r.count);
+        // Rounded down over all of them together: a casualty never takes more Gunmen out of training than people who fell.
+        int fallen=(int)(green*Math.min(gone,before)/before);
+        for(int i=training.size()-1;i>=0&&fallen>0;i--){
+            Recruits r=training.get(i);
+            int n=Math.min(fallen,Math.max(0,r.count));
+            r.count-=n;fallen-=n;
+        }
+    }
     /** n newcomers with this experience join the insurgents: the average moves toward theirs. */
     private void season(int n,float experience){
         int all=insurgents+fieldInsurgents;
@@ -134,6 +186,7 @@ final class Personnel {
         int ours=part(fieldInsurgents,fieldMarines,sent);
         fieldMarines-=sent;fieldInsurgents-=ours;
         int trained=Math.max(0,Math.min(marinesBack,Math.min(sent,back))), alive=part(ours,sent,trained);
+        thin(ours-alive,insurgents+fieldInsurgents+ours);
         marines+=trained;insurgents+=alive;
         learn(alive,BATTLE,1);
         return back;
@@ -141,13 +194,15 @@ final class Personnel {
     /** Reserve personnel leave service without loss, for example after a reform settlement. Marines in proportion. */
     int demobilize(int n){
         n=Math.max(0,Math.min(n,reserve));
-        dismiss(marineShare(n));
+        int before=insurgents+fieldInsurgents;
+        thin(dismiss(marineShare(n)),before);
         reserve-=n;demobilized+=n;return n;
     }
     /** Reserve personnel lost outside battle: arrests in a raid, desertion when unpaid. Marines in proportion. */
     int lose(int n){
         n=Math.max(0,Math.min(n,reserve));
-        dismiss(marineShare(n));
+        int before=insurgents+fieldInsurgents;
+        thin(dismiss(marineShare(n)),before);
         reserve-=n;losses+=n;return n;
     }
     /** Experience a battle, and a raid, give those who come home. */
@@ -164,7 +219,8 @@ final class Personnel {
      */
     int fall(int militiaLost,int marinesLost){
         int a=Math.max(0,Math.min(militiaLost,militia())), b=Math.max(0,Math.min(marinesLost,Math.min(marines,reserve)));
-        dismiss(b);reserve-=a+b;losses+=a+b;return a+b;
+        int before=insurgents+fieldInsurgents;
+        thin(dismiss(b),before);reserve-=a+b;losses+=a+b;return a+b;
     }
     /**
      * Marines among n leaving the reserve (0 <= n <= reserve): round half up of marines x n / reserve, in long

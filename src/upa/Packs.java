@@ -26,6 +26,7 @@ final class Packs {
         params.maxShipSize=2;
         CampaignFleetAPI f=FleetFactoryV3.createFleet(params);
         if(f==null||f.isEmpty())return null;
+        RebelHulls.refit(f,r);
         f.setFaction(Uprising.RESISTANCE,true);
         f.setName(name==null?NAMES[r.nextInt(NAMES.length)]:name);
         var mind=f.getMemoryWithoutUpdate();

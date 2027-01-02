@@ -3,15 +3,15 @@ CATEGORY rebels_cat|generic|Rebels|game_mechanics
 CURRENT_CATEGORY rebels_cat
 
 BEGIN rebels_start|Getting started
-Rebels adds nothing to a planet's port menu. To begin, send an agent to a world with the order {{color:h|Establish Local Presence}}. If it works, a setup window lets you name your movement, and that world's comm directory lists a {{color:h|Cell Leader}}. Everything you do on that world goes through them.
+Rebels adds nothing to a planet's port menu. To begin, visit the bar on a restless world, or send an agent with the order {{color:h|Establish Local Presence}}. Once you have a cell, a setup window lets you name your movement, and that world's comm directory lists a {{color:h|Cell Leader}}. Everything you do on that world goes through them.
 
 - {{color:h|Visit the underground}} shows your hidden base.
 - {{color:h|Hand over credits or supplies}} pays for it. {{color:h|Give the network its orders}} is where you set what it fights for and take it under your control.
 - {{color:h|Hand over arms or marines}} arms it.
 
-Each cell costs 750 credits a month. If you can't pay, it becomes a sleeper cell until you send another agent.
+Each cell costs 750 credits a month. If you can't pay, it becomes a sleeper cell until you wake it, in the bar or with another agent.
 
-Nothing builds, recruits or rebels in the first {{color:h|six months}} of a campaign.
+Nothing builds, recruits or rebels in the first {{color:h|three months}} of a campaign.
 END
 
 BEGIN rebels_loyalty|Loyalty
@@ -26,15 +26,19 @@ The lower it is, the more people will fight for the rebels, and the fewer soldie
 END
 
 BEGIN rebels_war|Control and Damage
-Two bars tell the story of a civil war. {{color:h|Control}} shows how much of the world the rebels hold. {{color:h|Damage}} shows what the war has done to it. The war's page in Intel lists what moved them each month.
+A civil war has two bars. {{color:h|Control}} shows how much of the world the rebels hold. {{color:h|Damage}} shows what the war has done to it. The war's page in Intel lists what moved them each month.
 
 If nobody has won by month 18, Control settles it. Under 40% the government wins. From 40% it has to give in and reform. From 60% the world goes free, if that is what the rebels are fighting for.
 
-Rebels who win a world with 100% Damage inherit ruins.
+At 75% Damage on a world that could be lost, Intel reports it deteriorating. Food and supplies slow the damage. Bring them to an official, or to the Cell Leader for civilians.
+
+If the rebels win at 100% Damage, the world is decivilized. Capitals and other protected worlds break away or stay with their owner instead.
 END
 
 BEGIN rebels_network|The underground
 The network collects money from households, recruits fighters and pays one bill a month: a credit for each fighter, plus the upkeep of its facilities. The network never takes money from your wallet by itself. Keeping the cell open is separate: 750 credits a month, from your wallet.
+
+A facility needs a site. A network starts with one and opens more at {{color:h|40}}, {{color:h|100}}, {{color:h|400}} and {{color:h|1,000}} members, so only big worlds hold all five. Upgrades need no site. Shutting a facility down frees its site and returns most of what it cost.
 
 - {{color:h|Safe Houses}}, then the {{color:h|Stronghold}}, hide it and warn it of raids. The Stronghold also has aircraft.
 - The {{color:h|Rallying Point}}, then the {{color:h|Clandestine HQ}}, bring people in faster.
@@ -84,7 +88,13 @@ END
 BEGIN rebels_after|After the war
 A world that wins its independence becomes a nation, with its own name and flag. It runs itself, even if your movement won it. How it won decides what kind of nation it is: an {{color:h|Avenger}} arms itself, a {{color:h|Liberator}} stirs up other worlds, a {{color:h|Federalist}} makes friends, a {{color:h|Merchant}} trades and a {{color:h|Recluse}} wants to be left alone.
 
-If it beat its old ruler in battle, the two begin at war, and the old ruler may send a blockade before it sends an invasion. A nation that is conquered can rise again. So can any faction that has lost its last world.
+If it beat its old ruler in battle, that government is worn out and will not declare war or attack for {{color:h|18 months}}, unless the nation attacks first. Your own government is never held to this. Afterwards the old ruler may send a blockade before it sends an invasion.
+
+{{color:h|Beneath Notice}}: major powers leave a newborn nation alone unless it was theirs or it provokes them.
+
+{{color:h|Frontier Rush}}: a new and untamed world, free from the usual oppression of the Sector. Settlers, prospectors and people with nothing to go back to are arriving by the shipload. Life here is survival, self-reliance and only the necessities, and they keep coming anyway. Faster population growth. Increased demand for weapons and supplies, reduced demand for luxury goods.
+
+A nation that is conquered can rise again. So can any faction that has lost its last world.
 
 Free nations that get along may form an alliance of their own.
 
@@ -98,5 +108,5 @@ To help a government, talk to an administrator, portmaster or commander on the w
 
 Each world takes one shipment from you a month, whichever side it is for.
 
-Governments keep count. Help enough rebels and a fleet will come looking for you. They forget slowly.
+Governments keep a record. Help enough rebels and a fleet will come looking for you. The record fades slowly.
 END

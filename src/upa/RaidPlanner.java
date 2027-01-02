@@ -67,7 +67,7 @@ public final class RaidPlanner {
         Personnel n=u.personnel;int trained=Math.max(1,n.insurgents+n.regulars());
         float each=f.marines()/(float)trained;
         var worth=RaidRules.Units.STOCK;
-        TeamIcons.show(List.of(new TeamIcons.Kind(Commodities.CREW,f.militia()*worth.militia()),new TeamIcons.Kind("upa_insurgents",n.insurgents*each*Personnel.worth(n.drill)),
+        TeamIcons.show(List.of(new TeamIcons.Kind(Commodities.CREW,f.militia()*worth.militia()),new TeamIcons.Kind("upa_insurgents",n.insurgents*each*n.insurgentWorth()),
             new TeamIcons.Kind(Commodities.MARINES,n.regulars()*each),new TeamIcons.Kind(Commodities.HAND_WEAPONS,f.weapons()*worth.weaponAttack())),plan.teams(),null);
         return null;
     }

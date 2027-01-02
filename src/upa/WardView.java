@@ -46,6 +46,10 @@ public final class WardView {
   */
  static boolean buildable(Facility f){return f!=null&&!f.retired;}
  /** The most facility levels a council can hold: every buildable facility at its maximum. */
+ static String sitesLine(Underground u){
+    int at=u.nextSiteAt();
+    return "Facility sites: "+u.sitesUsed()+" of "+u.sites()+" in use. "+(at>0?"The next opens at "+String.format("%,d",at)+" members ("+String.format("%,d",u.enlisted())+" now).":"All sites are open.");
+ }
  static int maxBuilt(){int n=0;for(Facility f:Facility.BUILT)n+=Math.max(0,f.max);return n;}
  static void manage(CustomPanelAPI panel,float width,float height,MarketAPI m,Underground u,String notice){
     layout(panel,width,height,m,u,notice,false,true);
@@ -121,13 +125,13 @@ public final class WardView {
  static int hold(){
     if(p==null||sector()==null)return 0;
     State s=data();
-    return s==null?0:Math.max(0,(int)p.n("grace")-s.turn);
+    return s==null?0:Math.max(0,grace()-s.turn);
  }
  /** The real wait for this many months of work, e.g. "8 months" for 2 months ordered in the first month of a campaign. */
  static String wait(int months){return months(Math.max(0,months)+hold());}
  /** Explains a wait the grace period makes longer, with a leading space; empty once networks build. */
  static String holdNote(){return hold()>0?" "+early()+".":"";}
- private static String early(){return "Networks don't build in the first "+months((int)p.n("grace"))+" of a campaign";}
+ private static String early(){return "Networks don't build in the first "+months(grace())+" of a campaign";}
  /** When an order placed now will be done, as a full sentence. */
  static String eta(int months){
     return hold()>0?early()+", so it should be done in "+wait(months)+".":"It should be done in "+wait(months)+".";
@@ -395,7 +399,7 @@ public final class WardView {
         note(t,f.use);
         if(command){
             int refund=u.refund();
-            t.addPara("Recover "+credits(refund)+" and "+u.refundSupplies()+" supplies.",4);
+            t.addPara("Recover "+credits(refund)+" and "+u.fits(u.refundSupplies(),null)+" supplies.",4);
             t.addButton("Abandon the project",
                 PREFIX+"cancel",w,ROW,4);
         }
@@ -413,6 +417,7 @@ public final class WardView {
     }
 
     t.addSectionHeading("Facilities",Alignment.MID,10);
+    if(command)t.addPara(sitesLine(u),4);
     boolean any=false;
     for(Facility f:Facility.BUILT){
         int level=u.level(f);
@@ -431,8 +436,7 @@ public final class WardView {
             "Upkeep "+credits(f.upkeep)+" a month for each level. Up to "+f.max+(f.max==1?" level.":" levels."));
         if(proposing){
             ButtonAPI b=t.addButton((level>0?"Expand":"Establish")+" - "+credits(cost)+", "+goods+" supplies",PREFIX+"make:"+f.name(),w,ROW,3);
-            // No slots: funds and supplies are the only limit.
-            b.setEnabled(u.credits>=cost&&u.supplies>=goods);
+            b.setEnabled(u.hasSite(f)&&u.credits>=cost&&u.supplies>=goods);
         }
     }
     if(!any)t.addPara("No facilities have been established yet.",gray,6);

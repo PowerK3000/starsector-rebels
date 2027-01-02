@@ -163,7 +163,7 @@ public class Board extends BaseIntelPlugin {
  void charter(TooltipMakerAPI t,float w){
     State s=data();
     if(!founded()){
-        t.addPara("Order an agent to Establish Local Presence to found your movement.",8);
+        t.addPara("To found your movement, meet someone in a bar where "+Bars.LOYALTY+" is "+Bars.loyalty(Politics.ORGANIZED)+"% or below, or order an agent to Establish Local Presence.",8);
         return;
     }
     t.addImage(Founding.crest(),48,6);
@@ -201,8 +201,8 @@ public class Board extends BaseIntelPlugin {
     }
     for(MarketAPI m:markets())if(target(m)&&!record(m).network&&Underground.player(m)!=null)
         t.addPara("%s   sleeper cell",5,Misc.getGrayColor(),Misc.getHighlightColor(),m.getName());
-    // Founding goes through Nexerelin's agent order (Establish), so the empty list points there rather than at a port.
-    if(list.isEmpty())t.addPara("No cells yet. Order an agent to Establish Local Presence.",Misc.getGrayColor(),5);
+    // Founding goes through a meeting in a bar (Contact) or Nexerelin's agent order (Establish).
+    if(list.isEmpty())t.addPara("No cells yet. Meet someone in a bar where "+Bars.LOYALTY+" is "+Bars.loyalty(Politics.ORGANIZED)+"% or below, or order an agent to Establish Local Presence.",Misc.getGrayColor(),5);
     t.addPara("Each cell costs 750 credits a month. Manage each underground through its Cell Leader in the world's comm directory.",8);
  }
  /**
@@ -284,7 +284,7 @@ public class Board extends BaseIntelPlugin {
  /**
   * Stands the chapter down, as the retired Board "Stand down the chapter" did: it stops the 750 credit monthly
   * chapter cost and the chapter's political pull. Local sympathizers and the underground council remain, and
-  * a new cell can be founded later through another Establish Local Presence order, after a six-month cooldown.
+  * a new cell can be founded later through another Establish Local Presence order or a meeting in the bar, after a six-month cooldown.
   */
  public static String standDown(MarketAPI m){
     if(!dissolvable(m))return "There is no cell here that can go to sleep now.";
@@ -292,7 +292,7 @@ public class Board extends BaseIntelPlugin {
     // Starts the re-founding cooldown (six months) so standing down and re-founding cannot farm Support.
     record(m).stoodDown=data().turn+1;
     data().note(m.getName()+" - the cell of "+data().name+" is now a sleeper cell.");
-    return "The cell on "+m.getName()+" is now a sleeper cell. Its people, money and stores are still there. It won't build, recruit or raid until an agent wakes it.";
+    return "The cell on "+m.getName()+" is now a sleeper cell. Its people, money and stores are still there. It won't build, recruit or raid until you wake it.";
  }
  public void buttonPressConfirmed(Object id,IntelUIAPI ui){
     boolean wide=hasLargeDescription();

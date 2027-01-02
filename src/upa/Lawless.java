@@ -24,19 +24,22 @@ public class Lawless extends DisposablePirateFleetManager {
     }
     /** The worst war in the system decides. Nothing where pirates rule or are welcome. */
     static int level(StarSystemAPI system){
-        int worst=0;
         if(system==null||p==null||!p.on("pirates")||data()==null)return 0;
+        // Berths rented at one of the player's outposts draw a few of them on their own.
+        int worst=Outposts.pirates(system)?1:0;
         for(MarketAPI m:sector().getEconomy().getMarkets(system))worst=Math.max(worst,level(m));
         return worst;
     }
     static int level(MarketAPI m){
         Politics v=data().worlds.get(m.getId());
-        return v!=null&&v.war&&p.on("pirates")&&v.owner.equals(m.getFactionId())&&m.getFaction().isHostileTo(Factions.PIRATES)?SpaceRules.lawless(v.control):0;
+        if(!p.on("pirates")||m.isPlayerOwned()||!m.getFaction().isHostileTo(Factions.PIRATES))return 0;
+        int war=v!=null&&v.war&&v.owner.equals(m.getFactionId())?SpaceRules.lawless(v.control):0;
+        return Math.max(war,Outposts.pirates(m.getStarSystem())?1:0);
     }
     /** Trade suffers as they gather. Daily, so the figure follows Control and goes when the war does. */
     static void trade(MarketAPI m){
         int n=level(m);
-        if(n>0)m.getAccessibilityMod().modifyFlat(MOD,-SpaceRules.LAWLESS_ACCESS*n,"Pirates drawn by the war");
+        if(n>0)m.getAccessibilityMod().modifyFlat(MOD,-SpaceRules.LAWLESS_ACCESS*n,Outposts.pirates(m.getStarSystem())?"Pirates in the system":"Pirates drawn by the war");
         else m.getAccessibilityMod().unmodifyFlat(MOD);
     }
     /** Now and then a pirate base sends a real raid. The base game runs it from there. */

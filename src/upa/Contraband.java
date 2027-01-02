@@ -53,6 +53,19 @@ final class Contraband {
     }
     static int carried(){return (int)Sanctuary.cargo().getCommodityQuantity(ID);}
 
+    /** Crates this visit has sold to the open market and not yet taken back. */
+    static final class Returns {
+        private float held;
+        void sold(float n){if(n>0)held+=n;}
+        /** Takes back up to what was sold and returns how many of the crates bought go beyond that. */
+        float beyond(float bought){
+            if(!(bought>0))return 0;
+            float back=Math.min(held,bought);
+            held-=back;
+            return bought-back;
+        }
+        void clear(){held=0;}
+    }
     /**
      * The clean paperwork. The game knows only legal and illegal, by faction, so the papers make the crate legal to one
      * faction while one conversation with it is open: a port where you didn't buy crates lately, or a patrol that is
@@ -65,6 +78,7 @@ final class Contraband {
         private SectorEntityToken patrol;
         private int crates;
         private boolean caught;
+        private final Returns returns=new Returns();
         Papers(){super(false);}
 
         void expire(){
@@ -89,12 +103,16 @@ final class Contraband {
         @Override public void reportPlayerOpenedMarketAndCargoUpdated(MarketAPI m){
             // After the shops are stocked: the open market takes crates from you and never offers any.
             // A free port bans nothing, so the game stocks its open shelf with them like any other good.
+            returns.clear();
             if(m!=null)for(SubmarketAPI sub:m.getSubmarketsCopy())
-                if(sub.getPlugin()!=null&&sub.getPlugin().isOpenMarket())sub.getCargo().removeCommodity(ID,sub.getCargo().getCommodityQuantity(ID));
+                if(sub.getPlugin()!=null&&sub.getPlugin().isOpenMarket()&&sub.getCargo()!=null)sub.getCargo().removeCommodity(ID,sub.getCargo().getCommodityQuantity(ID));
             if(m!=null&&m.isIllegal(ID)&&!m.getMemoryWithoutUpdate().getBoolean(BOUGHT))fool(m.getFaction());
         }
         private void unprice(){
-            if(priced!=null)priced.getCommodityData(ID).getPlayerDemandPriceMod().unmodify(PRICE);
+            if(priced!=null){
+                priced.getCommodityData(ID).getPlayerDemandPriceMod().unmodify(PRICE);
+                priced.getCommodityData(ID).getPlayerSupplyPriceMod().unmodify(PRICE);
+            }
             priced=null;
         }
         /**
@@ -106,12 +124,14 @@ final class Contraband {
             MarketAPI m=sub==null?null:sub.getMarket();
             if(m==null||sub.getPlugin()==null||!sub.getPlugin().isOpenMarket()||fooled!=m.getFaction())return;
             m.getCommodityData(ID).getPlayerDemandPriceMod().modifyMult(PRICE,markup(sub.getTariff()),"Clean paperwork");
+            // Buying back costs the same markup, so selling and buying back the same crates never pays.
+            m.getCommodityData(ID).getPlayerSupplyPriceMod().modifyMult(PRICE,markup(sub.getTariff()),"Clean paperwork");
             priced=m;
         }
         @Override public void reportCargoScreenOpened(){}
         @Override public void reportPlayerLeftCargoPods(SectorEntityToken entity){}
         @Override public void reportPlayerNonMarketTransaction(PlayerMarketTransaction t,InteractionDialogAPI d){}
-        @Override public void reportPlayerClosedMarket(MarketAPI m){expire();}
+        @Override public void reportPlayerClosedMarket(MarketAPI m){returns.clear();expire();}
         @Override public void reportShownInteractionDialog(InteractionDialogAPI d){
             if(d==null||!(d.getInteractionTarget() instanceof CampaignFleetAPI f)||carried()<=0||!f.getFaction().isIllegal(ID))return;
             if(Math.random()>=SEEN_THROUGH)fool(f.getFaction());
@@ -127,8 +147,11 @@ final class Contraband {
             if(sub==null||sub.getPlugin()==null||m==null)return;
             boolean black=sub.getPlugin().isBlackMarket();
             float sold=t.getQuantitySold(ID);
-            // Either market: crates bought back off the open shelf could otherwise be sold to it again at a profit, forever.
-            if(t.getQuantityBought(ID)>0){
+            // Taking back what this visit sold to the open market undoes a sale. Anything more is a purchase here.
+            boolean open=sub.getPlugin().isOpenMarket();
+            if(open)returns.sold(sold);
+            float bought=t.getQuantityBought(ID);
+            if((open?returns.beyond(bought):bought)>0){
                 m.getMemoryWithoutUpdate().set(BOUGHT,true,REMEMBERS);
                 if(fooled==m.getFaction())expire();
             }

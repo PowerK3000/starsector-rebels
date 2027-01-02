@@ -221,17 +221,21 @@ public final class Dispatch extends BaseEventIntel {
             case 0 -> "Trade is still getting through.";
             case 1 -> "Each full quarter of the bar costs five accessibility points.";
             case 2 -> "Industry output falls by one, and by two at the top of the bar.";
-            case 3 -> "A rebel victory here brings Independence with heavy damage. "+collapseWarning();
+            case 3 -> "A rebel victory here brings Independence with heavy damage. "+helpLine()+collapseWarning();
             default -> collapseWarning();
-        }+" Relief shipments lower Damage by one and a half points per point of cargo value.";
+        }+" A full relief delivery lowers Damage by "+Shipments.number(Politics.RELIEF)+" points.";
         if(i<=0)return "The government has the rebels cornered. If they can't put fighters on the street, the movement here is finished.";
         if(i<Bars.RISE)return "The government has the upper hand. "+(p!=null&&p.on("groundWar")&&p.on("finalBattle")?"A failed uprising costs the rebels 20% Control and a failed assault underground costs the government as much. ":"")+"If this is below 40% when time runs out, the government wins.";
         if(i==(int)Bars.RISE)return "From here up, the rebels can rise in the open. A Reform movement that never armed can negotiate instead.";
         if(i<SCALE)return "The rebels have the upper hand. When time runs out, 40% or more brings Reform, and 60% or more brings Independence to a movement that is fighting for it.";
         return "The rebels are close to winning. A victory in battle brings Reform or Independence.";
     }
+    private String helpLine(){
+        String help=RuinWarning.help(sector().getEconomy().getMarket(market));
+        return help.isEmpty()?"":help+" ";
+    }
     String collapseWarning(){
-        return "If the opposition wins while Damage is at 100%, the world collapses into ruin. Capitals and other protected worlds break away or stay with their owner instead.";
+        return "If the opposition wins while Damage is at 100%, the world is decivilized. Capitals and other protected worlds break away or stay with their owner instead.";
     }
     public TooltipCreator getStageTooltipImpl(Object id){
         return new BaseFactorTooltip(){public void createTooltip(TooltipMakerAPI t,boolean ex,Object p){
@@ -240,8 +244,8 @@ public final class Dispatch extends BaseEventIntel {
                 // The two ends of the bar are the two sides, so they say what each is fighting for.
                 boolean ind=com.fs.starfarer.api.impl.campaign.ids.Factions.INDEPENDENT.equals(faction);
                 t.addTitle((at==SCALE?front.leader:ind?"Government":sector().getFaction(faction).getDisplayName())+" Victory");
-                t.addPara(Words.literal(at==0?WarGoals.government(faction,power(faction),place,!WarIcons.DIKTAT.equals(crest()))
-                    :WarGoals.opposition(front.leader,faction,power(faction),place,"Reform".equals(front.platform),front.coalition)),10);
+                t.addPara(at==0?WarGoals.government(faction,power(faction),place,!WarIcons.DIKTAT.equals(crest()))
+                    :WarGoals.opposition(front.leader,faction,power(faction),place,"Reform".equals(front.platform),front.coalition),10);
                 t.addPara(at==0?"At 0% Control the rebels are cornered. If they can't put fighters on the street, the movement here is finished."
                     :"At 100% Control the government is close to falling. Winning the battle then brings Reform or Independence.",Misc.getGrayColor(),10);
                 return;
@@ -267,7 +271,7 @@ public final class Dispatch extends BaseEventIntel {
                 case 0 -> "The port remains open. Merchants are watching the approaches for signs of trouble.";
                 case 1 -> "Imports are being rationed, and captains are complaining about delays at the freight terminals.";
                 case 2 -> "The factories are running short of materials and have started cancelling shifts.";
-                case 3 -> "The docks are full of families trying to leave, and some districts have stopped taking orders from the capital. "+collapseWarning();
+                case 3 -> "The docks are full of families trying to leave, and some districts have stopped taking orders from the capital. "+helpLine()+collapseWarning();
                 default -> "The government has lost contact with most of its districts. "+collapseWarning();
             },6);
             if(front.losses>0)t.addPara("Confirmed shipping and combat losses total "+front.losses+" fleet points.",6);
@@ -386,9 +390,9 @@ public final class Dispatch extends BaseEventIntel {
         public Color getDescColor(BaseEventIntel intel){return Misc.getTextColor();}
         public TooltipCreator getMainRowTooltip(BaseEventIntel intel){
             return new BaseFactorTooltip(){public void createTooltip(TooltipMakerAPI t,boolean ex,Object p){
-                t.addPara(Words.literal(line),0);
-                if(!effect.isEmpty())t.addPara(Words.literal(effect),Misc.getHighlightColor(),10);
-                if(!gains.isEmpty())t.addPara(Words.literal(gains),10);
+                t.addPara(line,0);
+                if(!effect.isEmpty())t.addPara(effect,Misc.getHighlightColor(),10);
+                if(!gains.isEmpty())t.addPara(gains,10);
             }};
         }
     }

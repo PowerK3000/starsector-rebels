@@ -32,7 +32,7 @@ enum KeySites {
     Boolean holder(GroundBattleIntel b){
         int attackers=0,defenders=0;
         for(IndustryForBattle site:b.getIndustries())
-            if(of(site.getIndustry())==this&&!site.isContested()&&LocalBattle.working(site.getIndustry())){if(site.heldByAttacker)attackers++;else defenders++;}
+            if(of(site.getIndustry())==this&&!site.isContested()&&!(b instanceof LocalBattle local&&NeutralGround.open(local,site))&&LocalBattle.working(site.getIndustry())){if(site.heldByAttacker)attackers++;else defenders++;}
         return edge(attackers,defenders);
     }
     static void apply(LocalBattle b){

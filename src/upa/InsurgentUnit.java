@@ -10,21 +10,21 @@ import exerelin.campaign.intel.groundbattle.plugins.GroundUnitPlugin;
  */
 public class InsurgentUnit extends GroundUnitPlugin {
     private static final String DRILL="upa_drill";
-    private float drill(){
+    private Personnel cell(){
         Underground u=intel instanceof LocalBattle b&&b.locals.contains(unit.id)?b.books():null;
-        return u==null?0:u.personnel.drill;
+        return u==null?null:u.personnel;
     }
-    private static String why(float drill){return Gunmen.rank(drill)+" Insurgents";}
+    private static String why(Personnel p){return p.green()>0?"Insurgents, some still Gunmen":Gunmen.rank(p.drill)+" Insurgents";}
     @Override public MutableStat getAttackStat(){
         MutableStat s=super.getAttackStat();
-        float d=drill();
-        if(d>0)s.modifyMult(DRILL,Personnel.worth(d)/Personnel.GREEN,why(d));
+        Personnel p=cell();
+        if(p!=null&&p.insurgentWorth()!=Personnel.GREEN)s.modifyMult(DRILL,p.insurgentWorth()/Personnel.GREEN,why(p));
         return s;
     }
     @Override public MutableStat getDefenseStat(){
         MutableStat s=super.getDefenseStat();
-        float d=drill();
-        if(d>0)s.modifyMult(DRILL,Personnel.GREEN/Personnel.worth(d),why(d));
+        Personnel p=cell();
+        if(p!=null&&p.insurgentWorth()!=Personnel.GREEN)s.modifyMult(DRILL,Personnel.GREEN/p.insurgentWorth(),why(p));
         return s;
     }
 }

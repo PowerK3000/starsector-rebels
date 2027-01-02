@@ -13,20 +13,29 @@ import com.fs.starfarer.api.util.Misc;
 import exerelin.campaign.AllianceManager;
 import exerelin.campaign.PlayerFactionStore;
 import exerelin.campaign.SectorManager;
-import exerelin.campaign.alliances.AllianceEventListener;
+import exerelin.campaign.ai.StrategicDefManager;
 import exerelin.campaign.diplomacy.VassalManager;
+import exerelin.campaign.intel.diplomacy.AllianceOfferIntel;
+import com.fs.starfarer.api.Global;
+import exerelin.campaign.alliances.AllianceEventListener;
 import exerelin.campaign.intel.AllianceVoteIntel;
 import exerelin.campaign.intel.diplomacy.DiplomacyIntel;
 import exerelin.utilities.NexConfig;
 import exerelin.utilities.NexFactionConfig;
+import exerelin.utilities.NexUtilsFaction;
+import com.fs.starfarer.api.campaign.PlanetAPI;
+import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exerelin.utilities.NexUtilsReputation;
 import java.util.*;
 import static upa.Rebels.*;
 
 /**
- * Forms and grows the United Persean Alliance among freed nations (and eventually Independents),
- * warms pairs released by the same former ruler, and keeps Independents out of alliance wars
- * unless directly attacked.
+ * Alliances among freed nations come from inclination (AllianceRules): every pair of powers leans together or apart
+ * as events push them, one asks and the other may refuse, and a member that stops wanting it leaves. There can be
+ * several, or none. The first bears the name United Persean Alliance. The player never decides; standing with the
+ * members and between them is what moves it. Also warms pairs released by the same former ruler, and keeps
+ * Independents out of the United Persean Alliance's wars unless directly attacked.
  */
 final class Alliance {
     static boolean enabled() {
@@ -41,7 +50,9 @@ final class Alliance {
 
     static void onLoad() {
         if (data() == null) return;
+        holdNexerelin();
         if (enabled()) {
+            keepExisting();
             ensureWatch();
             return;
         }
@@ -49,6 +60,31 @@ final class Alliance {
         exerelin.campaign.alliances.Alliance upa = AllianceManager.getManager() == null ? null : united();
         if (upa != null && upa.getMembersCopy().contains(AllianceRules.IND))
             AllianceManager.leaveAlliance(AllianceRules.IND, true, true);
+    }
+
+    /**
+     * Nexerelin's strategic AI makes alliances through one action, named in its config. Swapped for ours, which asks
+     * both sides first. The swap lasts as long as the game is running and passes everything through with the switch off.
+     */
+    private static void holdNexerelin() {
+        try {
+            var def = StrategicDefManager.getActionDef("enterAlliance");
+            if (def == null) Global.getLogger(Alliance.class).error("Rebels: Nexerelin has no enterAlliance action; its AI can ally free nations unasked.");
+            else def.classPath = NationAllianceAction.class.getName();
+        } catch (Throwable e) {
+            Global.getLogger(Alliance.class).error("Rebels: could not hold Nexerelin's alliance action", e);
+        }
+    }
+
+    /** Alliances a save already had when consent arrived are kept: nobody in them walks out over cooling feelings. */
+    private static void keepExisting() {
+        War.Book book = War.book();
+        if (book.alliancesSeen || AllianceManager.getManager() == null) return;
+        for (exerelin.campaign.alliances.Alliance a : AllianceManager.getAllianceList())
+            for (String m : a.getMembersCopy())
+                if (NationSlots.contains(m))
+                    for (String other : a.getMembersCopy()) if (!other.equals(m)) bond(m, other).old = true;
+        book.alliancesSeen = true;
     }
 
     /** The living alliance Rebels founded, whatever its members call it now; null when there is none. */
@@ -69,6 +105,7 @@ final class Alliance {
     /** The slot is about to pass to another nation, which must be able to earn its own welcomes. */
     static void forget(String slot) {
         State s = data();
+        if (s != null) War.book().bonds().keySet().removeIf(k -> k.startsWith(slot + "|") || k.endsWith("|" + slot));
         if (s != null && s.weldedPairs != null)
             s.weldedPairs.removeIf(k -> k.startsWith(slot + "|") || k.endsWith("|" + slot));
     }
@@ -89,139 +126,312 @@ final class Alliance {
         }
     }
 
-    /** Monthly pass: founds or grows the United Persean Alliance and invites Independents when ready. */
+    /** What two powers remember of each other. Saved in War.Book; a field left 0 means never. */
+    static final class Bond {
+        float pull;
+        boolean known, old;
+        int friendMonths, aidTurn, brokenTurn, refusedTurn;
+    }
+
+    private static Bond bond(String a, String b) {
+        return War.book().bonds().computeIfAbsent(AllianceRules.pairKey(a, b), k -> new Bond());
+    }
+    private static int age(int turn) {
+        return turn <= 0 ? -1 : Math.max(0, data().turn - turn);
+    }
+
+    /** Living free nations: read from the markets, so one freed this month is seen before Nex's own recheck. */
+    private static List<String> living() {
+        Set<String> active = new HashSet<>();
+        for (MarketAPI m : sector().getEconomy().getMarketsCopy())
+            if (m != null && !m.isHidden() && m.getFactionId() != null) active.add(m.getFactionId());
+        List<String> out = new ArrayList<>();
+        for (int i = 1; i <= NationSlots.COUNT; i++) {
+            String slot = NationSlots.id(i);
+            if (active.contains(slot) && sector().getFaction(slot) != null) out.add(slot);
+        }
+        return out;
+    }
+
+    /** Everything a month's judgment needs, gathered once. */
+    private static final class Month implements AllianceRules.Ground {
+        final List<String> nations = living();
+        final List<exerelin.campaign.alliances.Alliance> alliances = new ArrayList<>();
+        final List<List<String>> blocs = new ArrayList<>();
+        final Map<String, Integer> worlds = new HashMap<>();
+        final Map<String, SectorEntityToken> prize = new HashMap<>();
+        final List<String> powers = new ArrayList<>();
+
+        Month() {
+            for (exerelin.campaign.alliances.Alliance a : AllianceManager.getAllianceList()) {
+                if (a.getMembersCopy().isEmpty()) continue;
+                alliances.add(a);
+                blocs.add(new ArrayList<>(new TreeSet<>(a.getMembersCopy())));
+            }
+            for (MarketAPI m : sector().getEconomy().getMarketsCopy())
+                if (m != null && !m.isHidden() && m.getFactionId() != null) worlds.merge(m.getFactionId(), 1, Integer::sum);
+            for (String id : worlds.keySet())
+                if (sector().getFaction(id) != null && !NexUtilsFaction.isPirateFaction(id) && !AllianceRules.IND.equals(id))
+                    powers.add(id);
+            Collections.sort(powers);
+        }
+
+        @Override public List<String> nations() { return nations; }
+        @Override public List<List<String>> blocs() { return blocs; }
+        @Override public float temper(String id) {
+            if (!NationSlots.contains(id)) return 0;
+            Nations.Identity nation = Nations.holder(id);
+            return AllianceRules.temper(nation == null ? null : nation.character, worlds.getOrDefault(id, 0));
+        }
+        @Override public boolean hostile(String a, String b) {
+            FactionAPI f = sector().getFaction(a);
+            return f != null && sector().getFaction(b) != null && f.isHostileTo(b);
+        }
+        @Override public float pull(String a, String b) {
+            Bond known = War.book().bonds().get(AllianceRules.pairKey(a, b));
+            return known != null && known.known ? known.pull : AllianceRules.target(facts(a, b));
+        }
+        @Override public boolean tied(String id) {
+            VassalManager vassals = VassalManager.getInstance();
+            return vassals != null && vassals.isVassal(id);
+        }
+        @Override public boolean fits(String asker, int bloc) {
+            return AllianceManager.isAlignmentCompatible(asker, alliances.get(bloc));
+        }
+        @Override public boolean bound(String id, int bloc) {
+            for (String other : blocs.get(bloc)) {
+                Bond known = War.book().bonds().get(AllianceRules.pairKey(id, other));
+                if (known != null && known.old) return true;
+            }
+            return false;
+        }
+        @Override public boolean cooling(String asker, String other) {
+            Bond known = War.book().bonds().get(AllianceRules.pairKey(asker, other));
+            return known != null && known.refusedTurn > 0 && age(known.refusedTurn) < AllianceRules.COOLDOWN;
+        }
+
+        /** The power both are at war with, the one a player would name first; null when there is none. */
+        String sharedFoe(String a, String b) {
+            for (String id : powers)
+                if (!id.equals(a) && !id.equals(b) && hostile(a, id) && hostile(b, id)) return id;
+            return hostile(a, Factions.PLAYER) && hostile(b, Factions.PLAYER) ? Factions.PLAYER : null;
+        }
+        /** The nearest empty world worth settling to a power's first world; null for a power with none near. */
+        SectorEntityToken prize(String id) {
+            if (prize.containsKey(id)) return prize.get(id);
+            SectorEntityToken home = null, best = null;
+            for (MarketAPI m : sector().getEconomy().getMarketsCopy())
+                if (id.equals(m.getFactionId()) && !m.isHidden() && m.getPrimaryEntity() != null) {
+                    home = m.getPrimaryEntity();
+                    break;
+                }
+            float near = 10;
+            if (home != null) for (StarSystemAPI system : sector().getStarSystems()) {
+                float d = Misc.getDistanceLY(home.getLocationInHyperspace(), system.getLocation());
+                if (d >= near) continue;
+                for (PlanetAPI planet : system.getPlanets()) {
+                    MarketAPI m = planet.getMarket();
+                    if (planet.isStar() || m == null || !m.isPlanetConditionMarketOnly() || m.getHazardValue() > 1.5f) continue;
+                    near = d;
+                    best = planet;
+                    break;
+                }
+            }
+            prize.put(id, best);
+            return best;
+        }
+        boolean sameRuler(String a, String b) {
+            String mine = Nations.ruler(a);
+            return mine != null && mine.equals(Nations.ruler(b));
+        }
+        AllianceRules.Facts facts(String a, String b) {
+            Bond bond = War.book().bonds().get(AllianceRules.pairKey(a, b));
+            FactionAPI f = sector().getFaction(a), player = sector().getPlayerFaction();
+            SectorEntityToken mine = NationSlots.contains(a) && NationSlots.contains(b) ? prize(a) : null;
+            return new AllianceRules.Facts(sameRuler(a, b), sharedFoe(a, b) != null,
+                bond == null ? -1 : age(bond.aidTurn), f == null ? 0 : f.getRelationship(b),
+                bond == null ? 0 : bond.friendMonths, mine != null && mine == prize(b),
+                bond == null ? -1 : age(bond.brokenTurn),
+                player.isAtWorst(a, RepLevel.WELCOMING) && player.isAtWorst(b, RepLevel.WELCOMING), hostile(a, b));
+        }
+        /** Every pair a decision can turn on: nations with each other, with the Independents and with anyone allied. */
+        Set<String> others() {
+            Set<String> out = new LinkedHashSet<>(nations);
+            if (sector().getFaction(AllianceRules.IND) != null) out.add(AllianceRules.IND);
+            for (List<String> bloc : blocs) out.addAll(bloc);
+            out.addAll(powers);
+            out.remove(Factions.PLAYER);
+            return out;
+        }
+        /** Moves every pair a month closer to what events justify. */
+        void feel(java.util.Random dice) {
+            Set<String> seen = new HashSet<>();
+            for (String a : nations) for (String b : others()) {
+                String key = AllianceRules.pairKey(a, b);
+                if (key == null || !seen.add(key) || sector().getFaction(b) == null) continue;
+                Bond bond = bond(a, b);
+                bond.friendMonths = sector().getFaction(a).getRelationship(b) >= AllianceRules.WELCOMING_MIN
+                    ? bond.friendMonths + 1 : 0;
+                float target = AllianceRules.target(facts(a, b));
+                if (!bond.known) {
+                    // Allies from before this was kept stay as willing as they were.
+                    int in = AllianceRules.blocOf(blocs, a);
+                    bond.pull = in >= 0 && blocs.get(in).contains(b) ? Math.max(target, AllianceRules.ASK) : AllianceRules.BASE;
+                    bond.known = true;
+                }
+                bond.pull = AllianceRules.drift(bond.pull, target, dice.nextFloat());
+            }
+        }
+    }
+
+    /** Monthly pass: feelings move, then at most one power asks, or walks out. */
     static void month() {
         if (!enabled() || data() == null) return;
         AllianceManager manager = AllianceManager.getManager();
         if (manager == null || !NexConfig.enableAlliances) return;
         Watch watch = ensureWatch();
+        Month now = new Month();
+        if (now.nations.isEmpty()) return;
+        java.util.Random dice = SpaceRules.dice("alliances", data().turn, 60);
+        now.feel(dice);
+        AllianceBoard.install();
+        AllianceRules.Move move = AllianceRules.decide(now, dice);
+        if (move != null) carry(manager, now, move);
+        inviteIndependents(manager, watch);
+    }
 
-        // Scan markets directly so nations freed this month are visible before Nex's 0.5-day live-faction recheck.
-        Set<String> activeFactions = new HashSet<>();
-        for (MarketAPI m : sector().getEconomy().getMarketsCopy()) {
-            if (m != null && !m.isHidden() && m.getFactionId() != null) {
-                activeFactions.add(m.getFactionId());
+    private static void carry(AllianceManager manager, Month now, AllianceRules.Move move) {
+        String a = factionName(move.a());
+        exerelin.campaign.alliances.Alliance bloc = move.bloc() < 0 ? null : now.alliances.get(move.bloc());
+        switch (move.kind()) {
+            case LEAVE -> {
+                for (String m : now.blocs.get(move.bloc())) if (!m.equals(move.a())) bond(move.a(), m).brokenTurn = data().turn;
+                String name = bloc.getName();
+                manager.leaveAlliance(move.a(), bloc, false, true);
+                report(a + " has left the " + name + ". Its partners call it a broken promise.");
             }
-        }
-        List<String> livingNations = new ArrayList<>();
-        for (int i = 1; i <= NationSlots.COUNT; i++) {
-            String slot = NationSlots.id(i);
-            if (activeFactions.contains(slot) && sector().getFaction(slot) != null) {
-                livingNations.add(slot);
+            case REFUSED -> {
+                bond(move.a(), move.b()).refusedTurn = data().turn;
+                report(bloc == null ? a + " asked " + factionName(move.b()) + " to stand with it. The answer was no."
+                    : a + " asked to join the " + bloc.getName() + ". The answer was no.");
             }
-        }
-
-        Map<String, String> existingAllianceByFaction = new HashMap<>();
-        for (String id : livingNations) {
-            exerelin.campaign.alliances.Alliance a = AllianceManager.getFactionAlliance(id);
-            if (a != null) existingAllianceByFaction.put(id, a.getName());
-        }
-        exerelin.campaign.alliances.Alliance indAlliance = AllianceManager.getFactionAlliance(AllianceRules.IND);
-        if (indAlliance != null) existingAllianceByFaction.put(AllianceRules.IND, indAlliance.getName());
-
-        AllianceRules.Relations rel = new AllianceRules.Relations() {
-            @Override public float rel(String a, String b) {
-                FactionAPI fa = a == null ? null : sector().getFaction(a);
-                FactionAPI fb = b == null ? null : sector().getFaction(b);
-                return fa == null || fb == null ? 0f : fa.getRelationship(b);
+            case FOUND -> {
+                friends(move.a(), List.of(move.b()));
+                // The first of them carries the name; any other is named the way Nexerelin names alliances.
+                var made = united() == null
+                    ? AllianceManager.createAlliance(move.a(), move.b(), exerelin.campaign.alliances.Alliance.Alignment.DIPLOMATIC, AllianceRules.NAME)
+                    : AllianceManager.createAlliance(move.a(), move.b(), exerelin.campaign.alliances.Alliance.Alignment.DIPLOMATIC);
+                if (made == null) return;
+                if (AllianceRules.NAME.equals(made.getName())) data().unitedId = made.uuId;
+                report(a + " asked " + factionName(move.b()) + " to stand with it, and together they formed the " + made.getName() + ".");
             }
-            @Override public boolean hostile(String a, String b) {
-                FactionAPI fa = a == null ? null : sector().getFaction(a);
-                FactionAPI fb = b == null ? null : sector().getFaction(b);
-                return fa != null && fb != null && fa.isHostileTo(b);
-            }
-        };
-
-        exerelin.campaign.alliances.Alliance upa = united();
-        if (upa == null) {
-            String[] founders = AllianceRules.pickFounders(null, livingNations, existingAllianceByFaction, rel);
-            if (founders != null && founders.length >= 2) {
-                upa = AllianceManager.createAlliance(
-                    founders[0], founders[1],
-                    exerelin.campaign.alliances.Alliance.Alignment.DIPLOMATIC,
-                    AllianceRules.NAME
-                );
-                if (upa != null) {
-                    data().unitedId = upa.uuId;
-                    for (String m : upa.getMembersCopy()) existingAllianceByFaction.put(m, upa.getName());
-                    report(factionName(founders[0]) + " and " + factionName(founders[1]) + " formed the " + AllianceRules.NAME + ".");
+            case JOIN -> {
+                if (bloc.requirePlayerApproval()) {
+                    offer(now, move, bloc);
+                    return;
                 }
-            }
-        }
-
-        if (upa != null) {
-            Set<String> fullMembers = upa.getMembersCopy();
-            Set<String> nonVassalAvgMembers = nonVassalMembers(fullMembers);
-            List<String> joiners = nonVassalAvgMembers.isEmpty()
-                ? AllianceRules.pickJoiners(fullMembers, livingNations, existingAllianceByFaction, averageRelations(upa, rel))
-                : AllianceRules.pickJoiners(nonVassalAvgMembers, livingNations, existingAllianceByFaction, rel);
-            if (joiners != null) {
-                for (String id : joiners) {
-                    Set<String> currentMembers = upa.getMembersCopy();
-                    if (existingAllianceByFaction.get(id) != null || currentMembers.contains(id)) continue;
-                    if (AllianceRules.anyHostile(id, currentMembers, rel) || !upa.isAlignmentCompatible(id)) continue;
-                    if (upa.getAverageRelationshipWithFaction(id) < AllianceManager.MIN_RELATIONSHIP_TO_JOIN) continue;
-                    manager.joinAlliance(id, upa);
-                    for (String m : upa.getMembersCopy()) existingAllianceByFaction.put(m, upa.getName());
-                    report(factionName(id) + " joined the " + upa.getName() + ".");
-                }
-            }
-
-            FactionAPI ind = sector().getFaction(AllianceRules.IND);
-            Set<String> membersAfterJoins = upa.getMembersCopy();
-            if (AllianceRules.canInviteIndependents(
-                    membersAfterJoins,
-                    existingAllianceByFaction.get(AllianceRules.IND),
-                    ind != null,
-                    averageRelations(upa, rel))
-                && !AllianceRules.anyHostile(AllianceRules.IND, membersAfterJoins, rel)) {
-                // Belt-and-suspenders: joinAlliance checks victory, and non-playable Independents must stay out of liveFactionIds.
-                NexFactionConfig cfg = NexConfig.getFactionConfig(AllianceRules.IND);
-                if ((cfg == null || !cfg.playableFaction) && SectorManager.isFactionAlive(AllianceRules.IND)) {
-                    SectorManager.removeLiveFactionId(AllianceRules.IND);
-                }
-                if (watch != null) watch.snapshot();
-                manager.joinAlliance(AllianceRules.IND, upa);
-                existingAllianceByFaction.put(AllianceRules.IND, upa.getName());
-                report("Independents joined the " + upa.getName() + ".");
+                friends(move.a(), now.blocs.get(move.bloc()));
+                manager.joinAlliance(move.a(), bloc);
+                report(a + " asked to join the " + bloc.getName() + " and was welcomed.");
             }
         }
     }
+    /** The player's alliance is the player's to open: ask through Nexerelin's own offer, at most once in a while. */
+    private static void offer(Month now, AllianceRules.Move move, exerelin.campaign.alliances.Alliance bloc) {
+        FactionAPI asker = sector().getFaction(move.a());
+        if (asker == null || !NexConfig.npcAllianceOffers
+                || asker.getMemoryWithoutUpdate().getBoolean(AllianceOfferIntel.MEM_KEY_COOLDOWN)) return;
+        for (String m : now.blocs.get(move.bloc())) if (!m.equals(move.a())) bond(move.a(), m).refusedTurn = data().turn;
+        new AllianceOfferIntel(move.a(), bloc, null).init();
+    }
 
-    private static Set<String> nonVassalMembers(Set<String> members) {
-        VassalManager vm = VassalManager.getInstance();
-        if (vm == null) return members;
-        Set<String> out = new HashSet<>();
-        for (String m : members) if (!vm.isVassal(m)) out.add(m);
+    /** Allies are friends: without this Nexerelin would put a new member straight back out. */
+    private static void friends(String id, List<String> others) {
+        FactionAPI f = sector().getFaction(id);
+        if (f != null) for (String other : others) if (!other.equals(id)) f.ensureAtWorst(other, RepLevel.FRIENDLY);
+    }
+
+    private static void inviteIndependents(AllianceManager manager, Watch watch) {
+        exerelin.campaign.alliances.Alliance upa = united();
+        FactionAPI ind = sector().getFaction(AllianceRules.IND);
+        if (upa == null || ind == null || AllianceManager.getFactionAlliance(AllianceRules.IND) != null) return;
+        Month now = new Month();
+        List<String> members = new ArrayList<>(upa.getMembersCopy());
+        boolean reason = false;
+        for (String m : members) {
+            AllianceRules.Facts f = now.facts(AllianceRules.IND, m);
+            if (f.hostile()) return;
+            reason |= f.sharedFear() || f.aidAge() >= 0 && f.aidAge() <= AllianceRules.AID_MEMORY || f.friendMonths() >= 12;
+        }
+        if (!AllianceRules.independentsJoin(members, reason, AllianceRules.will(now, AllianceRules.IND, members))) return;
+        // joinAlliance checks victory, and non-playable Independents must stay out of liveFactionIds.
+        NexFactionConfig cfg = NexConfig.getFactionConfig(AllianceRules.IND);
+        if ((cfg == null || !cfg.playableFaction) && SectorManager.isFactionAlive(AllianceRules.IND))
+            SectorManager.removeLiveFactionId(AllianceRules.IND);
+        if (watch != null) watch.snapshot();
+        friends(AllianceRules.IND, members);
+        manager.joinAlliance(AllianceRules.IND, upa);
+        report("Independents joined the " + upa.getName() + ".");
+    }
+
+    /** Whether two powers want each other enough for the first to ask and the second to agree. */
+    static boolean inclined(String a, String b) {
+        return enabled() && data() != null && consents(List.of(a), List.of(b), false);
+    }
+
+    /** The same judgment for whole sides. With the feature off, Nexerelin decides as it always did. */
+    static boolean consents(Collection<String> askers, Collection<String> asked, boolean playerAsks) {
+        if (!enabled() || data() == null) return true;
+        return AllianceRules.consents(new Month(), askers, asked, playerAsks);
+    }
+
+    /** One line per nation that leans somewhere, with why, in words. */
+    static List<String> leanings() {
+        List<String> out = new ArrayList<>();
+        if (!enabled() || data() == null) return out;
+        Month now = new Month();
+        for (String id : now.nations) {
+            String best = null;
+            float most = -1;
+            for (String other : now.nations) {
+                if (other.equals(id)) continue;
+                float pull = now.pull(id, other);
+                if (pull > most) { most = pull; best = other; }
+            }
+            if (best == null) continue;
+            float will = most + now.temper(id);
+            String how = will >= AllianceRules.ASK ? " would stand with " : will >= AllianceRules.LEAVE ? " is warming to " : " is cool toward ";
+            if (now.hostile(id, best)) how = " is at war with ";
+            var bloc = AllianceManager.getFactionAlliance(id);
+            StringBuilder line = new StringBuilder(factionName(id)
+                + (bloc == null ? "" : ", of the " + bloc.getName() + ",") + how + factionName(best) + ".");
+            AllianceRules.Facts f = now.facts(id, best);
+            if (f.sameRuler()) line.append(" They broke from the same ruler.");
+            String foe = now.sharedFoe(id, best);
+            if (foe != null) line.append(Factions.PLAYER.equals(foe) ? " Both are at war with you." : " Both are at war with " + factionName(foe) + ".");
+            if (f.aidAge() >= 0 && f.aidAge() <= AllianceRules.AID_MEMORY) line.append(" Their fleets have fought side by side.");
+            if (f.friendMonths() >= 12) line.append(" They have been friends a long while.");
+            if (f.sameWorld()) line.append(" Both want to settle " + now.prize(id).getName() + ".");
+            if (f.brokenAge() >= 0 && f.brokenAge() <= AllianceRules.BROKEN_MEMORY) line.append(" A promise between them was broken.");
+            if (f.playerFriend()) line.append(" You are on good terms with both, which helps.");
+            Nations.Identity nation = Nations.holder(id);
+            String kind = nation == null ? null : nation.character;
+            if ("RECLUSE".equals(kind)) line.append(" It would rather be left alone.");
+            if ("FEDERALIST".equals(kind) || "LIBERATOR".equals(kind)) line.append(" Its government looks for company.");
+            if (now.worlds.getOrDefault(id, 0) >= 3) line.append(" It is strong enough to stand alone.");
+            out.add(line.toString());
+        }
         return out;
     }
 
-    /**
-     * Mirrors Nex's Alliance.getAverageRelationshipWithFaction by excluding vassals from the average
-     * while preserving full membership for hostility checks and freed-nation counts.
-     */
-    private static AllianceRules.Relations averageRelations(
-            final exerelin.campaign.alliances.Alliance upa, final AllianceRules.Relations base) {
-        VassalManager vm = VassalManager.getInstance();
-        if (vm == null) return base;
-        final Set<String> members = upa.getMembersCopy();
-        boolean hasVassal = false;
-        for (String m : members) if (vm.isVassal(m)) { hasVassal = true; break; }
-        if (!hasVassal) return base;
-        return new AllianceRules.Relations() {
-            @Override public float rel(String a, String b) {
-                if (members.contains(a) && !members.contains(b)) {
-                    return sector().getFaction(b) != null ? upa.getAverageRelationshipWithFaction(b) : 0f;
-                }
-                if (members.contains(b) && !members.contains(a)) {
-                    return sector().getFaction(a) != null ? upa.getAverageRelationshipWithFaction(a) : 0f;
-                }
-                return base.rel(a, b);
-            }
-            @Override public boolean hostile(String a, String b) {
-                return base.hostile(a, b);
-            }
-        };
+    /** Free nations whose fleets fought on the same side remember it. */
+    private static void sidedWith(List<CampaignFleetAPI> fleets) {
+        Set<String> ids = new TreeSet<>();
+        for (CampaignFleetAPI f : fleets) if (f != null && f.getFaction() != null) ids.add(f.getFaction().getId());
+        for (String a : ids) {
+            if (!NationSlots.contains(a)) continue;
+            for (String b : ids) if (!a.equals(b) && !Factions.PLAYER.equals(b)) bond(a, b).aidTurn = Math.max(1, data().turn);
+        }
     }
 
     private static String factionName(String id) {
@@ -338,7 +548,9 @@ final class Alliance {
         }
 
         @Override public void reportBattleFinished(CampaignFleetAPI winner, BattleAPI battle) {
-            if (!enabled() || battle == null) return;
+            if (!enabled() || data() == null || battle == null) return;
+            sidedWith(sideFleets(battle.getSideOne(), battle.getSnapshotSideOne()));
+            sidedWith(sideFleets(battle.getSideTwo(), battle.getSnapshotSideTwo()));
             FactionAPI ind = sector().getFaction(AllianceRules.IND);
             if (ind == null) return;
 

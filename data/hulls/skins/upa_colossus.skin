@@ -1,0 +1,19 @@
+{
+ "baseHullId": "colossus",
+ "skinHullId": "upa_colossus",
+ "hullName": "Colossus (R)",
+ "hullDesignation": "Cruiser",
+ "descriptionId": "colossus",
+ "descriptionPrefix": "A bulk freighter with guns on it. The holds are braced so it can take hits. Its sensors often give false readings, which hurts the gunnery.",
+ "tags": [
+  "upa_rebel",
+  "no_bp_drop"
+ ],
+ "tech": "Rebel",
+ "baseValueMult": 0.65,
+ "spriteName": "graphics/ships/colossus/colossus.png",
+ "builtInMods": [
+  "reinforcedhull",
+  "glitched_sensors"
+ ]
+}

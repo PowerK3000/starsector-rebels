@@ -23,6 +23,12 @@ final class SpaceRules {
     static final float TURN_BACK=.5f;
     static int smuggledArms(int size){return 3*Math.max(1,size-2);}
     static int smuggledSupplies(int size){return 6*Math.max(1,size-2);}
+    /** Hired fighters on a smuggler run: a handful beside what a captain can buy and bring in one visit. */
+    static int smuggledGunmen(int size){return 2*Math.max(1,size-2);}
+    /** How many of them a cell can hide: every fighter on a world comes out of the same willing crowd. */
+    static int hidden(int brought,float willing,int enlisted){
+        return Math.max(0,Math.min(brought,Underground.crowd(willing)-Math.max(0,enlisted)));
+    }
     /** Fleet points, as Nexerelin sizes them; smugglers fly at half. */
     static float convoy(int size,boolean government){return 24f*Math.max(1,size)*(government?1:.5f);}
 
@@ -43,6 +49,8 @@ final class SpaceRules {
     static int prisoners(int size){return 12*(1<<Math.max(0,Math.min(size-3,5)));}
     static final float FLIGHT_DAMAGE=25, FLIGHT_CHANCE=.2f, FLIGHT_RANGE=10;
     static final int FLIGHT_MONTHS=8;
+    /** Chance that some stay for good when a world's refugees would have gone home. */
+    static final float SETTLE_CHANCE=.1f;
 
     // ---- An invasion by somebody else ----
     /** People who come out to help an invader against a government they hate, against the militia that defends it. */
@@ -57,7 +65,26 @@ final class SpaceRules {
     static final float WRATH_SHIPMENT=12, WRATH_MARKET=6, WRATH_RAID=10, WRATH_JOB=20;
 
     // ---- Work for a cell leader ----
-    static final float JOB_CONTROL=3, JOB_SUPPORT=4;
+    static final float JOB_SUPPORT=4;
+
+    // ---- How far one player moves a war ----
+    /** Control moved by a job and by a full delivery of fighters or arms, for worlds of size 3-4, 5, 6, 7, and 8 or more. */
+    private static final float[][] WAR_PUSH={{6,5},{5,4},{4,3},{3,2.5f},{2,1.5f}};
+    /** Control moved by 30 supplies or food on the smallest worlds. Bigger worlds take the same share off it as off a delivery. */
+    private static final float SUPPLY_PUSH=3;
+    private static float[] push(int size){return WAR_PUSH[Math.max(0,Math.min(WAR_PUSH.length-1,size-4))];}
+    static float job(int size){return push(size)[0];}
+    static float delivery(int size){return push(size)[1];}
+    static float supplies(int size){return SUPPLY_PUSH*delivery(size)/WAR_PUSH[0][1];}
+    /** The transport's own arrival has already moved Control; this is what makes a job on it come to one job's worth. */
+    static float transportMore(int size,boolean rebels){return job(size)-(rebels?PASSAGE_WON:PASSAGE_LOST);}
+
+    // ---- Deliveries ----
+    /** The share of a full load of fighters or arms that counts at all. */
+    static final float LOAD_LEAST=.3f;
+    /** A full load of fighters for worlds of size 3 to 8, over the 40 of a size 3 world. */
+    private static final float[] LOADS={1,1.5f,2.25f,3.375f,5,7.5f};
+    static float loadScale(int size){return LOADS[Math.max(0,Math.min(LOADS.length-1,size-3))];}
 
     // ---- Mercenaries, and the ruler who wants its world back ----
     static final float HIRE_CHANCE=.08f, HIRE_SWING=3, HIRE_GOVERNMENT=40, HIRE_REBELS=25;

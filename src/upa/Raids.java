@@ -52,15 +52,21 @@ final class Raids {
         // Before the month's estimates: the government's raid, the rising and the rebels' raid all read the garrison.
         hold(m,data().worlds.get(m.getId()));
         u.government=()->Uprising.engaged(m)?null:site(m,data().worlds.get(m.getId()));
-        if(m.hasCondition(Conditions.PIRATE_ACTIVITY)){
-            u.sheltered=PIRATE_COVER;
-            u.smuggled=Underground.PROCURE_PER_LEVEL*Underground.scale(m.getSize());
-        }
+        if(m.hasCondition(Conditions.PIRATE_ACTIVITY))u.smuggled=Underground.PROCURE_PER_LEVEL*Underground.scale(m.getSize());
+        int[] around=around(m);
+        u.sheltered=around[0];u.hunted=around[1];
+    }
+
+    /** What the world itself does to Exposure each month: {cover from pirates, heat from the military}. */
+    static int[] around(MarketAPI m){
+        if(!on())return new int[]{0,0};
+        int hunted=0;
         for(Industry i:m.getIndustries()){
             if(i==null||i.getSpec()==null||!i.isFunctional())continue;
-            u.hunted=Math.max(u.hunted,i.getSpec().hasTag(Industries.TAG_COMMAND)?COMMAND
+            hunted=Math.max(hunted,i.getSpec().hasTag(Industries.TAG_COMMAND)?COMMAND
                 :i.getSpec().hasTag(Industries.TAG_MILITARY)?BASE:i.getSpec().hasTag(Industries.TAG_PATROL)?PATROL:0);
         }
+        return new int[]{m.hasCondition(Conditions.PIRATE_ACTIVITY)?PIRATE_COVER:0,hunted};
     }
 
     /** The part of the garrison that will fight its own people, and the ground, or null when Nexerelin cannot say, in which case nobody raids. */

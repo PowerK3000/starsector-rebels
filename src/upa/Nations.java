@@ -40,6 +40,22 @@ final class Nations {
         int page;
         /** It broke from the Independents, whom its page cannot call a former power. */
         boolean unaligned;
+        /** The player accepted the leadership (Leadership). False in older saves. */
+        boolean governed;
+        /** It has come of age (ComingOfAge): no longer a newborn. False in older saves until it has held the mark again. */
+        boolean grown;
+        /** Months in a row it has met the mark. */
+        int grownMonths;
+        /** Powers it gave a reason to notice it early (BeneathNotice). Null until there is one. */
+        Set<String> provoked;
+        /** Powers whose war with it the protection leaves alone until peace (BeneathNotice). Null until there is one. */
+        Set<String> standing;
+        /** When the old ruler's truce began (OldRulerTruce). Null when there is none, as for every nation in an older save. */
+        Long truceFrom;
+        /** The start of the truce this nation broke by attacking. */
+        Long broke;
+        /** For a nation with no founding year: the cycle its Frontier Rush is counted from. */
+        int rushFrom;
         Identity(String slot,String name,String article,String crest,String logo){
             this.slot=slot;this.name=name;this.article=article;this.crest=crest;this.logo=logo;
         }
@@ -110,7 +126,9 @@ final class Nations {
         if(!p.on("nations")||m==null||!isSlot(slot))return false;
         boolean created=!identities().containsKey(m.getId());
         Identity identity=identify(m,slot);
-        if(!occupied(m.getId()).contains(slot))vacate(slot,identity);
+        // The same nation rising again is still the one others broke from.
+        boolean again=!created&&slot.equals(identity.slot);
+        if(!occupied(m.getId()).contains(slot))vacate(slot,identity,again);
         identity.slot=slot;
         identity.ruler=m.getFactionId();
         if(!identity.led&&NationFlags.taken(identity))identity.flag=NationFlags.pick(m.getId(),identity);
@@ -124,12 +142,12 @@ final class Nations {
     /** Clears a dead nation's slot for its next holder. A test replaces it, because it needs all of Nexerelin. */
     static java.util.function.Consumer<String> slate=NationSlate::clear;
     /** Nothing of the slot's last nation may pass to the next: not its claim, and not the grudge others hold against it. */
-    private static void vacate(String slot,Identity next){
+    private static void vacate(String slot,Identity next,boolean again){
         slate.accept(slot);
         Alliance.forget(slot);
         for(Identity other:identities().values())if(other!=null&&other!=next){
             if(slot.equals(other.slot))other.slot="";
-            if(slot.equals(other.ruler))other.ruler=null;
+            if(!again&&slot.equals(other.ruler))other.ruler=null;
         }
     }
     private static Identity identify(MarketAPI m,String slot){
@@ -204,7 +222,7 @@ final class Nations {
         if(!on()||!isSlot(slot)||owner==null||!owner.equals(ruler(slot)))return false;
         Identity nation=holder(slot);
         return nation!=null&&NationCharacter.LIBERATOR.name().equals(nation.character)
-            &&!allied.test(slot,owner);
+            &&!allied.test(slot,owner)&&!OldRulerTruce.holds(slot,owner);
     }
     /** A test replaces it, because it needs Nexerelin's settings. */
     static java.util.function.BiPredicate<String,String> allied=(a,b)->exerelin.campaign.AllianceManager.areFactionsAllied(a,b);
@@ -232,7 +250,7 @@ final class Nations {
     static void grudge(String winner,Politics v){
         FactionAPI free=sector().getFaction(winner);
         if(free==null||v==null||v.owner==null||winner.equals(v.owner)||IND.equals(v.owner)||IND.equals(winner)||allied.test(winner,v.owner))return;
-        float floor="Opposition".equals(v.victor)?WAR:BITTER;
+        float floor="Opposition".equals(v.victor)&&!OldRulerTruce.holds(winner,v.owner)?WAR:BITTER;
         if(free.getRelationship(v.owner)>floor)free.setRelationship(v.owner,floor);
     }
     static void transferred(MarketAPI m,String slot){
@@ -241,6 +259,12 @@ final class Nations {
         identity.slot=slot;
         remember(identity,data().worlds.get(m.getId()));
         apply(identity);
+        // Born now only if this is the one world it has.
+        if(!occupied(m.getId()).contains(slot)){
+            // Born or reborn: the enemies the last one made are not this one's.
+            identity.provoked=null;identity.standing=null;
+        }
+        if(!occupied(m.getId()).contains(slot))OldRulerTruce.begin(identity,data().worlds.get(m.getId()));
         NationFlags.offer();
         // A fresh state starts cautiously neutral towards everyone but its former ruler.
         FactionAPI nation=sector().getFaction(slot);

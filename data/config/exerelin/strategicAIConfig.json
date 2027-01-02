@@ -1,5 +1,12 @@
 {
   "concerns": {
+    "rebels_beneathNotice": {
+      "name": "Beneath Notice",
+      "desc": "$TheFaction has a new flag and not much else. It is not worth a fleet.",
+      "classPath": "upa.BeneathNoticeConcern",
+      "tags": [],
+      "module": "DIPLOMATIC"
+    },
     "rebels_formerRulers": {
       "name": "Former Rulers",
       "desc": "Our former rulers, $theOtherFaction, want us back. $TheFaction $factionIsOrAre wary of them too. We should stand together.",

@@ -1,255 +1,255 @@
 {
  "old_friend":[
-  "The link opens and nobody speaks. Then a chair goes over. \"$name? Is that really you?\" $He leans into the camera. \"We buried an empty box for you. Get down here, and don't use the front door.\"",
-  "$He looks at the screen for a long moment. \"$name. They told us you were dead. They were very pleased about it.\" $He wipes $his face with a sleeve. \"We kept your bunk. Somebody's been sleeping in it, but we kept it.\"",
-  "\"This line is for family, so whoever you are, you've got about five seconds to...\" $He stops. \"$name? You got old.\" Behind $him someone starts shouting for the others to come and look."
+  "The link connects. $He stares at the screen. \"$name? We thought you were dead. Get down here, and use the back way.\"",
+  "$He looks at the screen for a long moment. \"$name. They told us you were dead.\" $He wipes $his face with a sleeve. \"We kept your bunk for you. It's good to see you.\"",
+  "\"Who is this? This line isn't...\" $He stops. \"$name? Is that you?\" $He calls over $his shoulder for the others."
  ],
  "old_friend_again":[
-  "\"$name. Good. Half of them still think I made you up.\"",
-  "$He's eating something out of a tin and doesn't stop. \"It's you. Fine, I don't have to look respectable.\"",
-  "\"You know, you still owe me forty credits from before all this.\" $He waits. \"Never mind. What do you need, $name?\""
+  "\"$name. Good to see you. What do you need?\"",
+  "$He's eating out of a tin when the link opens. \"It's you. Go ahead, I'm listening.\"",
+  "\"$name. You still owe me forty credits, you know.\" $He waves it off. \"Later. What do you need?\""
  ],
  "first":[
-  "The link opens on a dim back room. $He keeps one hand out of sight. \"You're the one the agent told us about. I expected somebody taller. Go ahead, we can talk.\"",
-  "It takes a while before $he answers. \"Before you say anything, I don't know your name, and I'd like to keep it that way. What can you do for $planet?\"",
-  "\"So you're the money,\" $he says, and looks you over. \"All right. We've had speeches before. Tell me what you've actually got.\""
+  "The link opens on a dim back room. $He keeps one hand out of sight. \"You're the one the agent told us about. All right. Talk.\"",
+  "It takes a while before $he answers. \"I don't know your name, and I'd rather not yet. What can you do for $planet?\"",
+  "$He looks you over. \"So you're the money. We've had plenty of promises. What have you actually got?\""
  ],
  "calm":[
-  "After a short wait, the link opens on a dim back room. $He looks at something off-screen before turning to you. \"All right, we can talk. What do you need?\"",
+  "After a short wait, the link opens on a dim back room. $He checks something off screen. \"All right, we can talk. What do you need?\"",
   "It takes a while before $he answers. \"Sorry, we have to route these calls the long way round. Go on.\"",
-  "\"Hold on.\" You hear a door, then another door, then a bolt. \"Go ahead, captain.\"",
-  "The picture is mostly ceiling. \"Is this thing the right way up? Never mind. Talk.\"",
-  "$He turns down a radio. It was playing the $gov anthem, loudly. \"For the neighbors. What is it?\"",
-  "\"You picked a good time, the shift just changed. We have ten minutes before anybody walks past.\"",
-  "$He has grease up to the elbows. \"The water pump. We can plan a revolution, but nobody down here can fix a pump. What do you need?\"",
-  "\"Quiet week,\" $he says, and knocks on the table. \"Don't tell anybody I said that.\""
+  "\"Hold on.\" You hear a door, then a bolt. \"Go ahead, captain.\"",
+  "The camera is pointed at the ceiling until $he fixes it. \"There. What is it?\"",
+  "$He turns down a radio playing the $gov anthem. \"That's for the neighbors. What is it?\"",
+  "\"Good timing, the shift just changed. We've got ten minutes before anybody comes by.\"",
+  "$He wipes grease off $his hands. \"Water pump's broken again. What do you need?\"",
+  "\"Quiet week,\" $he says. \"What can I do for you?\""
  ],
  "again":[
   "\"Forget something?\"",
-  "\"You again. The line is still clean, go ahead.\"",
-  "$He hasn't moved since the last call. \"What else?\"",
-  "\"Two calls in a month. People will talk.\" $He doesn't seem worried about it."
+  "\"You again. Line's still clean, go ahead.\"",
+  "$He's still at the desk. \"What else?\"",
+  "\"Twice in one month. Keep it short.\""
  ],
  "long_time":[
-  "\"Captain. We had a bet going on whether you were dead.\" $He passes some credits to somebody off-screen. \"Where have you been?\"",
-  "\"Look who remembered us.\" $He doesn't say anything for a bit. \"It's all right, we kept busy. What do you need?\"",
-  "It takes four tries to get an answer. \"We changed the codes twice since you last called. I'm amazed you got through.\""
+  "\"Captain. It's been a while. We weren't sure you were alive.\" $He sits down. \"Where have you been?\"",
+  "$He takes a moment before $he speaks. \"Didn't expect to hear from you again. We've kept busy. What do you need?\"",
+  "It takes four tries to get an answer. \"We've changed the codes twice since you last called. How'd you get through?\""
  ],
  "raided":[
-  "$He has a cut over one eye, badly taped. \"They came through last month. We moved the people first and the rest after. So. What've you got?\"",
-  "It's a different room this time, and half of it is still in boxes. \"Don't ask about the old place. There isn't one.\"",
-  "$He keeps $his voice down. \"They got close, captain. I'd like to know who talked, and so would everybody else in here.\""
+  "$He has a badly taped cut over one eye. \"They raided us last month. We got most of the people out. What do you need?\"",
+  "It's a different room, and half of it is still in boxes. \"We had to move. Don't ask about the old place.\"",
+  "$He keeps $his voice down. \"They got close, captain. Somebody talked, and I don't know who yet.\""
  ],
  "sleeper":[
-  "$He's wearing dockyard overalls and has a lunch box under one arm. \"I work here now. We all work somewhere. Send an agent when you want us back.\"",
-  "\"Officially I sell plumbing supplies,\" $he says. \"Business is good, actually. Everything's where you left it.\"",
-  "$He answers in the middle of a family dinner, and gets up to close a door. \"We're all still here. We're just not doing anything about it.\""
+  "$He's wearing dockyard overalls. \"I work here now. We all went back to work. Send an agent if you want us again.\"",
+  "\"I sell plumbing supplies now,\" $he says. \"Everything's where you left it, if you need it.\"",
+  "$He gets up and shuts a door before answering. \"We're all still here. We're just lying low.\""
  ],
  "job":[
-  "\"Is it done?\" $He reads your face. \"Not yet, then. All right. What do you need?\"",
-  "\"I was hoping you'd be calling about the job. No hurry. Well, some hurry.\"",
-  "\"If this is about the job, I can't tell you any more than I already did. If it's something else, go ahead.\""
+  "\"Is it done?\" $He reads your face. \"Not yet. All right. What do you need?\"",
+  "\"I hoped you were calling about the job. We don't have forever.\"",
+  "\"I've told you everything I know about the job. Was there something else?\""
  ],
  "job_back":[
-  "\"Tell me you have them.\" $He's already standing up.",
-  "There are six or seven people crowded in behind $him, all trying to see the screen. \"Are they with you? Are they all with you?\""
+  "\"Do you have them?\" $He's already standing up.",
+  "Several people crowd in behind $him to see the screen. \"Are they with you? All of them?\""
  ],
  "war_begins":[
-  "You can hear shooting, a few streets off. $He doesn't look round at it anymore. \"Well, it's started. I had a speech ready, and nobody wanted to hear it. What have you got for us?\"",
-  "\"They took the flag down off the port office this morning,\" $he says. \"It went back up an hour later, but they did take it down. We're in it now, captain.\""
+  "You can hear shooting a few streets off. \"It's started,\" $he says. \"We need whatever you can get us.\"",
+  "\"They pulled the flag down at the port office this morning,\" $he says. \"There's no going back now, captain.\""
  ],
  "war":[
-  "The lights dip and come back. \"That's the generator, not the shelling. The shelling is louder. Go ahead.\"",
-  "$He's asleep at the desk when the link opens, and answers without lifting $his head. \"I'm awake. Go on.\"",
+  "The lights dip. \"That's just the generator. Go ahead.\"",
+  "$He's half asleep at the desk. \"I'm awake. Go on.\"",
   "\"Same as last week,\" $he says. \"We've got the block, they've got the street. What have you got?\"",
   "Somebody is reading out names in the next room. $He closes the door. \"Go ahead.\""
  ],
  "war_winning":[
-  "It's daylight behind $him, and an actual window. \"They pulled out of here yesterday and left the coffee. What do you need, captain?\"",
-  "\"Their officers have started asking what our terms are.\" $He can't quite keep a straight face. \"I told them we'd get back to them.\"",
-  "\"I had a garrison sergeant come in this morning with his whole squad and ask who to see about a job. So that's how it's going.\""
+  "There's daylight behind $him. \"They pulled out of this district yesterday. What do you need, captain?\"",
+  "\"Their officers are asking about terms.\" $He almost smiles. \"I told them we'd get back to them.\"",
+  "\"A garrison sergeant came over this morning and brought his whole squad. We're doing well.\""
  ],
  "war_losing":[
   "\"Make it quick, we're moving again in five minutes.\" $He's already packing.",
-  "$He counts something on $his fingers and doesn't like the answer. \"We need guns, people and money. I'll take them in any order.\"",
-  "\"I won't lie to you, captain. Whatever you've been holding back, we need it now.\""
+  "$He rubs $his eyes. \"We need guns, people and money. Anything you've got.\"",
+  "\"I won't lie to you, captain. It's going badly. If you're holding something back, we need it now.\""
  ],
  "jobs":[
-  "\"There's always work. Pick something.\"",
-  "$He turns a sheet of paper around so you can read it. \"This is what we can't do ourselves.\"",
-  "\"I can't send my own people on these. They know our faces.\" $He slides a list into view.",
-  "\"Depends. How much do you like your ship?\"",
-  "\"Sit down. No, not there, that one has a hole under it.\"",
-  "\"We had a meeting about this. Four hours. This is what's left.\""
+  "\"There's always work. Take a look.\"",
+  "$He turns a sheet of paper around so you can read it. \"These are the ones we can't do ourselves.\"",
+  "\"I can't send my own people. Their faces are known.\" $He slides a list into view.",
+  "\"Depends. You willing to risk your ship?\"",
+  "\"Sit down. Here's what we've got.\"",
+  "\"We talked it over last night. This is what needs doing.\""
  ],
  "jobs_none":[
-  "\"Nothing this month. Come back later.\"",
-  "\"Not right now. Believe me, you'll be the first to hear.\"",
-  "$He shakes $his head. \"Everything I have this month, we can do on foot.\""
+  "\"Nothing this month. Try again later.\"",
+  "\"Not right now. I'll let you know.\"",
+  "$He shakes $his head. \"Nothing we can't handle ourselves this month.\""
  ],
  "job_yes":[
   "\"Good. Be careful.\"",
-  "\"Good. We never had this talk.\"",
-  "\"I'll tell the others. No, I won't. I'll tell them when it's done.\"",
-  "\"Thank you. If it goes wrong, I don't know you. It isn't personal.\""
+  "\"Good. Keep it to yourself.\"",
+  "\"I'll tell the others once it's done.\"",
+  "\"Thank you. If it goes wrong, I don't know you.\""
  ],
  "pitch_PRISON":[
-  "\"Some of our people are in a prison on $target. They'll be moved deeper into $gov space soon, and then we won't get them back. You'd need about $marines marines to break them out. We can pay $pay.\"",
-  "\"My brother-in-law is locked up on $target, with a lot of better people. The guards are lazy, but there are plenty of them. Bring about $marines marines. It's $pay, and we collected it in small bills, so don't complain.\"",
-  "\"They picked up eleven of ours last week, at choir practice. Half of them can't even sing. They're on $target. About $marines marines should get them out, and there's $pay in it for you.\"",
-  "\"There's a guard on $target who owes us a favor, and he can leave one door open. Only one. Bring about $marines marines for the other doors, and we'll pay $pay.\"",
-  "\"They let the families write once a month. This month nobody wrote back. I want them out of $target. About $marines marines, and $pay when they're home.\""
+  "\"Some of our people are in prison on $target. They're being moved deeper into $gov space soon, and after that we won't get them back. You'd need about $marines marines to break them out. We can pay $pay.\"",
+  "\"My brother-in-law is locked up on $target with a lot of our people. There are plenty of guards. You'll want about $marines marines. We can pay $pay, mostly in small bills.\"",
+  "\"They picked up eleven of ours last week, at choir practice. They're being held on $target. About $marines marines should get them out. There's $pay in it for you.\"",
+  "\"A guard on $target owes us a favor. He can leave one door open, no more. Bring about $marines marines for the rest. We'll pay $pay.\"",
+  "\"They let the families write once a month. This month nobody wrote back. I want them off $target. Bring about $marines marines. $pay when they're home.\""
  ],
  "pitch_ARMS":[
-  "\"We have more volunteers than guns. Bring me $crates heavy armaments and don't let the port inspectors see them. We'll pay $pay, which is more than they're worth.\"",
-  "\"I've got people drilling with broom handles. Find me $crates heavy armaments. I don't care whose they were. You get $pay when they're here.\"",
-  "\"$crates heavy armaments. Mark them as farm machinery, everybody does. We'll pay $pay, and I'll never ask what they cost you.\"",
-  "\"We tried making our own. We don't talk about that week. $crates heavy armaments, please, from somebody who knows how. $pay.\""
+  "\"We've got more volunteers than guns. I need $crates heavy armaments, and the port inspectors can't see them. We'll pay $pay.\"",
+  "\"I've got people drilling with broom handles. Get me $crates heavy armaments. I don't care where they come from. You get $pay when they're here.\"",
+  "\"I need $crates heavy armaments. Put them down as farm machinery. We'll pay $pay, and I won't ask where you got them.\"",
+  "\"The ones we made don't work. I need $crates heavy armaments, real ones. $pay.\""
  ],
  "pitch_ARMS_SMALL":[
-  "\"We have more volunteers than guns, and not one of us is a soldier. Rifles will do. Bring me $crates crates of small arms. We'll pay $pay.\"",
-  "\"I've got people drilling with broom handles. Find me $crates crates of small arms. The port's black market sometimes has them. You get $pay when they're here.\"",
-  "\"$crates crates of small arms. Old ones are fine, as long as they fire. Mark them as farm machinery. We'll pay $pay.\"",
-  "\"We counted again last night. Eleven rifles, and one of them is a very good carving. $crates crates of small arms, and $pay for you.\"",
-  "\"I'm not asking for anything fancy. $crates crates of small arms, any age, any language on the box. It's $pay on delivery.\""
+  "\"We've got volunteers and nothing to give them. Rifles will do. Bring me $crates crates of small arms and we'll pay $pay.\"",
+  "\"I've got people drilling with broom handles. Get me $crates crates of small arms. Try the black market at the port. You get $pay when they're here.\"",
+  "\"I need $crates crates of small arms. Old ones are fine as long as they fire. Put them down as farm machinery. We'll pay $pay.\"",
+  "\"We counted again last night. We've got eleven rifles. I need $crates crates of small arms, and I can pay $pay.\"",
+  "\"Nothing fancy. I need $crates crates of small arms, any age, any make. It's $pay on delivery.\""
  ],
  "pitch_PASSAGE":[
-  "\"One of our organizers has been named. They have to be off this world tonight. Take them to $target and we'll pay $pay. Security will be looking for the ship.\"",
-  "\"I need a berth to $target for one person. No name on the manifest, please. There are posters. The pay is $pay.\"",
-  "\"There's a teacher here with her face on every wall in the city, and it's not even a good likeness. Get her to $target before somebody recognizes her anyway. $pay when she's safe.\"",
-  "\"He printed the leaflets. Every one of them, by hand, in a flat with one window. They found the flat. Get him to $target for $pay, and don't let him near your printer.\"",
-  "\"She's been in a cupboard for nine days. She says it's a good cupboard. Take her to $target, and there's $pay for you when she can stand up straight again.\""
+  "\"One of our organizers has been named. They have to be off this world tonight. Take them to $target and we'll pay $pay. Security will be watching for the ship.\"",
+  "\"I need one berth to $target, no name on the manifest. There are wanted posters up. The pay is $pay.\"",
+  "\"There's a teacher here whose face is on every wall in the city. Get her to $target before somebody recognizes her. $pay when she's safe.\"",
+  "\"The man who printed our leaflets needs to get out. They've found his flat. Take him to $target for $pay.\"",
+  "\"She's been hiding in a cupboard for nine days. Get her to $target. There's $pay for you when she's there.\""
  ],
  "pitch_TRANSPORT":[
-  "\"They're about to ship our prisoners offworld, and we have nothing that could stop a transport under guard. You do. We'll tell you when it leaves. The pay is $pay.\"",
-  "\"A prison ship is fueling at the port right now. Once it jumps, those people are gone. Stop it and there's $pay for you. Please don't blow it up, they're on it.\"",
-  "\"There's a transport on the pad with forty of ours aboard. The pilot's sister is in the choir, so we know the hour. Stop it, gently, and it's $pay.\""
+  "\"They're about to ship our prisoners offworld, and we've got nothing that can stop a guarded transport. You do. We'll tell you when it leaves. The pay is $pay.\"",
+  "\"A prison ship is fueling at the port right now. If it jumps, those people are gone. Stop it, but don't blow it up, they're on board. There's $pay for you.\"",
+  "\"There's a transport on the pad with forty of ours on it. The pilot's sister is one of us, so we know when it goes. Stop it without wrecking it. $pay.\""
  ],
  "done_PRISON":[
-  "\"I didn't think I would see any of them again. Thank you.\"",
-  "Nobody says much. $He goes down the line and touches every one of them on the shoulder, as if $he's counting. Then $he counts again."
+  "\"I didn't think I'd see any of them again. Thank you.\"",
+  "$He goes down the line and puts a hand on each of them, counting. Then $he counts again."
  ],
  "done_ARMS":[
-  "\"That's all of it. We'll have these out of the crates by morning.\"",
-  "$He opens the first crate, looks inside and closes it again. \"Farm machinery,\" $he says. \"Beautiful.\"",
-  "\"You actually did it. Now I owe somebody fifty credits.\" $He hands yours over first."
+  "\"That's all of it. We'll have them unpacked by morning.\"",
+  "$He opens the first crate, looks inside and shuts it again. \"Good,\" $he says. \"That's good.\"",
+  "\"You actually did it.\" $He hands over your money. \"Thank you.\""
  ],
  "done_ARMS_SMALL":[
-  "\"That's all of it. Some of these are older than me. We'll clean them tonight.\"",
-  "$He opens the first crate and lifts out a rifle. \"Good,\" $he says. \"Now I have to teach them which end to hold.\"",
-  "\"Rifles. Real ones. I'll tell the broom handles they can go home.\""
+  "\"That's all of them. Some are older than me. We'll clean them tonight.\"",
+  "$He opens the first crate and lifts out a rifle. \"Good,\" $he says. \"Now I have to teach them to use these.\"",
+  "\"Real rifles. We can finally start training properly.\""
  ],
  "thanks_money":[
-  "\"I'll have to hide this from our own treasurer. He'll want a receipt.\"",
+  "\"Good. This goes straight to the people who need it.\"",
   "$He counts it twice. \"Sorry. Habit.\"",
-  "\"That's boots for everybody. Good boots, too.\"",
-  "\"I'll make it last. We've had practice.\""
+  "\"That's boots for everybody.\"",
+  "\"I'll make it last.\""
  ],
  "thanks_arms":[
   "\"I know some people who'll be glad to see these.\"",
-  "\"Leave them where they are. Someone will come by with a laundry truck.\"",
-  "\"Good. I know just who to point them at.\""
+  "\"Leave them where they are. Somebody will come with a truck.\"",
+  "\"Good. We needed these.\""
  ],
  "thanks_gunmen":[
-  "\"I know two of these people. One of them owes me money.\"",
-  "\"They'll do. Nobody mention what the last job paid.\"",
-  "$He looks down the line. \"Rule one: we don't shoot the baker. Rule two is the same rule.\""
+  "\"I know two of them. One owes me money.\"",
+  "\"They'll do. Don't tell them what the last lot got paid.\"",
+  "$He looks down the line. \"You're with us now. You leave the townspeople alone, understood?\""
  ],
  "thanks_marines":[
-  "\"Do they know how to stand in a queue and look bored? Good, then nobody will notice them.\"",
-  "$He shakes every one of them by the hand. \"Take the uniforms off first. We'll find you something ugly.\"",
-  "\"Real soldiers. I'd better clean up in here.\""
+  "\"Good. Keep them out of sight until we need them.\"",
+  "$He shakes every one of them by the hand. \"Get out of those uniforms first. We'll find you something to wear.\"",
+  "\"Real soldiers. Thank you, captain.\""
  ],
  "won":[
-  "$He answers with the window open behind $him. \"Sorry about the noise. They've been singing since we won.\"",
-  "\"They gave me an office,\" $he says. \"The door locks from the inside. I keep checking.\"",
-  "\"I gave my own name at a checkpoint today. First time in years. Go ahead.\"",
-  "\"We don't have to whisper anymore, and nobody here can stop. What can I do for you?\""
+  "$He has the window open behind $him. \"Sorry about the noise. They haven't stopped singing since we won.\"",
+  "\"They gave me an office,\" $he says. \"I still keep checking the door.\"",
+  "\"I gave my real name at a checkpoint today. First time in years. Go ahead.\"",
+  "\"We don't have to whisper anymore. What can I do for you?\""
  ],
  "sleep":[
   "\"So we go home.\" $He starts taking papers off the wall. \"All right. You know where we are.\"",
-  "\"I'll tell them. Some of them haven't slept in a real bed since spring, so don't feel too bad about it.\""
+  "\"I'll tell them. Some of them haven't slept in their own beds since spring. They won't mind.\""
  ],
  "blurb_PRISON":[
-  "\"The prison on $target is full of people I went to school with.\"",
+  "\"I went to school with half the people in the prison on $target.\"",
   "\"Some of ours are locked up on $target. That one needs marines.\"",
-  "\"They have some of our people on $target. I'd like them back before the trial, because I've seen the trials.\""
+  "\"They're holding some of our people on $target. I want them out before the trial.\""
  ],
  "blurb_ARMS":[
-  "\"We're short of guns. We're always short of guns.\"",
-  "\"There's a guns job. $crates heavy armaments, and nobody asks where they came from.\""
+  "\"We're short of guns.\"",
+  "\"I need $crates heavy armaments, no questions about where from.\""
  ],
  "blurb_ARMS_SMALL":[
-  "\"We need rifles. $crates crates of them, if you know a place.\"",
-  "\"We have a basement full of volunteers and eleven rifles.\"",
-  "\"The new recruits are keen. They'd be keener with rifles.\""
+  "\"We need $crates crates of rifles, if you know where to get them.\"",
+  "\"We've got volunteers and eleven rifles.\"",
+  "\"The new recruits have nothing to train with.\""
  ],
  "blurb_PASSAGE":[
-  "\"I have somebody who needs to be on $target, and not here.\"",
-  "\"One of our organizers has to leave. Quietly would be nice.\"",
-  "\"I have a passenger for $target. Small bag, false name, no questions.\""
+  "\"I have somebody who needs to get to $target.\"",
+  "\"One of our organizers has to leave, quietly.\"",
+  "\"I've got a passenger for $target. False name, no questions.\""
  ],
  "blurb_TRANSPORT":[
   "\"There's a prison ship at the port. It won't be there long.\"",
   "\"They're moving our prisoners offworld. That one can't wait.\""
  ],
  "pitch_PAYROLL":[
-  "\"Soldiers here get paid in cash, because they don't trust the bank either. This month's comes in on a convoy from $target. If it doesn't land, half of them go home. You get $pay out of whatever we collect.\"",
-  "\"The garrison is three weeks behind on pay already. The convoy from $target is supposed to fix that. Don't let it. $pay for you.\"",
-  "\"I don't need you to fight the garrison. I need you to stop their wages. The money leaves $target soon. It's $pay, and you'll have earned it twice.\""
+  "\"Soldiers here get paid in cash. This month's comes in on a convoy from $target. If it doesn't land, half of them will go home. You get $pay out of what we take.\"",
+  "\"The garrison is already three weeks behind on pay. A convoy from $target is bringing it. Stop that convoy and there's $pay for you.\"",
+  "\"You don't have to fight the garrison. Just stop their wages. The money leaves $target soon. It's $pay.\""
  ],
  "blurb_PAYROLL":[
-  "\"The garrison gets paid by ship. We'd like it not to.\"",
-  "\"A pay convoy is coming in from $target. That gave us an idea.\""
+  "\"The garrison gets paid by ship. We want that ship stopped.\"",
+  "\"There's a pay convoy coming in from $target.\""
  ],
  "pitch_RELAY":[
-  "\"We made a recording. It's only names, and where they were last seen. Play it over the comm relay and everybody in the system hears it. So does every patrol, so don't stay for the end. $pay.\"",
-  "\"The news here says nobody is missing. We have a list. Take it to the comm relay, put it on every channel, and then leave quickly. We can pay $pay.\""
+  "\"We made a recording. It's the names of the missing and where they were last seen. Play it over the comm relay and the whole system hears it, patrols included, so don't stick around. $pay.\"",
+  "\"The news says nobody's missing. We've got their names. Put it out on every channel from the comm relay, then leave fast. We can pay $pay.\""
  ],
  "blurb_RELAY":[
-  "\"There's something we want people to hear. All of them, at once.\"",
+  "\"There's something we want the whole system to hear.\"",
   "\"I need somebody near the comm relay for about two minutes.\""
  ],
  "pitch_CACHE":[
-  "\"The people who ran this cell before me hid their guns on a dead ship at the edge of the system. $crates crates. Then they were caught, all but one, and he only told me last week. Bring them in and it's $pay.\"",
-  "\"There's an old freighter out past the last beacon with $crates crates of small arms in it. It's ours. I'd go myself, but I'd need a ship, and a pilot, and to not get sick. $pay.\""
+  "\"The people who ran this cell before me hid guns on a dead ship at the edge of the system. $crates crates. They were nearly all caught, and the last one only told me where last week. Bring them in and it's $pay.\"",
+  "\"There's an old freighter out past the last beacon with $crates crates of small arms in it. They're ours. I haven't got a ship to go and fetch them. $pay.\""
  ],
  "blurb_CACHE":[
-  "\"We own some guns. They're just not here.\"",
-  "\"Somebody hid a few crates for us, years ago. I finally know where.\""
+  "\"We've got guns stashed. I need somebody to go and get them.\"",
+  "\"Somebody hid a few crates for us years ago. I finally know where.\""
  ],
  "pitch_HUNTER":[
-  "\"They've hired a captain to go after our haulers. A real one, with real ships. We've lost three crews this month. Make it stop, and we'll pay $pay.\"",
-  "\"Whoever they brought in is good. They wait until our ships are loaded, and then they're just there. I can't match that. You can. $pay.\""
+  "\"They've hired a captain to go after our haulers, one with real warships. We've lost three crews this month. Put a stop to it and we'll pay $pay.\"",
+  "\"Whoever they hired is good. They wait until our ships are loaded, and then they're there. I can't fight that. You can. $pay.\""
  ],
  "blurb_HUNTER":[
-  "\"The government has hired somebody to hunt our ships. They're good at it.\"",
-  "\"Somebody out there is very good at finding our haulers.\""
+  "\"The government has hired somebody to hunt our ships.\"",
+  "\"Somebody out there keeps finding our haulers.\""
  ],
  "done_CACHE":[
-  "\"They're all here.\" $He reads the name written inside the lid and doesn't say whose it was.",
-  "\"Twelve years in a dead ship and they still work. I've had shoes that did worse.\""
+  "\"They're all here.\" $He reads the name written inside one of the lids and puts it down.",
+  "\"Twelve years on a dead ship and they still work.\""
  ],
  "gov_greet":[
   "\"Commissioner for Public Order, $planet. State your business.\"",
-  "\"You have ten minutes. The office closes to visitors at sundown, by my order.\"",
+  "\"I have ten minutes, Captain. What is it?\"",
   "$He finishes signing a page before $he looks up. \"Yes, Captain?\""
  ],
  "gov_greet@tritachyon":[
-  "\"You're not on my calendar. That's fine. What does this cost me, and what do I get?\"",
-  "\"Public order is a line in the budget, Captain. A large one. I'm trying to make it smaller.\""
+  "\"You're not on my calendar. That's fine. What are you offering?\"",
+  "\"Unrest is costing us a fortune, Captain. What can I do for you?\""
  ],
  "gov_greet@luddic_church":[
-  "\"Peace be with you, Captain. There is little enough of it on $planet at present.\"",
-  "\"Come in. I was a parish administrator before this. I would like to be one again.\""
+  "\"Peace be with you, Captain. We have little enough of it on $planet just now.\"",
+  "\"Come in. I was a parish administrator before this. These are hard weeks.\""
  ],
  "gov_greet@sindrian_diktat":[
-  "\"Welcome to $planet, Captain, where order has been fully restored. Please keep away from the windows.\"",
-  "\"The Commissioner for Public Order greets you. There are no disturbances. Were you followed?\""
+  "\"Welcome to $planet, Captain. Order here has been fully restored. Please keep away from the windows.\"",
+  "\"There are no disturbances on $planet, Captain. What is your business?\""
  ],
  "gov_greet@persean":[
-  "\"Captain. For the record, this is a courtesy call, and we discussed the weather.\"",
-  "\"The council appointed me by one vote. I intend to keep it. How can I help?\""
+  "\"Captain. As far as anyone is concerned, this is a courtesy call.\"",
+  "\"The council only just voted me into this office. How can I help, Captain?\""
  ],
  "gov_cold":[
   "\"Your record with $gov is on my desk, Captain. We have no business with each other.\"",
@@ -261,49 +261,49 @@
   "$He turns a file around on the desk. \"You may read it here. It stays here.\""
  ],
  "gov_jobs@tritachyon":[
-  "\"I have three problems and a discretionary budget. Pick one.\"",
-  "\"These are priced. Please don't negotiate, it takes longer than the job.\""
+  "\"I have some problems and a budget for them. Take a look.\"",
+  "\"The prices are fixed. Pick one.\""
  ],
  "gov_jobs@luddic_church":[
-  "\"There are some things I would rather ask of a stranger than order from a soldier.\"",
-  "\"None of this is work I am proud of. All of it is better than what comes after, if it isn't done.\""
+  "\"There are some things I'd rather ask of you than order a soldier to do.\"",
+  "\"I take no pride in any of this, but it has to be done.\""
  ],
  "gov_jobs@sindrian_diktat":[
-  "\"There is nothing to be done, because everything has been done. The remaining tasks are as follows.\"",
-  "\"The Supreme Executor has solved these problems. You would be solving them again.\""
+  "\"These are not for discussion outside this room.\"",
+  "\"The Supreme Executor wants these done this month.\""
  ],
  "gov_jobs@persean":[
-  "\"None of this has gone to committee, so none of it exists yet. Have a look.\"",
-  "\"If I ask the League for help, I'll have six observers and no help. So I'm asking you.\""
+  "\"None of this has been to committee, so keep it quiet. Have a look.\"",
+  "\"If I ask the League for help I'll get observers and nothing else. So I'm asking you.\""
  ],
  "gov_jobs_none":[
   "\"There is nothing open at present. Inquire again next month.\"",
   "\"No outside work has been approved this month.\""
  ],
  "gov_jobs_none@tritachyon":[
-  "\"Nothing this month that pays better than waiting.\""
+  "\"Nothing this month. Check back.\""
  ],
  "gov_jobs_none@luddic_church":[
-  "\"Nothing today, and I thank God for it.\""
+  "\"Nothing today, thank God.\""
  ],
  "gov_jobs_none@sindrian_diktat":[
-  "\"There is no work. This is the official position, and this month it's also true.\""
+  "\"There is no work available this month.\""
  ],
  "gov_jobs_none@persean":[
   "\"Nothing I can offer without a vote. Try me next month.\""
  ],
  "gov_job_yes":[
   "\"Approved. You will be paid on completion.\"",
-  "\"Then we're agreed. My staff will be told not to interfere with your ship.\""
+  "\"Then we're agreed. My people will be told not to interfere with your ship.\""
  ],
  "gov_job_yes@tritachyon":[
-  "\"Good. The contract is on your ship already.\""
+  "\"Good. I've sent the contract to your ship.\""
  ],
  "gov_job_yes@luddic_church":[
-  "\"Thank you. Go carefully, and hurt no one you don't have to.\""
+  "\"Thank you. Go carefully, and don't hurt anyone you don't have to.\""
  ],
  "gov_job_yes@sindrian_diktat":[
-  "\"$planet thanks you. $planet will deny having thanked you.\""
+  "\"$planet thanks you. Do not mention it to anyone.\""
  ],
  "gov_job_yes@persean":[
   "\"Good. I'll write it up as a survey contract.\""
@@ -313,264 +313,264 @@
   "\"My officers have narrowed a rebel safe house to one district. They have not found the door.\""
  ],
  "gov_blurb_SEARCH@tritachyon":[
-  "\"One building is costing this planet eleven percent of its output.\""
+  "\"There's a rebel house in the old district, and it's costing this planet money.\""
  ],
  "gov_blurb_SEARCH@luddic_church":[
-  "\"Some people in the old district have lost their way, and taken rifles with them.\""
+  "\"There are people in the old district who have taken up rifles.\""
  ],
  "gov_blurb_SEARCH@sindrian_diktat":[
-  "\"There is a house in the old district. There are no rebels in it.\""
+  "\"There is a house in the old district that requires attention.\""
  ],
  "gov_blurb_SEARCH@persean":[
-  "\"There's a house I need found, and I can't use local police. They live next door to it.\""
+  "\"I need a house found, and I can't use the local police. They're too close to it.\""
  ],
  "gov_pitch_SEARCH":[
-  "\"We have a report of a rebel residence in the old district. The address is not confirmed. I can authorize a quiet search with $marines of your marines, at $pay. Otherwise the district will be closed and every unit entered.\"",
-  "\"I need $marines marines who aren't known on $planet. They go in at night, with a warrant, and it pays $pay. Without them I'll close the district and search all of it by day. That costs me the district, so it pays less.\""
+  "\"We have a report of a rebel house in the old district. The address is not confirmed. I can authorize a quiet search with $marines of your marines, at $pay. Otherwise the district will be closed and every unit entered.\"",
+  "\"I need $marines marines who aren't known on $planet. They go in at night, with a warrant, and it pays $pay. Without them I'll close the district and search all of it by day. That way pays less.\""
  ],
  "gov_pitch_SEARCH@tritachyon":[
-  "\"Output is down eleven percent since spring, and most of that traces back to one building. I don't need to know who's in it. I need it empty. $marines marines and $pay if it's quiet. Less if I have to close the district, because then it's twenty percent.\""
+  "\"Output is down eleven percent since spring, and most of that traces back to one building in the old district. I need it cleared. $marines marines, quietly, for $pay. If I have to close the district instead, the pay goes down.\""
  ],
  "gov_pitch_SEARCH@luddic_church":[
-  "\"I would like them found before the Knights hear about it. Bring $marines marines, and please, let them knock first. I can give you $pay. If we have to turn out the whole district, I will give you less, and pray more.\""
+  "\"I want them found before the Knights hear of it. Bring $marines marines, and have them knock first. I can give you $pay. If we have to turn out the whole district, I can only give you less.\""
  ],
  "gov_pitch_SEARCH@sindrian_diktat":[
-  "\"There are no rebels on $planet. There is a house in the old district, and there are no rebels in it. Find it, with $marines marines, quietly. The payment is $pay, and there is no payment. If you can't, the district will be closed for a festival.\""
+  "\"Officially there are no rebels on $planet. Unofficially, there is a house in the old district. Find it with $marines marines, quietly, for $pay. If you can't, the district will be closed.\""
  ],
  "gov_pitch_SEARCH@persean":[
-  "\"Officially this is a local matter, so I can't ask the League for help, and I haven't. Bring $marines marines and I can offer you $pay and a stack of warrants. The names are blank. If I have to close the whole district there'll be questions, and it pays less.\""
+  "\"This is a local matter, so I can't ask the League for help. Bring $marines marines and I can offer $pay, with warrants to cover you. If I have to close the whole district there will be questions, and it pays less.\""
  ],
  "gov_blurb_WITNESS":[
   "\"A witness is to be moved to $target for trial. The usual transport is not considered safe.\"",
   "\"I have a witness in custody who must testify on $target.\""
  ],
  "gov_blurb_WITNESS@tritachyon":[
-  "\"I'm holding somebody whose testimony is worth more than this quarter. They need to be on $target.\""
+  "\"I'm holding a witness who is worth a lot to us. They need to get to $target.\""
  ],
  "gov_blurb_WITNESS@luddic_church":[
-  "\"A frightened person has done something brave, and needs to be taken to $target.\""
+  "\"Someone frightened has agreed to testify, and must be taken to $target.\""
  ],
  "gov_blurb_WITNESS@sindrian_diktat":[
-  "\"A loyal citizen wishes to travel to $target and remember certain things.\""
+  "\"A loyal citizen is to travel to $target and give evidence.\""
  ],
  "gov_blurb_WITNESS@persean":[
-  "\"I have a witness. If they testify here, the case is dead by lunch. It has to be $target.\""
+  "\"I have a witness. They can't testify safely here. It has to be $target.\""
  ],
  "gov_pitch_WITNESS":[
   "\"The witness kept accounts for the rebels for two years. The hearing is on $target. We expect an attempt on the way. You will be paid $pay when the court has signed for them.\"",
-  "\"Two of my officers were to escort this witness, and both have asked to be excused. Take the witness to $target. The fee is $pay.\""
+  "\"Two of my officers were to escort this witness, and both asked to be excused. Take the witness to $target. The fee is $pay.\""
  ],
  "gov_pitch_WITNESS@tritachyon":[
-  "\"They did the rebels' books, and the books are excellent. I want them read out on $target. $pay on delivery, nothing for partial delivery.\""
+  "\"This one did the rebels' bookkeeping. I want that testimony heard on $target. $pay on delivery, nothing if they don't arrive.\""
  ],
  "gov_pitch_WITNESS@luddic_church":[
-  "\"He carried messages for them, until he read one. He wants to confess it before a court on $target. There are people who would stop him. I can offer $pay.\""
+  "\"He carried messages for them until he read one. Now he wants to confess it before a court on $target. Some people would stop him. I can offer $pay.\""
  ],
  "gov_pitch_WITNESS@sindrian_diktat":[
-  "\"The witness volunteered. The witness will be volunteering on $target, before a judge, and must arrive able to speak. $pay.\""
+  "\"The witness has volunteered to testify on $target. The witness must arrive alive and able to speak. $pay.\""
  ],
  "gov_pitch_WITNESS@persean":[
-  "\"Half my office knows the witness's name, and I didn't tell them. Get them to $target before the other half does. $pay, and the invoice should say furniture.\""
+  "\"Half my office already knows the witness's name. Get them to $target quickly. It's $pay, and keep it off your manifest.\""
  ],
  "gov_blurb_ESCORT":[
   "\"Prisoners are being transferred to $target. An attack on the transport is expected.\"",
   "\"A prison transport departs for $target shortly. The schedule is known to the rebels.\""
  ],
  "gov_blurb_ESCORT@tritachyon":[
-  "\"I'm shipping prisoners to $target. My risk people gave it a number I don't like.\""
+  "\"I'm shipping prisoners to $target, and I don't like the risk estimate.\""
  ],
  "gov_blurb_ESCORT@luddic_church":[
-  "\"There are prisoners going to $target, and people who would risk all their lives to stop the ship.\""
+  "\"There are prisoners bound for $target, and people who will try to stop the ship.\""
  ],
  "gov_blurb_ESCORT@sindrian_diktat":[
-  "\"A ship is taking volunteers to $target. Some of their friends are upset about it.\""
+  "\"A ship is taking detainees to $target. Trouble is expected.\""
  ],
  "gov_blurb_ESCORT@persean":[
-  "\"I'm moving prisoners to $target, and my navy says it needs a resolution first.\""
+  "\"I'm moving prisoners to $target, and I can't get a navy escort.\""
  ],
  "gov_pitch_ESCORT":[
   "\"The transport leaves for $target within days. We expect the rebels to be waiting at the jump-point. The patrols are committed elsewhere. See that it arrives. The fee is $pay.\"",
   "\"I requested two frigates for the transport to $target and was refused. I'm permitted to hire. $pay on arrival.\""
  ],
  "gov_pitch_ESCORT@tritachyon":[
-  "\"Losing the transport costs me ten times what you do. Fly beside it until it docks at $target. $pay.\""
+  "\"If that transport is lost, it costs me far more than your fee. Fly with it until it docks at $target. $pay.\""
  ],
  "gov_pitch_ESCORT@luddic_church":[
-  "\"If they attack, people will die on both ships who sang in the same choir. Go with them to $target, and perhaps nobody will try. I can pay $pay.\""
+  "\"If they attack, people will die on both ships. Go with the transport to $target, and perhaps nobody will try. I can pay $pay.\""
  ],
  "gov_pitch_ESCORT@sindrian_diktat":[
-  "\"The voyage to $target will be uneventful. You're going to make it uneventful. $pay.\""
+  "\"The voyage to $target is to be uneventful. See to it. $pay.\""
  ],
  "gov_pitch_ESCORT@persean":[
-  "\"The captains of three member worlds all agreed the transport should be protected, and that somebody else should do it. That's you. $target, $pay.\""
+  "\"The League won't send a ship, so I'm hiring you. It goes to $target. $pay.\""
  ],
  "gov_blurb_SUPPLIER":[
   "\"The rebels' weapons are arriving by ship from $target. The next shipment has been identified.\"",
   "\"We know which ship is supplying the rebels, and where it loads.\""
  ],
  "gov_blurb_SUPPLIER@tritachyon":[
-  "\"Somebody on $target is running a very good logistics business. Its only client is my problem.\""
+  "\"Somebody on $target is shipping weapons to my problem.\""
  ],
  "gov_blurb_SUPPLIER@luddic_church":[
-  "\"There is a ship on $target being filled with rifles, and my parishioners will be on both ends of them.\""
+  "\"A ship on $target is being loaded with rifles for the rebels.\""
  ],
  "gov_blurb_SUPPLIER@sindrian_diktat":[
-  "\"Foreign agents on $target are sending guns to the rebels who don't exist.\""
+  "\"Foreign agents on $target are sending guns here.\""
  ],
  "gov_blurb_SUPPLIER@persean":[
-  "\"The guns are coming from $target. I'd file a complaint, but they'd send it to a working group.\""
+  "\"The guns are coming from $target, and a formal complaint would take months.\""
  ],
  "gov_pitch_SUPPLIER":[
   "\"The ship is loading on $target and will leave within days. It must not land here. Intercept it anywhere on the route. The fee is $pay, and the cargo is yours if any of it survives.\"",
-  "\"Customs has missed this ship four times, and I have replaced customs. In the meantime, stop the next one between $target and here. $pay.\""
+  "\"Customs has missed this ship four times. Stop it somewhere between $target and here. $pay.\""
  ],
  "gov_pitch_SUPPLIER@tritachyon":[
-  "\"They load on $target, they land here, and I lose another shift. Break the chain at the ship. $pay. Keep what's in the hold, I'd only have to store it.\""
+  "\"They load on $target and land here. Stop the ship before it does. $pay, and you can keep the cargo.\""
  ],
  "gov_pitch_SUPPLIER@luddic_church":[
-  "\"Every rifle on that ship will be used on somebody's child. Stop it on its way from $target. Turn them back, if they will turn. I have $pay to give you.\""
+  "\"Every rifle on that ship is meant to kill somebody. Stop it on the way from $target. Turn them back, if they will turn. I have $pay to give you.\""
  ],
  "gov_pitch_SUPPLIER@sindrian_diktat":[
-  "\"The ship from $target carries farm tools. Nobody on $planet is to receive any farm tools. $pay, and you did not see what kind of farm tools.\""
+  "\"The ship from $target claims to carry farm tools. It is not to reach $planet. $pay, and you did not look in the hold.\""
  ],
  "gov_pitch_SUPPLIER@persean":[
-  "\"The ship sails from $target under a member's flag, so I can't touch it. You can. It's $pay, and I'll be very surprised when I hear about it.\""
+  "\"The ship sails from $target under a member's flag, so I can't touch it. You can. It's $pay, and you didn't get this from me.\""
  ],
  "gov_blurb_PLANT":[
-  "\"I require $crates Gunmen who are not known on $planet. One of them is already chosen.\"",
-  "\"The rebels are recruiting. This office intends to be recruited.\""
+  "\"I need $crates Gunmen who aren't known on $planet.\"",
+  "\"The rebels are recruiting. I want someone of mine recruited.\""
  ],
  "gov_blurb_PLANT@tritachyon":[
-  "\"The rebels are hiring. I'd like to supply them some staff.\""
+  "\"The rebels are hiring. I'd like to get somebody on their payroll.\""
  ],
  "gov_blurb_PLANT@luddic_church":[
-  "\"I need to put one honest person among them, and I am ashamed of how.\""
+  "\"I need to place someone among them. I don't like it.\""
  ],
  "gov_blurb_PLANT@sindrian_diktat":[
-  "\"$crates Gunmen are going to become very disloyal, on my instructions.\""
+  "\"I require $crates Gunmen willing to pose as rebels.\""
  ],
  "gov_blurb_PLANT@persean":[
-  "\"I want somebody inside, and everybody I employ has been photographed.\""
+  "\"I want somebody inside, and the rebels know everyone who works for me.\""
  ],
  "gov_pitch_PLANT":[
-  "\"Bring me $crates Gunmen from off this world. They'll look for work, and the rebels will find them. One of them will report to me. In a month we'll have an address. The fee is $pay, which covers their hire.\"",
-  "\"The rebels check everyone who applies alone. They don't check a group of $crates with a grudge. Bring me the group. I'll supply the grudge, and $pay.\""
+  "\"Bring me $crates Gunmen from offworld. They'll look for work, and the rebels will find them. One of them reports to me. In a month we'll have an address. The fee is $pay, which covers their hire.\"",
+  "\"The rebels check anyone who applies alone. A group of $crates gets less attention. Bring me the group and I'll pay $pay.\""
  ],
  "gov_pitch_PLANT@tritachyon":[
-  "\"$crates Gunmen, hired anywhere but here. They join the rebels, one of them keeps notes, and next month I read the notes. $pay, staffing costs included.\""
+  "\"I need $crates Gunmen hired anywhere but here. They join the rebels, one of them reports back, and I act on it next month. $pay, hiring costs included.\""
  ],
  "gov_pitch_PLANT@luddic_church":[
-  "\"Bring $crates Gunmen. The rebels will take them in, and feed them, and trust them. One will tell us where. I've asked forgiveness already. I can pay $pay.\""
+  "\"Bring $crates Gunmen. The rebels will take them in and trust them, and one will tell us where they meet. I don't like doing it. I can pay $pay.\""
  ],
  "gov_pitch_PLANT@sindrian_diktat":[
-  "\"Find $crates Gunmen. They'll denounce the Executor loudly in a bar. One of them will be reading from a script. $pay, and please ask the others not to improve on it.\""
+  "\"Find $crates Gunmen. They will complain about the Executor in a bar until the rebels approach them. One will report to me. $pay.\""
  ],
  "gov_pitch_PLANT@persean":[
-  "\"Bring $crates Gunmen with no connection to me. The rebels hire them, one of them calls me, and I knew nothing about it until the arrest. $pay.\""
+  "\"Bring $crates Gunmen with no connection to me. The rebels hire them, one of them calls me, and officially I knew nothing. $pay.\""
  ],
  "gov_blurb_RINGLEADER":[
   "\"A Cell Leader wanted on $planet has been located on $target, under another name.\"",
   "\"One of the rebels' leaders left $planet before the arrests. We know where they went.\""
  ],
  "gov_blurb_RINGLEADER@tritachyon":[
-  "\"One of their founders retired to $target. I'd like to discuss the terms.\""
+  "\"One of their founders is living on $target. I want them back.\""
  ],
  "gov_blurb_RINGLEADER@luddic_church":[
-  "\"Somebody who began all this is living quietly on $target. People here have buried their dead for it.\""
+  "\"One who began all this is living quietly on $target.\""
  ],
  "gov_blurb_RINGLEADER@sindrian_diktat":[
-  "\"A traitor is on vacation on $target. The vacation is over.\""
+  "\"A traitor has been located on $target.\""
  ],
  "gov_blurb_RINGLEADER@persean":[
-  "\"Their leader is on $target. An extradition would take six years and a banquet.\""
+  "\"Their leader is on $target, and extradition would take years.\""
  ],
  "gov_pitch_RINGLEADER":[
   "\"The ringleader lives on $target, in a rented room, and works at the port. That government hasn't been informed and won't be. Bring them back to stand trial. The fee is $pay.\"",
-  "\"I have an address on $target. I can't send officers there. You can go where you like. Return the ringleader to this office alive, and you'll be paid $pay.\""
+  "\"I have an address on $target. I can't send officers there, but you can go where you like. Bring the ringleader to this office alive and you'll be paid $pay.\""
  ],
  "gov_pitch_RINGLEADER@tritachyon":[
-  "\"They're on $target, selling insurance. I checked, it's bad insurance. Bring them back here. $pay, alive, and I don't need a report.\""
+  "\"They're on $target, selling insurance under another name. Bring them back alive. $pay.\""
  ],
  "gov_pitch_RINGLEADER@luddic_church":[
-  "\"Go to $target and bring them home. Not in chains, if they'll come without them. They should have to look at what they left. I can give you $pay.\""
+  "\"Go to $target and bring them back. Without chains, if they'll come. They should see what they left behind. I can give you $pay.\""
  ],
  "gov_pitch_RINGLEADER@sindrian_diktat":[
-  "\"The traitor on $target has been sentenced, and it only remains for them to attend. Bring them to me. $pay.\""
+  "\"The traitor on $target has already been sentenced. Bring them to me. $pay.\""
  ],
  "gov_pitch_RINGLEADER@persean":[
-  "\"Bring them back from $target, and they were arrested here, at the port, by my officers, who were very alert. $pay for you and a medal for them.\""
+  "\"Bring them back from $target. The record will say my officers arrested them here at the port. $pay for you.\""
  ],
  "gov_blurb_RELIEF":[
   "\"The worst district has had no deliveries since the fighting began. I intend to reopen it.\"",
-  "\"This office has a relief budget. Until now there has been nobody to carry the relief.\""
+  "\"I have a relief budget and nobody to carry it in.\""
  ],
  "gov_blurb_RELIEF@tritachyon":[
-  "\"I ran the numbers on feeding them. It's cheaper than what we're doing.\""
+  "\"I ran the numbers. Feeding them is cheaper than fighting them.\""
  ],
  "gov_blurb_RELIEF@luddic_church":[
-  "\"There are hungry people here, and we've been sending them soldiers.\""
+  "\"People here are hungry. I want food sent.\""
  ],
  "gov_blurb_RELIEF@sindrian_diktat":[
-  "\"There is no shortage. I'd like the shortage ended.\""
+  "\"I am not to call it a shortage. Deal with it anyway.\""
  ],
  "gov_blurb_RELIEF@persean":[
-  "\"Somebody finally voted me some money. I'd like to spend it on food before they notice.\""
+  "\"I finally got money voted for food. I want to spend it now.\""
  ],
  "gov_pitch_RELIEF":[
   "\"I want $crates food and $goods supplies, medical kits included. It will be handed out in the main square under our flag, and nobody will be asked for papers. The office pays $pay.\"",
-  "\"Arrests have stopped working. Bring $crates food and $goods supplies, and we'll distribute them in the district that threw the most bottles. $pay, against receipt.\""
+  "\"Arrests aren't working. Bring $crates food and $goods supplies, and we'll hand them out in the worst district. $pay, against receipt.\""
  ],
  "gov_pitch_RELIEF@tritachyon":[
-  "\"$crates food, $goods supplies. We give it away in public, with the logo on every box. Fed people don't strike. $pay, and it's still the cheapest option in the report.\""
+  "\"I need $crates food and $goods supplies. We give it away in public, with our logo on every box. Fed people go back to work. $pay.\""
  ],
  "gov_pitch_RELIEF@luddic_church":[
-  "\"Bring $crates food and $goods supplies, and stay to hand some of it out, if you have the time. We should have started here. The Church can pay $pay.\""
+  "\"Bring $crates food and $goods supplies, and stay to help hand it out if you can. We should have started here. The Church can pay $pay.\""
  ],
  "gov_pitch_RELIEF@sindrian_diktat":[
-  "\"The Executor is giving the people a gift of $crates food and $goods supplies, which you'll be bringing. There will be a banner. $pay.\""
+  "\"The Executor is giving the people a gift of $crates food and $goods supplies, which you will bring. There will be a banner. $pay.\""
  ],
  "gov_pitch_RELIEF@persean":[
-  "\"$crates food and $goods supplies, straight to the district, no ceremony. If there's a ceremony, eleven delegates will want to speak. $pay.\""
+  "\"I need $crates food and $goods supplies, straight to the district. No ceremony, or the delegates will all want to speak. $pay.\""
  ],
  "gov_done_SEARCH":[
-  "\"The house has been entered and the weapons recovered. No civilians were harmed. That will be in the report, and it will be true.\"",
-  "\"Confirmed. The address was one we had already crossed off. I'll be looking into that.\""
+  "\"The house has been entered and the weapons recovered. No civilians were hurt. Thank you.\"",
+  "\"Confirmed. We had already crossed that address off. I'll find out why.\""
  ],
  "gov_done_SEARCH@tritachyon":[
-  "\"Empty, quiet, and nobody called the press. I'd use you again.\""
+  "\"Quiet and clean, and no press. I'd use you again.\""
  ],
  "gov_done_SEARCH@luddic_church":[
-  "\"Nobody died tonight. I had stopped expecting that.\""
+  "\"Nobody died tonight. Thank you.\""
  ],
  "gov_done_SEARCH@sindrian_diktat":[
-  "\"The house has been found to contain no rebels. They've been taken to the station.\""
+  "\"The house has been dealt with. The occupants are at the station.\""
  ],
  "gov_done_SEARCH@persean":[
-  "\"Found it. The police chief congratulated himself, so nobody will ask about you.\""
+  "\"Found it. The police chief is taking the credit, so your name stays out of it.\""
  ],
  "gov_done_SHUT":[
-  "\"The house has been found. Four hundred others were entered to find it. The complaints will come to this office.\"",
+  "\"We found the house. We went into four hundred others to do it, and the complaints will come to this office.\"",
   "\"The district will reopen tomorrow. I don't expect it to forget today.\""
  ],
  "gov_done_PLANT":[
-  "\"They'll be approached within the week. You will hear nothing further, and neither will they.\"",
+  "\"They'll be approached within the week. You won't hear anything more about it.\"",
   "$He looks along the line and stops for a moment at nobody in particular. \"Thank you. That will do.\""
  ],
  "gov_done_RINGLEADER":[
   "$He compares the face to a photograph for some time. \"That is the person. You can go, Captain. The payment has been sent.\"",
-  "\"They'll have a trial and a defense. I insist on both.\""
+  "\"They'll have a trial and a defense. I insist on it.\""
  ],
  "gov_done_RINGLEADER@luddic_church":[
   "\"Sit down, child,\" $he says, and not to you. \"You must be tired.\""
  ],
  "gov_done_RINGLEADER@sindrian_diktat":[
-  "\"Welcome home,\" $he tells the prisoner. \"You've been on holiday. You enjoyed it.\""
+  "\"Welcome home,\" $he tells the prisoner. \"You have been missed.\""
  ],
  "gov_done_RELIEF":[
-  "\"It was gone in three hours. One man asked who he should thank, and my officer didn't know what to say.\"",
-  "\"No bottles today. I've noted the date.\""
+  "\"It was all gone in three hours. People were grateful, which I hadn't expected.\"",
+  "\"No trouble in the district today.\""
  ],
  "gov_done_RELIEF@luddic_church":[
-  "\"An old woman kissed my hand, and then told me what she thought of us. Both were fair.\""
+  "\"An old woman thanked me, and then told me what she thought of us.\""
  ]
 }

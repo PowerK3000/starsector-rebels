@@ -114,12 +114,15 @@ public final class Underground {
     static final int TRANSFER_EXPOSURE=15;
 
     /**
-     * Default build order of autonomous councils. Each occurrence raises the target level by one. The Depot first
-     * (keep and arms), then Recruitment; putting Recruitment first, or both Depot levels first, measured worse.
+     * Default build order of autonomous councils. Each occurrence raises the target level by one, and a new facility
+     * is passed over while there is no site for it (next()). So a small world ends with the first three kinds, a middle
+     * one with four and a big one with all five. The Depot first (keep and arms, and the members that open sites), then
+     * Recruitment; putting Recruitment first, or both Depot levels first, measured worse. With sites, Training third held
+     * independence where Safe Houses third lost about a tenth of it (SupportBand).
      */
     static final Facility[] PLAN={
-        Facility.DEPOT,Facility.RECRUITMENT,Facility.SAFE_HOUSES,Facility.DEPOT,Facility.PORT,
-        Facility.TRAINING,Facility.RECRUITMENT,Facility.SAFE_HOUSES,Facility.TRAINING,Facility.PORT};
+        Facility.DEPOT,Facility.RECRUITMENT,Facility.TRAINING,Facility.DEPOT,Facility.SAFE_HOUSES,
+        Facility.PORT,Facility.RECRUITMENT,Facility.TRAINING,Facility.SAFE_HOUSES,Facility.PORT};
 
     static final String FROZEN="The world has just changed hands and the network is in hiding. It can't take orders until the end of the month.";
     static final String FOREIGN="This network doesn't take orders from you.";
@@ -186,6 +189,13 @@ public final class Underground {
     // Facility levels by Facility.name(); a map so appending constants never breaks a save.
     final Map<String,Integer> levels=new LinkedHashMap<>();
     Facility work;
+    /** Most facility sites this network has ever had open. Zero in older saves, which keep a site for all they built. */
+    int sites;
+    /**
+     * Members (reserve and field) it takes to hold one, two... five sites, the way a colony's industry limit grows with
+     * its population. Upgrades need no site. An array so that the balance trial can try other numbers.
+     */
+    static final int[] SITE_MEMBERS={0,40,100,400,1000};
     int remaining, exposure, last=-1, net;
     boolean automatic=true;
     /** The player has been told that taking control means an agent to hand it back. Not saved. */
@@ -374,6 +384,8 @@ public final class Underground {
             cells().remove(u.key());
         }
         String name=led(v)?data().name:v.party;
+        // The winners are still remembered: they can fall out later (Split).
+        v.champion=v.leader;
         v.prevailed=false;v.party=v.cell=v.leader=v.portrait=v.platform=v.previous=null;
         if(name!=null)data().note(m.getName()+" - "+name+" has stood down."+(home>0?" "+Words.count(home,"fighter has","fighters have")+" gone home.":""));
     }
@@ -385,7 +397,7 @@ public final class Underground {
         notice="The war is won and the fighters have gone home.";
         return home;
     }
-    static final String PAUSED="This is a sleeper cell. It takes no orders until an agent wakes it with Establish Local Presence.";
+    static final String PAUSED="This is a sleeper cell. It takes no orders until you wake it, in the bar or with an agent's Establish Local Presence.";
     /** The player's network without a cell waits: no income, pay, building, recruits, raids or searches until a new one opens. */
     static boolean paused(Underground u,Politics v){return u!=null&&u.command()&&v!=null&&!v.network;}
     static boolean paused(Underground u){return u!=null&&paused(u,data().worlds.get(u.market));}
@@ -560,6 +572,41 @@ public final class Underground {
      * How many of the live facilities stand at level 1 or more: the "Facilities: built / 5" counter on the underground
      * screen. Distinct facilities, not levels (built() counts levels), since there are no slots and one of each.
      */
+    /** Sites open now. A site once opened stays open, so losses in battle never close a building. */
+    int sites(){
+        int open=0;
+        for(int need:SITE_MEMBERS)if(enlisted()>=need)open++;
+        return sites=Math.max(Math.max(sites,open),Math.min(Facility.BUILT.length,sitesUsed()));
+    }
+    /** Sites taken: every facility built, and a new one under construction. */
+    int sitesUsed(){int n=0;for(Facility f:Facility.BUILT)if(level(f)>0||work==f)n++;return n;}
+    /** An upgrade stands where the facility already is; a new facility needs a free site. */
+    boolean hasSite(Facility f){return level(f)>0||work==f||sitesUsed()<sites();}
+    /** Members at which the next site opens, or 0 when all of them are open. */
+    int nextSiteAt(){int n=sites();return n<SITE_MEMBERS.length?SITE_MEMBERS[n]:0;}
+    String noSite(){
+        int at=nextSiteAt();
+        return "The network has no free site. "+(at>0?"It opens another at "+String.format("%,d",at)+" members, or a facility can be shut down to free one.":"Shut a facility down to free one.");
+    }
+    /**
+     * Takes a facility down, freeing its site, and returns that share of what its levels cost to the fund and the depot.
+     * Null when done, otherwise the refusal.
+     */
+    String demolish(Facility f,float share){
+        if(!command())return FOREIGN;
+        if(frozen)return FROZEN;
+        if(f==null||level(f)<=0)return "Nothing of that kind is built.";
+        if(work==f)return "Cancel the work on the "+f.title+" first.";
+        sites();
+        int lv=level(f), steps=lv*(lv+1)/2;
+        share=Float.isFinite(share)?Math.max(0,Math.min(1,share)):0;
+        levels.remove(f.name());
+        if(shut!=null)shut.remove(f.name());
+        Ledger.depositCredits(this,Ledger.Source.REFUND,(int)(f.credits*steps*share),"Shut down: "+f.title);
+        // As with an abandoned site, what the depot can't hide is lost.
+        Ledger.depositSupplies(this,Ledger.Source.REFUND,(int)(f.supplies*steps*share),"Shut down: "+f.title);
+        return null;
+    }
     int facilitiesBuilt(){int n=0;for(Facility f:Facility.BUILT)if(level(f)>0)n++;return n;}
     /**
      * The one scale rule for people and their gear: 2^max(0, size-3), from the last month end's market size (0 before
@@ -567,9 +614,15 @@ public final class Underground {
      * because the willing crowd doubles per size step; facility prices and upkeep stay fixed.
      */
     static int scale(int size){return 1<<Math.max(0,Math.min(size-3,20));}
-    int storage(){
-        long n=(long)(STORAGE_BASE+STORAGE_PER_LEVEL*level(Facility.DEPOT))*scale(size);
+    int storage(){return storage(level(Facility.DEPOT));}
+    private int storage(int depot){
+        long n=(long)(STORAGE_BASE+STORAGE_PER_LEVEL*depot)*scale(size);
         return (int)Math.min(Integer.MAX_VALUE,n);
+    }
+    /** How many returned supplies the stores can take once that facility is gone. Null when none is being shut. */
+    int fits(int units,Facility gone){
+        int room=storage(gone==Facility.DEPOT?0:level(Facility.DEPOT))-supplies;
+        return Math.max(0,Math.min(units,room));
     }
     /**
      * The one monthly bill, in credits only: fighter pay plus facility upkeep. It replaces reserve pay, field pay,
@@ -720,7 +773,7 @@ public final class Underground {
             if(work!=null)b+=(long)RESERVE_MONTHS*work.upkeep;
             long project=0;
             for(Facility f:Facility.BUILT){
-                if(level(f)>=f.max)continue;
+                if(level(f)>=f.max||!hasSite(f))continue;
                 project=Math.max(project,cost(f)+(long)RESERVE_MONTHS*f.upkeep);
             }
             b+=project;
@@ -838,6 +891,10 @@ public final class Underground {
         // and player councils. This replaced credits >= budget() and the shrinking-fund rule, which held war-time
         // councils at a twelfth of the willing crowd (SupportBand ratio median 0.081).
         if(paid&&!raided)recruit(support,this.size,room);
+        // Noted every month, so the most members it ever had is kept even if nobody looks.
+        sites();
+        int trained=personnel.train(level(Facility.TRAINING)>0?1:2);
+        if(trained>0)news.append(Words.count(trained,"Gunman","Gunmen")).append(trained==1?" is an Insurgent now. ":" are Insurgents now. ");
         if(paid&&!raided)RaidBooks.produce(this,turn,support,this.size,news);
         if(intake>0)news.append(intake==1?"One volunteer":String.format("%,d volunteers",intake)).append(" joined the network. ");
 
@@ -963,7 +1020,7 @@ public final class Underground {
         for(Facility f:PLAN){
             int want=++target[f.ordinal()];
             int lv=level(f);
-            if(f.retired||lv>=want||lv>=f.max)continue;
+            if(f.retired||lv>=want||lv>=f.max||!hasSite(f))continue;
             return f;
         }
         return null;
@@ -982,6 +1039,7 @@ public final class Underground {
         if(f.retired)return "The network no longer builds a "+f.title+". "+(f.into()==null?"Its work needs no site of its own.":"That job now belongs to the "+f.into().title+".");
         if(work!=null)return "The network is already building the "+work.title+".";
         if(level(f)>=f.max)return "The "+f.title+" is fully developed.";
+        if(!hasSite(f))return noSite();
         int price=cost(f), kit=goods(f);
         if(credits<price)return String.format("The fund cannot cover the %,d credits this needs.",price);
         if(supplies<kit)return "The network doesn't have enough supplies. It needs "+kit+".";
@@ -1139,6 +1197,8 @@ public final class Underground {
     boolean migrate(){
         if(levels==null)return false;
         boolean changed=false;
+        // Before anything can wreck a building from an older save, give it a site for each one.
+        sites();
         for(Facility f:Facility.BUILT){
             Integer raw=levels.get(f.name());
             int merged=raw==null?0:raw;

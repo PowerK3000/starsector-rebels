@@ -42,7 +42,7 @@ final class Collapse {
         WarEconomy.clear(m);
         DecivTracker.decivilize(m,false);
         Rebels.data().worlds.remove(m.getId());
-        String note=name+" collapses into ruin.";
+        String note=name+" is decivilized.";
         if(!cells.isEmpty())
             note+=" The network on "+name+" went with it: "+Words.count(fighters,"fighter","fighters")+", "+Words.count(kits/RaidRules.KITS_PER_WEAPON,"heavy weapon","heavy weapons")
                 +", "+Words.count(credits,"credit","credits")+" and "+supplies+" supplies lost.";

@@ -49,12 +49,17 @@ final class CouncilTooltips {
         // Vanilla shows these two to the left (addTooltipLeft); kept, so they do not cover the stat row.
         EXPOSURE("Hazard rating","Exposure",TooltipLocation.LEFT),
         UPKEEP("Credits/month","Upkeep/month",TooltipLocation.LEFT),
-        STORES("Commodities","Hidden stores",TooltipLocation.LEFT);
+        STORES("Commodities","Hidden stores",TooltipLocation.LEFT),
+        // The fund in the bottom bar. No tile is titled this, so it is only ever attached by hand.
+        FUND("Network fund line","Network fund line",TooltipLocation.ABOVE),
+        SITES("Facility sites","Facility sites",TooltipLocation.ABOVE);
         final String vanilla, council;
         final TooltipLocation where;
         Tile(String vanilla,String council,TooltipLocation where){this.vanilla=vanilla;this.council=council;this.where=where;}
         static Tile of(String trimmed){
             if(trimmed==null)return null;
+            // The Exposure title carries its direction.
+            if(trimmed.startsWith("Exposure, "))return EXPOSURE;
             for(Tile t:values())if(t!=STORES&&(t.vanilla.equals(trimmed)||t.council.equals(trimmed)))return t;
             return null;
         }
@@ -192,6 +197,7 @@ final class CouncilTooltips {
         Politics v=data().worlds.get(realMarketId());
         int size=ghost.getSize(), keep=WardView.keep(u,v,size), willing=WardView.willing(v,size);
         switch(tile){
+            case SITES->t.addPara(WardView.sitesLine(u),10f);
             case STORES->{
                 // One row, one thing. A row is only listed while it holds something, so no line has to say zero.
                 switch(stock){
@@ -202,11 +208,16 @@ final class CouncilTooltips {
                     }
                     case 1->t.addPara("Handed over by your fleet, and here for good. In an uprising one marine is worth about 3 militia. It takes two to crew a heavy weapon.",10f);
                     case 4->insurgents(t,u,hl);
+                    case 6->{
+                        t.addPara("Handed over and still training. Each one fights like %s of a marine.",10f,hl,Math.round(100*Gunmen.WORTH)+"%");
+                        t.addPara(u.level(Facility.TRAINING)>0?"They are Insurgents after a month at the Training Center.":"They are Insurgents after two months. A Training Center makes it one.",6f);
+                    }
                     case 5->{
                         t.addPara("Each crate turns %s recruits into Insurgents, a few more every month, with or without a Training Center.",10f,hl,
                             String.valueOf(RaidBooks.ARMED_PER_CRATE));
                         t.addPara("At most %s of the reserve can be armed this way. The Training Center raises that.",6f,hl,
                             Math.round(100*RaidBooks.RIFLED*(1+u.level(Facility.TRAINING)))+"%");
+                        t.addPara(CellVoice.trained(n.marines,CellVoice.armsLimit(u)),6f);
                     }
                     case 2->{
                         t.addPara("Each one needs two marines to crew it. Without a crew it stays in the store.",10f);
@@ -264,6 +275,9 @@ final class CouncilTooltips {
             case EXPOSURE->{
                 int e=clamp(u.exposure,0,100);
                 t.addPara("Exposure %s. "+WardView.exposure(e),10f,e>=WardView.VISIBLE_EXPOSURE?bad:hl,e+"%");
+                t.addPara(CellVoice.trend(u.exposure,CellVoice.next(u,realMarket())).equals("holding")?"It is holding where it is."
+                    :"Next month it goes "+(CellVoice.next(u,realMarket())>u.exposure?"up":"down")+" by "+Math.abs(CellVoice.next(u,realMarket())-u.exposure)+".",6f);
+                t.addPara(CellVoice.chanceHelp(u,realMarket()),6f);
                 t.addPara("How much the security services know about the network. The higher it is, the more likely an audit, sweep or raid. Cover brings it down each month.",6f);
                 t.addPara("From %s the network counts as under surveillance. It can still be raided below that.",6f,hl,WardView.VISIBLE_EXPOSURE+"%");
             }
@@ -277,14 +291,18 @@ final class CouncilTooltips {
                     String.format("%,d",u.credits),String.format("%+,d",u.net));
                 int give=households(v,size);
                 para(t,WardView.householdLine(give),6f,hl,String.format("%,d",give));
+                t.addPara(CellVoice.moneyHelp(u,realMarket()),6f);
             }
+            case FUND->t.addPara(CellVoice.moneyHelp(u,realMarket()),0f);
         }
     }
+
+    private MarketAPI realMarket(){return sector().getEconomy().getMarket(realMarketId());}
 
     /** Why nobody is joining yet: without this, hundreds of willing people beside 0 recruits reads as a fault. */
     private static void quiet(TooltipMakerAPI t,Color hl){
         int left=WardView.hold();
-        String line=Lines.quiet(left,(int)p.n("grace"));
+        String line=Lines.quiet(left,grace());
         if(line!=null)para(t,line,6f,hl,WardView.months(left));
     }
     /** Wording and text matching without the UI, so tests can read it. */
@@ -296,6 +314,10 @@ final class CouncilTooltips {
         }
         static String supplies(int n){return n==1?"1 supply":String.format("%,d supplies",n);}
         /** The fund, longest wording first, for labels of different room. */
+        static List<String> fund(int credits,String lasts){
+            String c=String.format("%,d",Math.max(0,credits));
+            return lasts==null?fund(credits,0,false):List.of("Network fund: "+c+", "+lasts,"Fund: "+c+", "+lasts,"Fund: "+c);
+        }
         static List<String> fund(int credits,int supplies,boolean stores){
             String c=String.format("%,d",Math.max(0,credits)), s=supplies(Math.max(0,supplies));
             return stores?List.of("Network fund: "+c+" credits, "+s,"Fund: "+c+" credits, "+s,"Fund: "+c+", "+s)

@@ -1,0 +1,23 @@
+{
+ "displayName": "Standard",
+ "fluxCapacitors": 10,
+ "fluxVents": 20,
+ "goalVariant": true,
+ "hullId": "upa_colossus",
+ "hullMods": [],
+ "permaMods": [],
+ "sMods": [],
+ "variantId": "upa_colossus_Standard",
+ "weaponGroups": [
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 001": "lightac",
+    "WS 002": "lightac",
+    "WS 003": "lightac",
+    "WS 004": "lightac"
+   }
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "displayName": "Assault",
+ "fluxCapacitors": 5,
+ "fluxVents": 20,
+ "goalVariant": true,
+ "hullId": "upa_enforcer",
+ "hullMods": [],
+ "permaMods": [],
+ "sMods": [],
+ "variantId": "upa_enforcer_Assault",
+ "weaponGroups": [
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 001": "heavymg",
+    "WS 002": "heavymg"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 003": "heavymortar"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 004": "flak",
+    "WS 005": "flak"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 006": "annihilator",
+    "WS 007": "annihilator",
+    "WS 008": "annihilator",
+    "WS 009": "annihilator"
+   }
+  }
+ ]
+}

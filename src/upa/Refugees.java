@@ -40,7 +40,20 @@ final class Refugees {
     /** Month end, every world: those whose stay is over go home. Runs with the switch off too, so nothing is left behind. */
     static void leave(MarketAPI m){
         if(!mem(m).contains(KEY)||data().turn<mem(m).getInt(KEY+"Until")&&p.on("refugees"))return;
+        // Only a stay that ran its course can leave people behind: switching refugees off sends everyone home.
+        if(p.on("refugees")&&!m.hasCondition(Settlers.ID)&&stays(m.getId(),data().turn))settle(m,mem(m).getString(KEY));
         m.removeCondition(Conditions.LARGE_REFUGEE_POPULATION);
         mem(m).unset(KEY);mem(m).unset(KEY+"Until");
+    }
+    static boolean stays(String world,int turn){return SpaceRules.dice(world,turn,11).nextFloat()<SpaceRules.SETTLE_CHANCE;}
+    /** Once a world, and for good. */
+    private static void settle(MarketAPI m,String from){
+        MarketAPI origin=null;
+        for(MarketAPI o:markets())if(o.getName().equals(from)){origin=o;break;}
+        mem(m).set(Settlers.FROM,from);
+        if(origin!=null)mem(m).set(Settlers.PEOPLE,origin.getFactionId());
+        m.addCondition(Settlers.ID);
+        if(m.getCondition(Settlers.ID)!=null)m.getCondition(Settlers.ID).setSurveyed(true);
+        data().note(m.getName()+" - Some of the refugees from "+from+" are staying for good.");
     }
 }

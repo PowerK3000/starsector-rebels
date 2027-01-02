@@ -7,10 +7,12 @@ import com.fs.starfarer.api.campaign.econ.CommodityOnMarketAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.ui.ButtonAPI;
+import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.Misc;
+import java.awt.Color;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -470,8 +472,15 @@ final class UndergroundLabels implements EveryFrameScript {
             CouncilTooltips.Tile tile=CouncilTooltips.Tile.of(trimmed);
             if(tile!=null)tips.attach(owner,tile);
         }
-        if(ShadowColony.facilitiesCounter(trimmed)){counter(l,text);return;}
-        if(owner==null&&CouncilTooltips.Lines.money(trimmed)){fund(l,outer(),false);return;}
+        if(ShadowColony.facilitiesCounter(trimmed)){
+            counter(l,text);
+            siteCover=hover((UIComponentAPI)l,siteCover,CouncilTooltips.Tile.SITES);
+            return;
+        }
+        if(owner==null&&CouncilTooltips.Lines.money(trimmed)){
+            fund(l,outer(),false);over=hover((UIComponentAPI)l,over,CouncilTooltips.Tile.FUND);return;
+        }
+        if(owner!=null&&(trimmed.equals("Hazard rating")||trimmed.equals("Exposure")||trimmed.startsWith("Exposure, "))){direction(l,trimmed);return;}
         if(HIDE.contains(trimmed)){
             if(owner!=null)hide(owner,trimmed);
             else{
@@ -520,7 +529,10 @@ final class UndergroundLabels implements EveryFrameScript {
     private void fund(LabelAPI l,UIPanelAPI around,boolean supplies){
         Underground u=ShadowColony.books(ghost);
         if(u==null){miss(WALLET_KEY,"no council books for the ghost on screen");return;}
-        List<String> texts=CouncilTooltips.Lines.fund(u.fundCredits(),u.fundSupplies(),supplies);
+        MarketAPI world=Global.getSector().getEconomy().getMarket(u.market);
+        // The facility picker keeps the supplies figure; the bottom bar says how long the money lasts.
+        List<String> texts=supplies?CouncilTooltips.Lines.fund(u.fundCredits(),u.fundSupplies(),true)
+            :CouncilTooltips.Lines.fund(u.fundCredits(),CellVoice.runwayWords(u,world));
         // Vanilla's text means a fresh label; ours is only touched when the books have moved.
         if(texts.get(0).equals(funds.get(l))&&texts.contains(l.getText()))return;
         float room=around==null?0:room(l,around);
@@ -528,11 +540,72 @@ final class UndergroundLabels implements EveryFrameScript {
         for(String s:texts)if(l.computeTextWidth(s)+2f<=room){to=s;break;}
         write(l,to);
         if(!to.equals(l.getText())){miss(WALLET_KEY,"label did not accept new text");return;}
+        Color figures=Misc.getHighlightColor();
+        if(!supplies){
+            boolean low=CellVoice.shortNow(u,world);
+            // Vanilla's own color is left alone unless the line has to turn red, or has to turn back.
+            if(low){l.setColor(Misc.getNegativeHighlightColor());figures=Misc.getNegativeHighlightColor();reddened.add(l);}
+            else if(reddened.remove(l))l.setColor(Misc.getTextColor());
+        }
+        l.setHighlightColor(figures);
         l.setHighlight(CouncilTooltips.Lines.figures(to));
         funds.put(l,texts.get(0));
         renamed.add(WALLET_KEY);
     }
     static final String WALLET_KEY="Credits";
+    private final Set<LabelAPI> reddened=Collections.newSetFromMap(new IdentityHashMap<>());
+    /** A label cannot carry a tooltip of ours, so an empty panel lies over the line and carries it, hiding vanilla's. */
+    private CustomPanelAPI hover(UIComponentAPI label,CustomPanelAPI over,CouncilTooltips.Tile tile){
+        if(tips==null||path.isEmpty())return over;
+        UIPanelAPI bar=path.peek();
+        var at=label.getPosition();
+        if(over==null||!bar.getChildrenCopy2().contains(over)){
+            over=Global.getSettings().createCustom(at.getWidth(),at.getHeight(),null);
+            bar.addComponent(over);
+        }
+        over.getPosition().setSize(at.getWidth(),at.getHeight());
+        over.getPosition().aboveLeft(label,-at.getHeight());
+        tips.attach(over,tile);
+        return over;
+    }
+    /** The panels lying over the fund line and the facilities counter. */
+    private CustomPanelAPI over, siteCover;
+    /** The Exposure title says which way the figure under it is going, as long as its tile has room for that. */
+    private void direction(LabelAPI l,String trimmed){
+        Underground u=ShadowColony.books(ghost);
+        if(u==null||path.isEmpty())return;
+        MarketAPI world=Global.getSector().getEconomy().getMarket(u.market);
+        String trend=CellVoice.trend(u.exposure,CellVoice.next(u,world));
+        float room=path.peek().getPosition().getWidth();
+        String to="Exposure";
+        for(String s:new String[]{"Exposure, "+trend,"Exposure, "+trend.replace(" a month","")})
+            if(l.computeTextWidth(s)+2f<=room){to=s;break;}
+        if(to.equals(trimmed))return;
+        write(l,to);
+        renamed.add("Hazard rating");
+    }
+
+    /** The Cell Leader's one line, above the bar the Add facility button sits in, under the facility cards. */
+    private void speak(ButtonAPI add){
+        Underground u=ShadowColony.books(ghost);
+        if(u==null||path.isEmpty())return;
+        UIPanelAPI bar=path.peek();
+        MarketAPI world=Global.getSector().getEconomy().getMarket(u.market);
+        if(voice==null||!bar.getChildrenCopy2().contains(voice)){
+            voice=Global.getSettings().createCustom(VOICE_WIDTH,VOICE_HEIGHT,null);
+            var t=voice.createUIElement(VOICE_WIDTH,VOICE_HEIGHT,false);
+            said=t.addPara("",Misc.getTextColor(),0f);
+            voice.addUIElement(t).inTL(0,0);
+            bar.addComponent(voice);
+            voice.getPosition().aboveLeft(add,8f);
+        }
+        var chair=Chair.of(world);
+        String text=(chair==null?"Cell Leader":chair.getNameString())+": \""+CellVoice.line(u,world)+"\"";
+        if(!text.equals(said.getText()))said.setText(text);
+    }
+    private static final float VOICE_WIDTH=620f,VOICE_HEIGHT=36f;
+    private CustomPanelAPI voice;
+    private LabelAPI said;
     /** How wide a label may grow before it meets the next visible control on its row, or the edge of around. */
     private static float room(LabelAPI l,UIPanelAPI around){
         float x=l.getPosition().getX(),edge=around.getPosition().getX()+around.getPosition().getWidth();
@@ -629,6 +702,7 @@ final class UndergroundLabels implements EveryFrameScript {
 
     private void applyButton(ButtonAPI b,String text){
         String trimmed=text.trim();
+        if(trimmed.startsWith("Add industry or structure")||trimmed.startsWith("Add facility"))speak(b);
         if(HIDE.contains(trimmed)){hide(b,trimmed);return;}
         String to=renamed(text);
         if(to==null)return;

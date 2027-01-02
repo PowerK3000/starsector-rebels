@@ -23,6 +23,8 @@ final class Convoy implements Script, FleetEventListener {
     private boolean government,done;
     private int conflict;
     private float strength;
+    /** Hired fighters aboard a smuggler run. 0 in fleets that set out before this, and in suppression fleets. */
+    private int gunmen;
     private CampaignFleetAPI fleet;
 
     static void month(MarketAPI m,Politics v){
@@ -53,6 +55,10 @@ final class Convoy implements Script, FleetEventListener {
         mind.set(KEY,tag(m,government));
         if(!government){mind.set(MemFlags.MEMORY_KEY_SMUGGLER,true);Misc.makeLowRepImpact(f,"smuggler");}
         f.getCargo().addCommodity(government?Commodities.MARINES:Commodities.HAND_WEAPONS,government?20*m.getSize():SpaceRules.smuggledArms(m.getSize()));
+        if(!government){
+            c.gunmen=SpaceRules.smuggledGunmen(m.getSize());
+            f.getCargo().addCommodity(Gunmen.ID,c.gunmen);
+        }
         f.addEventListener(c);
         SectorEntityToken home=from.getPrimaryEntity(),there=m.getPrimaryEntity();
         from.getContainingLocation().addEntity(f);f.setLocation(home.getLocation().x,home.getLocation().y);
@@ -106,12 +112,17 @@ final class Convoy implements Script, FleetEventListener {
             return;
         }
         fleet.getCargo().removeCommodity(Commodities.HAND_WEAPONS,fleet.getCargo().getCommodityQuantity(Commodities.HAND_WEAPONS));
+        fleet.getCargo().removeCommodity(Gunmen.ID,fleet.getCargo().getCommodityQuantity(Gunmen.ID));
         Underground u=Underground.leading(m,v);
+        int hired=0;
         if(u!=null&&!u.frozen){
+            int free=SpaceRules.hidden(gunmen,Muster.willing(Politics.cap(Politics.fin(v.support)),m.getSize()),Underground.enlisted(Underground.at(m)));
+            hired=free>0?Ledger.hire(u,free,0,Ledger.Source.AID_DELIVERY,"Gunmen brought by smugglers"):0;
             Ledger.equip(u,Ledger.Source.AID_DELIVERY,SpaceRules.smuggledArms(m.getSize()),"Smugglers");
             Ledger.depositSupplies(u,Ledger.Source.AID_DELIVERY,Math.min(Ledger.room(u),SpaceRules.smuggledSupplies(m.getSize())),"Smugglers");
         }
-        Dispatch.event(v,"Smugglers got through",m.getName()+" - Smugglers have landed arms and supplies for the rebels.");
+        Dispatch.event(v,"Smugglers got through",m.getName()+" - Smugglers have landed arms and supplies for the rebels."
+            +(hired>0?" "+Words.count(hired,"hired gunman","hired Gunmen")+" came with them.":""));
     }
     private void finish(){
         done=true;

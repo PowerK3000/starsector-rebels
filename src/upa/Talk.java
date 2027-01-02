@@ -15,13 +15,22 @@ import static upa.Rebels.*;
  */
 public final class Talk {
     static final String FILE="data/config/cell_talk.json";
+    /** Lines added after the first release's set, kept apart so the two can be edited without colliding. */
+    static final String JOBS_FILE="data/config/jobs_talk.json";
     private static final String FRIEND="$upa_talk_friend",MET="$upa_talk_met",MONTH="$upa_talk_month",WAR="$upa_talk_war",SAID="$upa_talk_said_";
     /** Months without a call before the leader remarks on it. */
     static final int LONG=6;
     private static Map<String,List<String>> lines=Map.of();
     private Talk(){}
 
-    static void load()throws Exception{lines=read(Global.getSettings().loadJSON(FILE,"upa_rebels"));}
+    static void load()throws Exception{
+        lines=merge(read(Global.getSettings().loadJSON(FILE,"upa_rebels")),read(Global.getSettings().loadJSON(JOBS_FILE,"upa_rebels")));
+    }
+    static Map<String,List<String>> merge(Map<String,List<String>> first,Map<String,List<String>> second){
+        Map<String,List<String>> out=new HashMap<>(first);
+        for(var e:second.entrySet())if(out.put(e.getKey(),e.getValue())!=null)throw new IllegalStateException("Rebels: two talk files have lines for "+e.getKey());
+        return out;
+    }
     static Map<String,List<String>> read(JSONObject json)throws JSONException{
         Map<String,List<String>> out=new HashMap<>();
         for(Iterator<?> keys=json.keys();keys.hasNext();){

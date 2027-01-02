@@ -1,0 +1,50 @@
+{
+ "displayName": "Standard",
+ "fluxCapacitors": 10,
+ "fluxVents": 25,
+ "goalVariant": true,
+ "hullId": "upa_venture",
+ "hullMods": [],
+ "permaMods": [],
+ "sMods": [],
+ "variantId": "upa_venture_Standard",
+ "weaponGroups": [
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 001": "flak"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 003": "heavymortar"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 002": "irpulse"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 005": "annihilatorpod",
+    "WS 006": "annihilatorpod"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 004": "harpoon_single",
+    "WS 007": "harpoon_single"
+   }
+  }
+ ]
+}

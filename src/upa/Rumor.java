@@ -29,6 +29,7 @@ public class Rumor extends BaseBarEventWithPerson {
     static void install(){
         BarEventManager bars=BarEventManager.getInstance();
         if(bars!=null&&!bars.hasEventCreator(Creator.class))bars.addEventCreator(new Creator());
+        Contact.install();
     }
 
     @Override public boolean shouldShowAtMarket(MarketAPI m){
@@ -81,11 +82,11 @@ public class Rumor extends BaseBarEventWithPerson {
         super.addPromptAndOption(d,memory);
         regen(d.getInteractionTarget().getMarket());
         d.getTextPanel().addPara(switch(kind){
-            case DESERTER -> "A "+getManOrWoman()+" in a civilian jacket and military boots is sitting where "+getHeOrShe()+" can see both doors.";
-            case CLERK -> "A "+getManOrWoman()+" with a shipping company's badge turned face down has been looking at your uniform for some time.";
+            case DESERTER -> "A "+getManOrWoman()+" in a civilian jacket and military boots is sitting alone, watching both doors.";
+            case CLERK -> "A "+getManOrWoman()+" with a shipping company's badge turned face down keeps looking over at you.";
             case RECRUITER -> "A "+getManOrWoman()+" is buying drinks for the marines at the next table and asking them what they get paid.";
-            case OFFICER -> "A naval officer without rank tabs has put "+getHisOrHer()+" cap on the seat beside "+getHimOrHer()+" so nobody sits there.";
-            case ENGINEER -> "A "+getManOrWoman()+" in shipyard overalls is drawing a hull section on the table in spilled beer, and correcting it.";});
+            case OFFICER -> "A naval officer with no rank tabs is drinking alone, with "+getHisOrHer()+" cap on the seat beside "+getHimOrHer()+".";
+            case ENGINEER -> "A "+getManOrWoman()+" in shipyard overalls is sketching part of a hull on the table in spilled beer.";});
         d.getOptionPanel().addOption(switch(kind){
             case DESERTER -> "Sit down across from the "+getManOrWoman()+" in military boots";
             case CLERK -> "Ask the shipping clerk what "+getHeOrShe()+" wants";
@@ -100,11 +101,11 @@ public class Rumor extends BaseBarEventWithPerson {
         MarketAPI at=sector().getEconomy().getMarket(world);
         String place=at.getName(),cost=Misc.getDGSCredits(price());
         text.addPara(switch(kind){
-            case DESERTER -> "\"I was garrison on "+place+". They told us to shoot into a crowd and I walked out the gate instead.\" "+Misc.ucFirst(getHeOrShe())+" puts a data chip on the table and keeps a finger on it. \"Guard rosters and patrol times. Somebody there would know what to do with it. "+cost+", and I never met you.\"";
-            case CLERK -> "\"I book cargo for the army. There's a convoy loading for "+place+", troops mostly. I could tell you when it leaves.\" "+Misc.ucFirst(getHeOrShe())+" looks at the door. \"My brother lives there. It's still "+cost+".\"";
-            case RECRUITER -> "\"For anybody who's tired of guarding cargo. People on "+place+" are fighting their own army with hunting rifles, and I'm looking for "+marines()+" who know what they're doing. I'd pay you "+cost+" for the loss.\"";
-            case OFFICER -> "\"I had a patrol ship at "+place+". The order was to fire on a liner with families on it, and I reported a fault in the guns. They'll have read the report by now.\" "+Misc.ucFirst(getHeOrShe())+" moves the cap. \"I'd need "+cost+" for the people who got me out, and a berth. I'm good at my job.\"";
-            case ENGINEER -> "\"I worked at the yards on "+place+" for nine years. Then they shot at the queue outside the gate.\" "+Misc.ucFirst(getHeOrShe())+" taps "+getHisOrHer()+" breast pocket. \"The full plans for the "+name()+", every frame and weld. "+cost+". It should buy me a very long way from here.\"";});
+            case DESERTER -> "\"I was garrison on "+place+". They told us to fire on a crowd, so I left.\" "+Misc.ucFirst(getHeOrShe())+" puts a data chip on the table and keeps a finger on it. \"Guard rosters and patrol times. Somebody there would know what to do with it. I want "+cost+" for it, and you never met me.\"";
+            case CLERK -> "\"I book cargo for the army. There's a convoy loading for "+place+", troops mostly. I could tell you when it leaves.\" "+Misc.ucFirst(getHeOrShe())+" looks at the door. \"My brother lives there. It'll still cost you "+cost+".\"";
+            case RECRUITER -> "\"The drinks are for anybody who wants a real fight. People on "+place+" are up against their own army with hunting rifles. I need "+marines()+" trained marines. I'll pay you "+cost+" for losing them.\"";
+            case OFFICER -> "\"I had a patrol ship at "+place+". The order was to fire on a liner with families on it, and I reported a fault in the guns. They'll have read the report by now.\" "+Misc.ucFirst(getHeOrShe())+" moves the cap. \"I need "+cost+" for the people who got me out, and a berth. I'm a good officer.\"";
+            case ENGINEER -> "\"I worked at the yards on "+place+" for nine years. Then they opened fire on the people waiting outside the gate.\" "+Misc.ucFirst(getHeOrShe())+" taps "+getHisOrHer()+" breast pocket. \"The full plans for the "+name()+", all of them. I want "+cost+". I need to get a long way from here.\"";});
         if(kind==Kind.OFFICER){
             text.addSkillPanel(officer,false);
             String manner=Misc.lcFirst(officer.getPersonalityAPI().getDisplayName()),level=""+officer.getStats().getLevel();
@@ -146,13 +147,13 @@ public class Rumor extends BaseBarEventWithPerson {
                 pay(price());
                 v.control=Politics.cap(v.control+SpaceRules.RUMOR_SWING);
                 Dispatch.event(v,"Patrol times leaked",at.getName()+" - The rebels have the garrison's guard rosters.");
-                text.addPara(Misc.ucFirst(getHeOrShe())+" takes the credits without counting them. A courier has the chip on its way to "+at.getName()+" within the hour.");
+                text.addPara(Misc.ucFirst(getHeOrShe())+" takes the credits. A courier has the chip on its way to "+at.getName()+" within the hour.");
                 Wrath.add(v.owner,SpaceRules.WRATH_MARKET);
             }
             case CLERK -> {
                 boolean sent=Convoy.send(at,v,true,new Random(seed));
                 if(sent)pay(price());
-                text.addPara(sent?"\"It's loading now. A few days and it's gone.\" "+Misc.ucFirst(getHeOrShe())+" writes down a berth number and turns the badge the right way up again."
+                text.addPara(sent?"\"It's loading now. A few days and it's gone.\" "+Misc.ucFirst(getHeOrShe())+" writes down a berth number."
                     :Misc.ucFirst(getHeOrShe())+" checks a handheld and swears. \"Cancelled. Keep your money.\"");
             }
             case RECRUITER -> {
@@ -163,7 +164,7 @@ public class Rumor extends BaseBarEventWithPerson {
                 Ledger.join(u,n,true,"Volunteers from offworld");
                 AddRemove.credits(text,price());
                 Dispatch.event(v,"Marines volunteer",at.getName()+" - "+n+" marines from offworld have joined the rebels.");
-                text.addPara("They leave in twos and threes over the evening. Your sergeant hands you the list without saying anything.");
+                text.addPara("They leave in twos and threes over the evening. Your sergeant hands you the list of names.");
                 Wrath.add(v.owner,SpaceRules.WRATH_SHIPMENT);
             }
             case OFFICER -> {
@@ -172,14 +173,14 @@ public class Rumor extends BaseBarEventWithPerson {
                 officer.setPostId(Ranks.POST_OFFICER);
                 sector().getPlayerFleet().getFleetData().addOfficer(officer);
                 AddRemove.officer(text,officer);
-                text.addPara("\"Thank you, captain.\" "+Misc.ucFirst(getHeOrShe())+" picks up the cap, looks at the badge on it, and leaves it on the table.");
+                text.addPara("\"Thank you, captain.\" "+Misc.ucFirst(getHeOrShe())+" leaves the cap on the table and goes.");
                 Wrath.add(v.owner,SpaceRules.WRATH_MARKET);
             }
             case ENGINEER -> {
                 pay(price());
                 cargo.addSpecial(new SpecialItemData(Items.SHIP_BP,hull),1);
                 AddRemove.plans(text,name());
-                text.addPara(Misc.ucFirst(getHeOrShe())+" wipes the drawing off the table with a sleeve before getting up.");
+                text.addPara(Misc.ucFirst(getHeOrShe())+" wipes the drawing off the table and gets up.");
             }
         }
     }

@@ -51,7 +51,7 @@ final class CouncilScreen {
     chair(panel,m,u,v,command,0,TOP+8,left);
     stores(panel,m,u,left+GAP,TOP+8,right,h-TOP-8-BOTTOM-6);
     float gridTop=TOP+8+BAND+8;
-    facilities(panel,m,u,command,plans,0,gridTop,left,h-gridTop-BOTTOM-28);
+    facilities(panel,m,u,command,plans,0,gridTop,left,h-gridTop-BOTTOM-46);
     footer(panel,m,u,notice,command,docked,plans,0,h-BOTTOM,w);
  }
 
@@ -85,8 +85,10 @@ final class CouncilScreen {
     cx=stat(panel,cx,y,158,""+cover,"Cover",cover/10f,10,Misc.getHighlightColor(),
         "Cover "+cover+" of 10. It takes that much off Exposure each month.",
         "Safe Houses add 4 per level, soften raids and may give warning of one.");
-    cx=stat(panel,cx,y,bw,exposure+"%","Exposure",-1,0,exposure>=VISIBLE_EXPOSURE?Misc.getNegativeHighlightColor():Misc.getHighlightColor(),
-        exposure(exposure),"Activity, war and government repression all raise it. If the network is found, it can be raided.");
+    int then=CellVoice.next(u,m);
+    cx=stat(panel,cx,y,bw,exposure+"%",then==u.exposure?"Exposure":"Exposure "+String.format("%+d",then-u.exposure),-1,0,exposure>=VISIBLE_EXPOSURE?Misc.getNegativeHighlightColor():Misc.getHighlightColor(),
+        exposure(exposure),CellVoice.trend(u.exposure,then).replaceFirst("^.",CellVoice.trend(u.exposure,then).substring(0,1).toUpperCase(Locale.ROOT))+". "+CellVoice.chanceHelp(u,m),
+        "Activity, war and government repression all raise it. If the network is found, it can be raided.");
     cx=stat(panel,cx,y,bw,loyalty+"%",Bars.LOYALTY,-1,0,Misc.getHighlightColor(),
         LOYALTY_HELP,"Every network on this world recruits from the same people.");
     stat(panel,cx,y,bw,String.format("%,d",u.personnel.reserve),"Reserve",-1,0,Misc.getTextColor(),
@@ -181,8 +183,10 @@ final class CouncilScreen {
     panel.addUIElement(id).inTL(x+106,y);
 
     float cx=x+286, col=Math.max(120,(width-cx-10)/3);
-    figure(panel,cx,y,col,"Network fund",String.format("%,d",u.credits),u.credits<u.upkeep()?Misc.getNegativeHighlightColor():Misc.getHighlightColor(),
-        "What this network has to spend. It counts toward your movement's accounts.");
+    String lasts=CellVoice.runwayWords(u,m);
+    figure(panel,cx,y,col,"Network fund",String.format("%,d",u.credits)+(lasts==null?"":", "+lasts),
+        CellVoice.shortNow(u,m)?Misc.getNegativeHighlightColor():Misc.getHighlightColor(),
+        "What this network has to spend. It counts toward your movement's accounts. "+CellVoice.moneyHelp(u,m));
     figure(panel,cx+col,y,col,"Last month",String.format("%+,d",u.net),u.net<0?Misc.getNegativeHighlightColor():Misc.getPositiveHighlightColor(),
         "Change in the network fund at the last month-end.");
     figure(panel,cx+2*col,y,col,"Monthly bill",String.format("%,d",u.upkeep()),Misc.getTextColor(),
@@ -245,7 +249,7 @@ final class CouncilScreen {
     name.setAlignment(Alignment.LMID);
     t.addImage(WardView.art(f),cw,img,2);
     int price=u.cost(f),goods=u.goods(f);
-    note(t,f.title,f.use,"Per level: "+benefit(f,m.getSize())+".","Upkeep "+credits(f.upkeep)+" per level each month.",
+    note(t,f.title,f.use,"Per level: "+benefit(f,m.getSize())+"."+(f==Facility.TRAINING&&level>0?" "+CellVoice.centerLine(u):""),"Upkeep "+credits(f.upkeep)+" per level each month.",
         full?"Fully developed.":"Next level: "+credits(price)+", "+goods+" supplies, "+WardView.wait(u.months(f))+"."+holdNote());
     if(busy){
         // Progress under the art, like the population growth bar on the colony screen.
@@ -259,7 +263,7 @@ final class CouncilScreen {
         if(command){
             var cancel=grid.createUIElement(cw,20,false);
             small(cancel,"Cancel, recover "+String.format("%,d",u.refund()),PREFIX+"cancel",cw,0);
-            note(cancel,"Returns "+credits(u.refund())+" and "+u.refundSupplies()+" supplies to the fund. Never more than was paid.");
+            note(cancel,"Returns "+credits(u.refund())+" and "+u.fits(u.refundSupplies(),null)+" supplies to the fund. Never more than was paid.");
             grid.addUIElement(cancel).inTL(x,y+18+img+18);
         }
     }else if(!full&&command&&!u.automatic&&u.work==null){
@@ -296,8 +300,12 @@ final class CouncilScreen {
         Bars.LOYALTY_ROLE);
     line(t,width-20,"upa_insurgents",insurgents,Math.min(1,insurgents/Math.max(1f,keep)),insurgents+" Insurgents, trained and armed here, in reserve.",
         Gunmen.rank(n.drill)+". Each one fights like "+Math.round(100*Personnel.worth(n.drill))+"% of a marine.");
+    int gunmen=ShadowColony.storeCount(u,6);
+    if(gunmen>0)line(t,width-20,Gunmen.ID,gunmen,Math.min(1,gunmen/Math.max(1f,keep)),gunmen+" Gunmen, in reserve and still training.",
+        "They fight as Gunmen until they are Insurgents.");
     if(rifles>0)line(t,width-20,SmallArms.ID,rifles,Math.min(1,rifles/(float)storage),rifles+" crates of small arms.",
-        "Each crate turns "+RaidBooks.ARMED_PER_CRATE+" recruits into Insurgents, a few more every month.");
+        "Each crate turns "+RaidBooks.ARMED_PER_CRATE+" recruits into Insurgents, a few more every month.",
+        CellVoice.armsLine(u));
     line(t,width-20,"marines",marines,Math.min(1,marines/Math.max(1f,keep)),marines+" marines, handed over by the fleet, in reserve.",
         n.committed+" fighters are in the field and rejoin the reserve when the fighting ends. "+n.losses+" have been lost so far.");
     line(t,width-20,"hand_weapons",ShadowColony.storeCount(u,2),Math.min(1,u.kits/400f),ShadowColony.storeCount(u,2)+" heavy weapons.","Each needs two marines to crew it, and is then worth about 19 militia in an uprising.");
@@ -353,6 +361,10 @@ final class CouncilScreen {
     row.addUIElement(back).inTL(w-200,0);
     t.addCustom(row,0);
     panel.addUIElement(t).inTL(x,y);
+    var said=panel.createUIElement(w-210,20,false);
+    var chair=Chair.of(m);
+    said.addPara((chair==null?"Cell Leader":chair.getNameString())+": \""+CellVoice.line(u,m)+"\"",Misc.getTextColor(),0);
+    panel.addUIElement(said).inTL(x,y-38);
     // The latest order or council report sits on its own line above the bar, like the colony screen's notices.
     String report=notice!=null&&!notice.isBlank()?notice:u.report();
     if(report!=null&&!report.isBlank()){

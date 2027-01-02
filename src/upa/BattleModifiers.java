@@ -42,9 +42,15 @@ public class BattleModifiers extends BaseGroundBattlePlugin {
             if(!b.localAttacker())out.add(new Row("underground_arcology.png","Tight Passages",null,
                 "Heavy weapons are hard to use in the tunnels and deal "+less(FinalBattleRules.tunnelWeapons())+" less damage."
                 +(worst<1?" The side that brought more of them is worse off.":""),less(FinalBattleRules.tunnelWeapons())));
+            String open=NeutralGround.names(b);
+            if(open!=null)out.add(new Row("population05.png","Open Ground",null,
+                "Nobody holds "+open+". The first side with troops there alone takes it. Fighting there adds to Damage.",open));
             return out;
         }
         GroundBattleSide side=b.getSide(attacker);
+        int won=NeutralGround.held(b,attacker);
+        if(won>0)out.add(new Row("trade_center.png","Won Over the Neighborhoods",true,
+            "This side got to open ground first and still holds it. It loses "+less(NeutralGround.nerve(won))+" less morale.",less(NeutralGround.nerve(won))));
         for(KeySites k:KeySites.values())if(held(side,k))out.add(new Row(k.icon,k.title,true,k.line(),k.effect()));
         if(attacker==b.localAttacker()){
             float nerve=mult(side.getMoraleDamTakenMod(),"upa_local_morale");

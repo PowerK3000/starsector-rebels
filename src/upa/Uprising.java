@@ -59,6 +59,8 @@ public class Uprising extends LocalBattle {
   * dragged on for three months. A tiny reserve can rise if it can field even one native formation.
   */
  static boolean consider(MarketAPI m,Politics v){
+    // Nobody starts a battle while delegations are meeting (upa.Talks).
+    if(Talks.holding(m))return false;
     if(p!=null&&p.on("groundWar")&&p.on("finalBattle"))return FinalBattle.consider(m,v);
     // With the switch off no warning stands, so switching it back on starts with a fresh one.
     if(v!=null)v.finalWarningTurn=0;
@@ -418,7 +420,7 @@ public class Uprising extends LocalBattle {
         launched().put(m.getId(),data().turn);
         int held=0;
         for(var site:getIndustries())if(site.heldByAttacker&&!site.isContested())held++;
-        v.control=Muster.control(v.control,held,getIndustries().size());
+        v.control=Muster.control(v.control,held,NeutralGround.counted(this));
     }
     if(v!=null&&opposition==null&&p.on("finalBattle")){
         launched().put(m.getId(),data().turn);

@@ -2,13 +2,13 @@
 
 New here? Start with the [one-page walkthrough](QUICKSTART.md). Keep enough supplies for your return trip. A struggling cell may have fighters but no supplies or heavy armaments to equip them.
 
-## The first six months
+## The first three months
 
-Open Intel and select the Rebels tag. Your movement appears as **Rebels** until you found it. Wars add front reports and ground battles. The first six monthly updates are a grace period. Regular grievance events, cell bills, construction progress and monthly resets for local actions begin on the seventh update. A network you found early waits too: it recruits, builds and collects nothing until then.
+Open Intel and select the Rebels tag. Your movement appears as **Rebels** until you found it. Wars add front reports and ground battles. The first three monthly updates are a grace period (six in a campaign begun before this version). Regular grievance events, cell bills, construction progress and monthly resets for local actions begin on the fourth update. A network you found early waits too: it recruits, builds and collects nothing until then.
 
-Rebels adds nothing to the port menu. Everything goes through what the game already has: a Nexerelin agent order founds a cell, the world's **Cell Leader** in the comm directory runs it, black-market sales arm the rebels, a government official takes aid for the garrison, and Intel shows the accounts. Worlds below size 3, official quest markets and systems, hidden colonies, pirate factions, the Sindrian Diktat, the Lion's Guard and player holdings are excluded.
+Rebels adds nothing to the port menu. Everything goes through what the game already has: a meeting in a bar or a Nexerelin agent order founds a cell, the world's **Cell Leader** in the comm directory runs it, black-market sales arm the rebels, a government official takes aid for the garrison, and Intel shows the accounts. Worlds below size 3, official quest markets and systems, hidden colonies, pirate factions, the Sindrian Diktat, the Lion's Guard and player holdings are excluded.
 
-**Former Insurgent.** This background on Nexerelin's new game screen starts you with your old cell, hidden on a world whose people are already unhappy: its Loyalty starts at 60% or lower. Seventy fighters, forty heavy armaments and some supplies are waiting with the cell. Up to twenty marines come aboard, as many as you have free berths for, and the rest wait with the cell too. An Intel entry and a marker on the planet show you where to go. The government there remembers you.
+**Former Insurgent.** This background on Nexerelin's new game screen starts you with your old cell, hidden on a world whose people are already unhappy: its Loyalty starts at 60% or lower. Seventy fighters, forty heavy armaments and some supplies are waiting with the cell. Up to twenty marines come aboard, as many as you have free berths for, and the rest wait with the cell too. An Intel entry and a marker on the planet show you where to go. The government there starts out less friendly to you.
 
 ## Loyalty
 
@@ -18,10 +18,10 @@ Every eligible world has one **Loyalty** figure, 0 to 100%: the share of its peo
 |---|---|
 | 68% or below | A local movement organizes and opens its underground network. Black-market sales and aid to either side start to count, and the government starts to respond with concessions, counterinsurgency or a crackdown. |
 | 65% or below | The movement goes public: the **Political unrest** condition appears on the world and pulls nearby worlds of the same owner. |
-| 45% or below | Unrest reduces stability by 1. |
+| 45% or below | Unrest reduces stability by 1 (a civil war reduces it by 2). |
 | 36% or below for three months | Civil war starts, if a conflict slot is free. |
 
-**What moves it.** A grievance lowers Loyalty by 9. Every month local pressure (shortages, occupation, low stability, unrest next door) pushes Loyalty down and good government pushes it up; a prior Reform settlement raises Loyalty by 0.8 a month. A world where you keep a cell loses a little Loyalty each month from your nearby cells on worlds at 65% Loyalty or below. Once Loyalty drops to 68% or below the government answers: concessions cut rebel backing by about a fifth (raising Loyalty), counterinsurgency cuts it by about a sixth (raising Loyalty), and a crackdown that backfires lowers Loyalty by 7. Rebel aid lowers Loyalty by 8; aid to the garrison cuts rebel backing by a fifth and civilian relief by a tenth (both raising Loyalty). A Counterinsurgency agent raises Loyalty by 22 and exposes rival networks. A leadership crisis cuts rebel backing by a tenth (raising Loyalty), the end of a war cuts it to under a fifth of what it was (raising Loyalty), and conquest halves what rebel backing there was but costs the new owner 30 Loyalty.
+**What moves it.** A grievance lowers Loyalty by 9 and starts a campaign of up to 24 months that keeps pushing it down. Every month local pressure (shortages, occupation, low stability, unrest next door) pushes Loyalty down and good government pushes it up; a prior Reform settlement raises Loyalty by 0.8 a month. A world where you keep a cell loses a little Loyalty each month from your nearby cells on worlds at 65% Loyalty or below. Once Loyalty drops to 68% or below the government answers: concessions cut rebel backing by about a fifth (raising Loyalty), counterinsurgency cuts it by about a sixth (raising Loyalty), and a crackdown that backfires lowers Loyalty by 7. Rebel aid lowers Loyalty by 8; aid to the garrison cuts rebel backing by a fifth and civilian relief by a tenth (both raising Loyalty). A Counterinsurgency agent raises Loyalty by 22 and exposes rival networks. A leadership crisis cuts rebel backing by a tenth (raising Loyalty), the end of a war cuts it to under a fifth of what it was (raising Loyalty), and conquest halves what rebel backing there was but costs the new owner 30 Loyalty.
 
 **Who leads.** A local movement carries one platform, Reform or Independence, chosen when it organizes: a world with a former owner picks Independence, any other world chooses at random. Your cell and the local movement recruit from the same people. Whoever has more fighters sworn in leads the uprising; on a tie the local movement leads.
 
@@ -44,7 +44,7 @@ Each network can keep a third of the willing crowd, two thirds with one Depot le
 
 Use a negotiator's local orders at an eligible world at peace and outside recovery. Check the displayed odds before committing. Detection can damage your standing.
 
-- **Establish Local Presence** is the only way to found a cell. It is available where you have no cell yet, or only a sleeper cell. The base cost is 15,000 credits and the base duration is 30 days; the order screen shows its success chance (75% at base), and it can be detected (15% on success, 40% on failure), which costs 3 to 8 reputation with the owner. Success opens a cell with monthly upkeep and its underground network, lowers Loyalty by 15 and puts the network's Cell Leader in the world's comm directory.
+- **Establish Local Presence** founds a cell without you being there. It is available where you have no cell yet, or only a sleeper cell. The base cost is 15,000 credits and the base duration is 30 days; the order screen shows its success chance (75% at base), and it can be detected (15% on success, 40% on failure), which costs 3 to 8 reputation with the owner. Success opens a cell with monthly upkeep and its underground network, lowers Loyalty by 15 and puts the network's Cell Leader in the world's comm directory.
 - **Run the Local Network** needs a cell of yours and an agent on that world. It costs nothing and has no end date; while the agent holds it, the network runs itself (see *Who decides*).
 - **Support Local Movement** requires an existing cell and Loyalty above 0%. It costs 40,000 credits at base and takes 45 days. Success lowers Loyalty by 15 to 25. Repeat while the world remains eligible.
 - **Instigate Rebellion** needs no cell. Success lowers Loyalty by 15 to 25 points, scaled by the agent's level. If the world reaches the civil war threshold, the next monthly review can open a war when a slot is free.
@@ -60,39 +60,60 @@ Every world where you keep an underground network lists a **Cell Leader** in its
 
 **Give the network its orders.** Take direct control of a network that runs itself (handing it back takes an agent, see *Who decides*) and choose whether your movement fights for Independence or Reform. The aim counts for every world where you have a cell.
 
-**Hand over arms or fighters.** The maximum consignments for the rebels, from your cargo:
+**Hand over arms or fighters.** A full load depends on the size of the world:
+
+| World size | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|
+| Marines or Gunmen | 40 | 60 | 90 | 135 | 200 | 300 |
+| Heavy armaments | 20 | 30 | 45 | 68 | 100 | 150 |
+
+The rebels take these from your cargo:
 
 | Consignment | What the network gets |
 |---|---|
-| Up to 20 heavy armaments | Heavy weapons, one for one. Each needs two marines to crew it |
-| Up to 40 marines | Marines in the network's reserve, for good |
-| Up to 40 Gunmen | Insurgents in the reserve, for good. They keep the experience they had |
+| Heavy armaments | Heavy weapons, one for one. Each needs two marines to crew it |
+| Marines | Marines in the network's reserve, for good |
+| Gunmen | Fighters in the reserve, for good. They fight as Gunmen for two months, or one with a Training Center, then are Insurgents. They keep the experience they had |
 
-Deliveries use available cargo up to the listed quantities and the network's capacity. A consignment must meet the minimum aid value. It goes to your network in peace, otherwise to the network leading the rebels; with no receiving network the option is missing. Rebel aid costs 3 reputation with the owner. Before a war it lowers Loyalty by 8; in war it moves Control toward the rebels.
+Deliveries use available cargo up to a full load and the network's capacity. A consignment needs at least three tenths of a full load. A smaller load does less: how far a full load moves Control depends on the world (see the table under *Work*), and half a load moves half. It goes to your network in peace, otherwise to the network leading the rebels; with no receiving network the option is missing. Rebel aid costs 3 reputation with the owner. Before a war a full load lowers Loyalty by 8; in war it moves Control toward the rebels.
 
-**Turn it into a sleeper cell.** Shown where you keep a cell and no war or ground battle is running there. A confirmation explains the result; **Back** or Escape returns to the Cell Leader. A sleeper cell costs nothing and does nothing: you stop paying its 750 credits a month, and it stops influencing local politics. Sympathizers stay, and the underground network keeps its fund, stores, facilities and reserve but waits: it earns, spends, builds, recruits and raids nothing until an agent wakes the cell. A cell you can't pay for, or one whose war was lost, also becomes a sleeper cell. The Cell Leader stays in the comm directory with **Visit the underground** and **Hand over credits or supplies**. While the cell sleeps you cannot command the network's columns in a later ground battle. Waking it takes another Establish Local Presence order, six months after you put it to sleep at the earliest.
+**Turn it into a sleeper cell.** Shown where you keep a cell and no war or ground battle is running there. A confirmation explains the result; **Back** or Escape returns to the Cell Leader. A sleeper cell costs nothing and does nothing: you stop paying its 750 credits a month, and it stops influencing local politics. Sympathizers stay, and the underground network keeps its fund, stores, facilities and reserve but waits: it earns, spends, builds, recruits and raids nothing until you wake the cell. A cell you can't pay for, or one whose war was lost, also becomes a sleeper cell. The Cell Leader stays in the comm directory with **Visit the underground** and **Hand over credits or supplies**. While the cell sleeps you cannot command the network's columns in a later ground battle. Waking it takes another Establish Local Presence order or a meeting in the bar, six months after you put it to sleep at the earliest.
 
 Call with your transponder off: a fleet that is hostile to the world and broadcasting its identity gets no answer, the same as Nexerelin's own rebel contacts. The Cell Leader leaves the directory when an invasion takes the world over, and comes back when your network can be reached again. A Cell Leader who is your contact stays.
 
-**Work.** Once a month you can take a job from a Cell Leader. They tell you what they have, and you ask about the one you want. The map shows where it is, with the pay, distance and days. The jobs: break rebels out of a prison, bring small arms or heavy armaments, take an organizer to a safe port, stop a prison transport or the garrison's pay convoy, play a recording over a comm relay, recover crates hidden at the edge of the system, or beat a captain hired to hunt rebel ships. Playing the recording sends a patrol after you. It pays, and during a war it is worth 3 Control. In peace it lowers Loyalty by 4.
+**Work.** Once a month you can take a job from a Cell Leader. They tell you what they have, and you ask about the one you want. The map shows where it is, with the pay, distance and days. The jobs: break rebels out of a prison, bring small arms or heavy armaments, take an organizer to a safe port, stop a prison transport or the garrison's pay convoy, play a recording over a comm relay, recover crates hidden at the edge of the system, or beat a captain hired to hunt rebel ships. Playing the recording sends a patrol after you. It pays. During a war a finished job and a full delivery move Control by these amounts, on either side. A bigger world moves less:
 
-**Work for the government.** A world with a rebellion has a **Commissioner for Public Order** in its comm directory. They have one job a month, if you have no cell there and the faction is at least Inhospitable toward you: find a safe house, take a witness to trial, guard a prison transport, stop a ship bringing the rebels guns, bring Gunmen with an informer among them, bring back a ringleader hiding on another world, or bring food and supplies to hand out. A safe house can be found quietly with your marines, or by shutting the district, which needs nobody, pays less and costs 8% Loyalty. During a war a finished job takes 3 Control from the rebels, except guarding the transport, which is worth whatever the transport is. In peace it raises Loyalty by 4. The informer's share comes a month or two later, with a raid on the rebels. Relief raises Loyalty by 8, in war or peace, and takes no Control.
+| World size | 3 and 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|
+| Finished job | 6 | 5 | 4 | 3 | 2 |
+| Full load of marines, Gunmen or heavy armaments | 5 | 4 | 3 | 2.5 | 1.5 |
+| 30 supplies or food | 3 | 2.4 | 1.8 | 1.5 | 0.9 |
+
+Stopping the prison transport comes to one job's worth in all. In peace a finished job lowers Loyalty by 4.
+
+**Work for the government.** A world with a rebellion has a **Commissioner for Public Order** in its comm directory. They have one job a month if the faction is at least Inhospitable toward you, even where you keep a cell (see *Two employers*): find a safe house, take a witness to trial, guard a prison transport, stop a ship bringing the rebels guns, bring Gunmen with an informer among them, bring back a ringleader hiding on another world, or bring food and supplies to hand out. A safe house can be found quietly with your marines, or by shutting the district, which needs nobody, pays less and costs 8% Loyalty. During a war a finished job takes Control from the rebels, by the table under *Work*, guarding the transport included. In peace it raises Loyalty by 4. The informer's share comes a month or two later, with a raid on the rebels. Relief raises Loyalty by 8, in war or peace, and takes no Control.
+
+**The freighter and the shuttle.** A Cell Leader may ask you to beat a government supply ship before it lands. The cell's depot gets some of the supplies. They may also ask for a shuttle from another port. Rush the pad with your marines or pay the ground crew, then bring it back to be paid. The network's Exposure drops.
+
+**Two employers.** You can work for the Commissioner and the Cell Leader on the same world. The game warns you before you accept. Finishing work for one side makes the other suspicious, and a quiet month helps. In the end one of them asks you outright. Tell the truth and that side stops offering work for half a year. A lie buys time. A second lie to the same side costs much more.
+
+**Somebody you knew.** When you take an organizer to a safe port you see who they are, and you can tell them to keep the money. If the world they left later becomes a nation, they lead it and are listed in its comm directory. A free passage is remembered.
 
 **Contacts.** Finish a job for a Cell Leader or an official and you can develop them as a contact, which uses one of the base game's contact slots. The game tells you when they have work. Suspending the contact stops the work until you resume it.
 
 **Rumors.** In bars within 15 light-years of a war you may meet a deserter with guard rosters, a clerk with a convoy's schedule, somebody recruiting marines, a naval officer who wants to change sides, or an engineer selling ship plans. You can also report them.
 
-**Governments remember.** Shipments, raids, jobs and black-market aid all count against you with the government you hurt. After a few months of steady help it sends a fleet after you. It forgets slowly.
+**Government reactions.** Shipments, raids, jobs and black-market aid all count against you with the government you hurt. After a few months of steady help it sends a fleet after you. The record fades slowly.
 
 ## Small arms
 
-**Small Arms** are crated rifles, traded across the Sector like any other good, at about 100 credits a crate. Heavy Industry and Orbital Works make them, and military bases, ground defenses and larger populations buy them. They are on the open market where they are legal, on military markets, and only on the black market of a faction that bans heavy armaments. They also turn up in salvage and freighter holds. A Cell Leader puts them in the network's own rack. Each month some of the crates go to militia, six fighters to a crate, and those fighters become Insurgents, with or without a Training Center. This stops once Insurgents are about a quarter of the reserve, or more with Training Centers. A gun run for a network with fewer than 50 marines asks for small arms instead of heavy armaments.
+**Small Arms** are crated rifles, traded across the Sector like any other good, at about 100 credits a crate. Heavy Industry and Orbital Works make them, and military bases, ground defenses and larger populations buy them. They are on the open market where they are legal, on military markets, and only on the black market of a faction that bans heavy armaments. They also turn up in salvage and freighter holds. A Cell Leader puts them in the network's own rack. Each month some of the crates go to militia, six fighters to a crate, and those fighters become Insurgents, with or without a Training Center. This stops once Insurgents and handed-over marines together are about a quarter of the reserve, or more with Training Centers. A gun run for a network with fewer than 50 marines asks for small arms instead of heavy armaments.
 
 ## Gunmen and Insurgents
 
 **Gunmen** are hired fighters, sold in most ports at about 100 credits each. One is worth half a marine and takes one cargo space. They add their strength to your raids, share the losses, and fight in Nexerelin's ground battles as a unit of their own. They gain experience like marines do, but never pass Experienced.
 
-**Insurgents** are the movement's trained fighters. They aren't for sale: a network makes them from its militia, or from Gunmen you hand to a Cell Leader. They fight in the uprising as their own columns and climb the same ranks as marines, Regular to Elite, by training and by fighting. The ranks show in the tooltips of both.
+**Insurgents** are the movement's trained fighters. They aren't for sale: a network makes them from its militia, or from Gunmen you hand to a Cell Leader, who train for two months, or one with a Training Center. They fight in the uprising as their own columns and climb the same ranks as marines, Regular to Elite, by training and by fighting. The ranks show in the tooltips of both.
 
 ## Unmarked Cargo
 
@@ -107,7 +128,7 @@ A port that sold you crates on either market in the last 60 days won't take any 
 
 A supply mission for a local movement sends its delivered marines, arms and supplies into that world's network. When no network can receive them, the delivery lowers Loyalty by 5 instead. Excess supplies are distributed locally after the depot fills.
 
-Only the **black market** helps, and only the rebels. Selling marines, heavy armaments, supplies or small arms on a world's black market, where a war is on, Loyalty is 68% or below or you keep a cell (never during recovery or a ground battle), hands them to the rebels' underground: marines join its reserve, heavy armaments its heavy weapons and supplies its hidden depot and small arms its rack. Each unit counts at Nexerelin's own rates (marines 0.25, heavy armaments 0.5, supplies and small arms 0.1). Once a world's sales add up to 3, the rebels get one delivery's worth of aid that month (lowering Loyalty by 8 before a war, or moving Control toward the rebels in war); until then, and while the month's slot is taken, the total is kept for later. A line in the trade screen reports what the underground took.
+Only the **black market** helps, and only the rebels. Selling marines, heavy armaments, supplies or small arms on a world's black market, where a war is on, Loyalty is 68% or below or you keep a cell (never during recovery or a ground battle), hands them to the rebels' underground: marines join its reserve, heavy armaments its heavy weapons and supplies its hidden depot and small arms its rack. Each unit counts at Nexerelin's own rates (marines 0.25, heavy armaments 0.5, supplies and small arms 0.1). Once a world's sales add up to 3 on a size 3 world (more on a bigger one, up to 23 on size 8), the rebels get that much aid that month (lowering Loyalty by up to 8 before a war, or moving Control toward the rebels in war, by no more than a full delivery on that world); until then, and while the month's slot is taken, the total is kept for later. A line in the trade screen reports what the underground took.
 
 The goods are really handed over: they leave the black market's stock, so buying them back gives nothing to sell again. The underground takes only what it can use (marines up to the willing crowd, armaments up to one for every two of them, supplies up to the depot's room); the rest stays on sale and counts for nothing. A network that has gone to ground after a change of owner takes nothing. Your own network never takes a black-market sale, because the market has already paid you for the goods; the world's own local movement takes it instead if it keeps a network, and otherwise the sale counts for nothing. Hand goods to your own network through its Cell Leader. Selling on the open or military market helps nobody.
 
@@ -118,17 +139,21 @@ To help the government instead, talk to an official with an administrative post 
 | Consignment | To the government garrison | To civilian relief |
 |---|---|---|
 | 30 supplies | Reinforcements for the next showdown | Reduces Damage in war, grievances in peace |
-| 20 heavy armaments | Reinforcements for the next showdown | - |
-| 40 marines | Reinforcements for the next showdown | - |
+| Heavy armaments (20 to 150) | Reinforcements for the next showdown | - |
+| Marines (40 to 300) | Reinforcements for the next showdown | - |
 | 30 food | - | Reduces Damage in war, grievances in peace |
 
-Choose supplies, heavy armaments or marines for the garrison, or supplies or food for civilian relief. Deliveries use available cargo up to the displayed amount and must meet the minimum aid value. Garrison reinforcements bank up to 500 and fight in the next uprising; they are not used in an assault underground. Before a war, garrison aid cuts rebel backing by a fifth and civilian relief by a tenth (both raising Loyalty). In war, garrison aid moves Control toward the government and relief reduces Damage (1.5 points per cargo value point).
+Choose supplies, heavy armaments or marines for the garrison, or supplies or food for civilian relief. Marines and heavy armaments take a full load that grows with the world, as above; a smaller one does proportionally less and needs at least three tenths of it. Supplies and food are always 30. Garrison reinforcements bank up to 500 and fight in the next uprising; they are not used in an assault underground. Before a war, garrison aid cuts rebel backing by a fifth and civilian relief by a tenth (both raising Loyalty). In war, garrison deliveries move Control toward the government by the table under *Work*, and 30 supplies or food for relief reduce Damage by 4.5.
 
-**One intervention per world per month.** A delivery through the Cell Leader, a delivery through an official and black-market aid share the same monthly slot. The first reset comes after the six-month grace period.
+**Relief through the Cell Leader.** During a war, a Cell Leader whose cell is not in hiding also offers **Give food or supplies to civilians**: 30 food or 30 supplies, for the same 4.5 off Damage as relief through an official. Nothing goes to your network. It moves no Control, costs no standing with the owner and uses the world's one delivery that month.
 
-**Your movement.** Your first successful Establish Local Presence order opens movement setup. Close dialogs and Intel, then unpause briefly to see it. The game's own faction name and flag window opens, and your movement shares your faction's name and flag. You can change both later by clicking the flag. If you close the window without choosing, open **Unnamed Movement** in Intel and choose **Choose a name and flag**, then close Intel and unpause briefly. Your movement starts out fighting for Independence; to change that, ask a Cell Leader to **Give the network its orders**. The Intel entry carries your movement's name and shows foreign grants, cell expenses, what you have handed over and the operating balance. It lists your regional cells with their **Loyalty** (lowest Loyalty first, plus civil war Control and underground markers).
+**The deterioration report.** When a war's Damage reaches 75% on a world that could be decivilized, Intel files the base game's **Deterioration** report for it, once per war. It says who on that world will take food and supplies. It is withdrawn when Damage falls below 70% or the war ends. It does not change the odds of losing the world.
 
-**Cells.** A cell comes only from the Establish Local Presence agent order (see *Nexerelin agents* above). Every cell costs 750 credits a month from your wallet. If you cannot cover the whole bill, the cells you can't pay for become sleeper cells. Their networks keep everything they have, and another Establish Local Presence order wakes them.
+**One intervention per world per month.** A delivery through the Cell Leader, a delivery through an official and black-market aid share the same monthly slot. It resets every month, including during the three-month grace period (six months in an older save).
+
+**Your movement.** Your first cell opens movement setup, however you got it. Close dialogs and Intel, then unpause briefly to see it. The game's own faction name and flag window opens, and your movement shares your faction's name and flag. You can change both later by clicking the flag. If you close the window without choosing, open **Unnamed Movement** in Intel and choose **Choose a name and flag**, then close Intel and unpause briefly. Your movement starts out fighting for Independence; to change that, ask a Cell Leader to **Give the network its orders**. The Intel entry carries your movement's name and shows foreign grants, cell expenses, what you have handed over and the operating balance. It lists your regional cells with their **Loyalty** (lowest Loyalty first, plus civil war Control and underground markers).
+
+**Cells.** There are two ways to get one. The Establish Local Presence agent order is one (see *Nexerelin agents* above). The other is the bar: on a world where Loyalty is 68% or below and you have no cell, a local in a dock jacket will offer to bring you in for the same 15,000 credits, with no agent and no chance of failure. The same limits apply (no war, no recovery, and a sleeper cell has to have waited six months). Every cell costs 750 credits a month from your wallet. If you cannot cover the whole bill, the cells you can't pay for become sleeper cells. Their networks keep everything they have, and another Establish Local Presence order or a meeting in the bar wakes them.
 
 A liberated world's income stays with that world.
 
@@ -140,7 +165,7 @@ Three consecutive qualifying months at 36% Loyalty or below can start a war if c
 
 Each active front has one report under Rebels in Intel, named after the world (*World - Civil War*). It shows two bars and the war's clock (*Month 7 of 18*).
 
-- **Control, 0 to 100%.** A tug of war, read left to right from the government crest (0%) to the rebel leader (100%). The monthly rows say what moves it: **Low loyalty** (low Loyalty pushes Control toward the rebels; high Loyalty lets the government gain), **Security forces**, **Foreign backing**, **Common front and local command**, and **Momentum**, which pushes 6% a month toward whichever side holds most of the world (under 20% or over 80%). One more row tells what happened that month: a patrol ambushed, a bridge blown, a strike broken. The size of the swing is luck; the event is chosen to fit it. Many also change the world for a month, such as fewer patrols, a dead comm relay, dearer fuel or fleets arriving, and some fill or empty the rebels' stores. Point at the row to read all of it. `warEvents` and `warEventEffects` in `data/config/upa.json` switch the stories and their effects off. Past the middle (50%) the rebels can rise in the open. A war still open at month 18 ends in terms set by the bar: below 40% **Government victory**, 40% or more **Reform**, 60% or more **Independence** for a movement that fights for it.
+- **Control, 0 to 100%.** Read left to right from the government crest (0%) to the rebel leader (100%). The monthly rows say what moves it: **Low loyalty** (low Loyalty pushes Control toward the rebels; high Loyalty lets the government gain), **Security forces**, **Foreign backing**, **Common front and local command**, and **Momentum**, which pushes 6% a month toward whichever side holds most of the world (under 20% or over 80%). One more row tells what happened that month: a patrol ambushed, a bridge blown, a strike broken. The size of the swing is luck; the event is chosen to fit it. Many also change the world for a month, such as fewer patrols, a dead comm relay, dearer fuel or fleets arriving, and some fill or empty the rebels' stores. Point at the row to read all of it. `warEvents` and `warEventEffects` in `data/config/upa.json` switch the stories and their effects off. Past the middle (50%) the rebels can rise in the open. A war still open at month 18 ends in terms set by the bar: below 40% **Government victory**, 40% or more **Reform**, 60% or more **Independence** for a movement that fights for it.
 - **Damage, 0 to 100%.** How much the world is suffering, marked in quarters: *Supply lines open* (0%), *Rationing* (25%), *Factories damaged* (50%), *Severe damage* (75%), and *Total ruin* (100%). Each full quarter costs five accessibility points; industry loses one unit of supply at 50% and two at 100%. At **75% Damage** (*Severe damage*) and **100% Damage** (*Total ruin*), the report warns that **100% Damage collapses unguarded worlds into ruin** (and protected worlds break apart instead), and at 75% warns that a rebel win brings **Independence with heavy damage**. At **100% Damage**, the final battle is brought forward, still with a month's warning (if no battle cooldown is active), and a rebel win that still leaves Damage at 100% after the battle triggers **Fragmentation / Collapse**. A civilian relief shipment removes 1.5 points per point of cargo value. Once the war is over, Damage recedes 4% a month, and each full quarter left at the settlement adds a point of recent unrest.
 
 Keep an eye on merchant traffic. Civilian shipping losses count twice toward Damage.
@@ -151,14 +176,14 @@ What your movement fights for shapes how a war ends. It starts as Independence, 
 
 Look up the local leader before choosing a side. A civic assembly seeks Reform and a sovereignty league seeks Independence; each movement keeps the platform it organized under.
 
-You don't need to track anything else. The two bars decide what happens in a war. Each event appears as a row in the Civil War report, and you get a message when you keep a cell or network on the world.
+The two bars decide what happens in a war. Each event appears as a row in the Civil War report, and you get a message when you keep a cell or network on the world.
 
 - **Common front.** The first time Control reaches 60% in a war, rival rebel groups unite behind the leader. The rebels gain about 1% more every month until the leader falls or the war ends.
 - **Foreign recognition.** When rebels with a foreign backer reach 70% Control, the backer recognizes them. A relief expedition follows from the fourth month of the war if the backer can still reach the front, and recognition opens the way to reunification.
 - **Reserves defect.** Above 70% Control, with a foreign backer, the local reserve fleet may go over to the rebels.
 - **Leadership crisis.** Six months running under 30% Control bring a vote of no confidence: a new leader, 2% of Control and a tenth of rebel backing lost (raising Loyalty), and the common front and recognition with them. Both can form again. Losing the volunteer command can cost the leader too.
 - **Severe damage (75–99% Damage).** Any rebel victory at 75–99% Damage brings **Independence** with heavy damage (3 recent unrest points), even on a Reform movement or Reform player aim.
-- **Fragmentation / Collapse (100% Damage).** Only **100% Damage** triggers Fragmentation or Collapse when the rebels win (or without ground wars). Unguarded worlds collapse into ruin; guarded worlds break away to Independents (or fall back to Reform if transfer is blocked, while protected worlds keep their owner).
+- **Fragmentation / Collapse (100% Damage).** Only **100% Damage** triggers Fragmentation or Collapse when the rebels win (or without ground wars). Unguarded worlds are decivilized, the same way the base game does it; guarded worlds break away to Independents (or fall back to Reform if transfer is blocked, while protected worlds keep their owner).
 
 ## The underground network and the uprising
 
@@ -177,10 +202,10 @@ Open the comm directory at a world where you keep an underground network, talk t
 | Reserve | The reserve. Hover it for how many have signed up, how many are willing, how many the Depot can keep and about how many join each month. |
 | Exposure | What the security services know, 0 to 100%. |
 | Upkeep/month | The whole monthly bill: fighters' pay plus facility upkeep. Hover it for what the bill is made of, what the fund holds and what households give. |
-| Hidden stores | The network's armory, each row with its real count and shown once it holds anything: **Militia**, local volunteers in reserve (crew icon); **Marines** handed over, in the reserve (marines icon); **Insurgents**, trained and armed here, with their rank; **Small arms**, crates waiting to be handed out; **Heavy weapons**, each needing two marines (hand weapons icon); and **Supplies**. Fighters committed to a battle leave the stores until the fighting ends. It updates as soon as an order or delivery changes the stores. |
+| Hidden stores | The network's armory, each row with its real count and shown once it holds anything: **Militia**, local volunteers in reserve (crew icon); **Marines** handed over, in the reserve (marines icon); **Insurgents**, trained and armed here, with their rank; **Gunmen** still in training; **Small arms**, crates waiting to be handed out; **Heavy weapons**, each needing two marines (hand weapons icon); and **Supplies**. Fighters committed to a battle leave the stores until the fighting ends. It updates as soon as an order or delivery changes the stores. |
 | Cell Leader | The Cell Leader listed in the comm directory, with the same name and face. |
 | Add facility | The build menu. Only network facilities are offered. |
-| Facilities (bottom bar) | How many of the five facilities are built, as built / 5 (in place of the colony screen's Industries counter). |
+| Facilities (bottom bar) | Facilities built out of the sites open, such as 2 / 3 (in place of the colony screen's Industries counter). Hover it for the members the next site needs. |
 | Network fund (bottom bar) | The credits the network can spend, in place of your own. |
 
 Hover the **Underground network** condition for the full books: fund, the monthly bill and what it is made of, stores, reserve, exposure, facility levels built, the current project, last month's report and recent transactions. The same figures are there if a row is missing from the Hidden stores column.
@@ -195,7 +220,7 @@ There are five facilities. Safe Houses keep the network hidden and the Rallying 
 |---|---|---|---:|---:|
 | Safe Houses / Stronghold | Keeps the network hidden. Cover 2, 6 and 10 at levels 0, 1 and 2. Each level gives a one-in-four chance of warning, which halves the raiding party's work, and makes a raid more dangerous for the raiders. The Stronghold also keeps three Broadswords and three Warthogs for ground battles. | 1,000 / 4 / 2 | 40 | 2 |
 | Rallying Point / Clandestine HQ | Swears in the willing faster: another tenth of the gap to what the Depot can keep, each month. | 800 / 2 / 1 | 30 | 2 |
-| Training Center / Combat Simulator | Each month 5% of the militia per level finish marine training, until one fighter in twenty per level is a marine. Fighters hit harder: +15% damage in battle per level. A fifth of battle casualties per level return to service. | 1,200 / 6 / 2 | 50 | 2 |
+| Training Center / Combat Simulator | Each month 8% of the militia per level finish marine training and become Insurgents, until marines and Insurgents are 8% of the reserve per level. Fighters hit harder: +15% damage in battle per level. A fifth of battle casualties per level return to service. | 1,200 / 6 / 2 | 50 | 2 |
 | Underground Depot / Hidden Arsenal | Keeps a third of the willing, two thirds at level 1 and all of them at level 2. Each level also stores more supplies. The Hidden Arsenal makes heavy weapons, up to one for every hundred fighters in reserve. | 1,000 / 8 / 2 | 40 | 2 |
 | Smugglers' Dock / Ghost Port | Half again as many recruits each month, or 80% more at level 2. Lets a network that buys its own supplies buy more of them, and share spare supplies with sister networks that have a port. The traffic raises exposure by 2 or 3 a month, so a full network needs the Stronghold to stay hidden. | 1,000 / 6 / 2 | 40 | 2 |
 
@@ -203,7 +228,15 @@ There are five facilities. Safe Houses keep the network hidden and the Rallying 
 
 Trains run between the Depot and your other facilities. The Hidden Arsenal lays a second track, and a facility shut by a raid gets no trains until it reopens.
 
-Each further level costs the first-level price times the new level and takes one more month. Hover a facility for its current price. There are no slots: a network can build all five to level 2, 15,000 credits and 78 supplies in all, for 400 credits a month in upkeep.
+Each further level costs the first-level price times the new level and takes one more month. Hover a facility for its current price. All five at level 2 come to 15,000 credits and 78 supplies, for 400 credits a month in upkeep.
+
+**Sites.** A facility needs a site, and sites open as the network signs people up, much as a colony's industry limit grows with its population. Members are everyone it has sworn in, in the reserve or in the field.
+
+| Members | at the start | 40 | 100 | 400 | 1,000 |
+|---|---|---|---|---|---|
+| Sites | 1 | 2 | 3 | 4 | 5 |
+
+How many can be willing depends on the world, so at 50% Loyalty a size 3 or 4 world ends with three sites, size 5 with four and size 6 or more with all five. An upgrade needs no new site, and a site once opened stays open whatever the losses. To change your mind, click a facility and shut it down: the site is free again and three quarters of what it cost returns to the network's fund and stores. A network kept from an older save keeps every facility it had.
 
 **Building.** Choose **Add facility** and pick one, exactly like a colony. Click a built facility and choose **Upgrade** for its next level. Every build and upgrade is paid in full from the network fund and stores, never your wallet. **Add facility** shows what the network can spend, and the real price and upkeep of each facility. The network builds one thing at a time; extra orders are refused with the reason. Canceling a project returns the unbuilt share of what it cost to the network's fund. The confirmation shows only your wallet, which is never charged or refunded, so it reads zero; hover the facility to see what the fund pays, or what canceling returns to it. A refused order is taken straight back off the screen. Hidden stores and cover update after each order; if they ever lag, close and reopen the underground.
 
@@ -217,7 +250,7 @@ The Former Insurgent's old cell, and any network that already ran itself, keeps 
 
 ### Hand over credits or supplies
 
-Every credit and supply in the fund has to come from somewhere. Talk to the Cell Leader and choose **Hand over credits or supplies** to:
+Talk to the Cell Leader and choose **Hand over credits or supplies** to:
 
 - **Hand over 5,000 or 25,000 credits** from your wallet. Recorded as *Handed to your networks* in your movement's accounts.
 - **Hand over up to 30 supplies** into the hidden depot, as far as it has room.
@@ -250,7 +283,7 @@ During a civil war, a movement whose network holds enough fighters can rise in t
 
 Militia, Insurgents, marines and heavy weapons fight as separate columns, with Nexerelin's own strength for each. These are not your marines, so they never enter your fleet, cargo or ground battle roster, and you can't disband them for rewards. Those in the field come home when the fighting ends, marines as marines, Insurgents as Insurgents, and heavy weapons that survive go back to the store. The fallen are recorded as losses. Training brings some of the wounded back, a fifth of the casualties per level.
 
-In an uprising, some sites are worth more than the ground they stand on. The side that holds more of the ports moves 25% more troops. The side with more mines and factories deals 8% more damage. The side with more farms, shops and warehouses loses 10% less morale. A site still being fought over counts for nobody.
+In an uprising, some sites give a bonus to the side that holds more of them. The side that holds more of the ports moves 25% more troops. The side with more mines and factories deals 8% more damage. The side with more farms, shops and warehouses loses 10% less morale. A site still being fought over counts for nobody.
 
 ### Commanding the uprising
 
@@ -271,11 +304,11 @@ A war builds toward one decisive battle. It comes in the sixth month, or sooner 
 - **50% or more: the uprising.** The rebels attack the government's sites, as above.
 - **Below 50%: the assault underground.** Government troops, 40% of the soldiers who will fight their own people, attack the network's own facilities. Every armed fighter defends. Heavy weapons do a quarter less damage in the tunnels, on both sides. You can join either side with your own marines, though not against your own network: Nexerelin's usual controls then move your units, raise new ones and use abilities. Your marines come home afterwards. Field commanders command the network's own columns, even when it is yours.
 
-**Defending has its advantages.** In an uprising, the garrison takes 5% less damage with Ground Defenses and 10% less with Heavy Batteries, until the rebels take them. Underground, the network takes 5% less damage with Safe Houses and 10% less with a Stronghold until the government takes it, and loses 10% less morale. The Info tab of the battle lists what helps and hurts each side.
+**Defender bonuses.** In an uprising, the garrison takes 5% less damage with Ground Defenses and 10% less with Heavy Batteries, until the rebels take them. Underground, the network takes 5% less damage with Safe Houses and 10% less with a Stronghold until the government takes it, and loses 10% less morale. The Info tab of the battle lists what helps and hurts each side.
 
 ### The war in space
 
-**Smugglers and suppression fleets.** Every few months of a war each side sends for help: smugglers with weapons and supplies for the rebels, or a suppression fleet with troops for the garrison. They are real fleets that fly from another world. One that arrives gains its side 4 Control; one that is beaten on the way costs it 4. You can attack or protect either.
+**Smugglers and suppression fleets.** Every few months of a war each side sends for help: smugglers with weapons and supplies for the rebels, or a suppression fleet with troops for the garrison. They are real fleets that fly from another world. One that arrives gains its side 4 Control; one that is beaten on the way costs it 4. You can attack or protect either. Smugglers who get through also bring Gunmen for the rebels, more on larger worlds.
 
 **Pirates.** They move in as the government loses its grip. From 30%, 50% and 70% Control more and larger pirate fleets hunt in the system, and each step takes 5% off the world's accessibility. From 50% the nearest pirate base may send a raid.
 
@@ -285,11 +318,64 @@ A war builds toward one decisive battle. It comes in the sixth month, or sooner 
 
 **Raiders and hunting parties.** From 15% Control rebel ships prey on the government's shipping, more of them as Control rises, and patrols go out to hunt them. From 45% a patrol may change sides and take its ships along, worth 2 Control.
 
+**Rebel ships.** Some of the ships in rebel fleets are rough conversions of common hulls, marked (R). They are not sold anywhere.
+
 **Mercenaries.** From 40% Control the government may hire a mercenary company for 75 days, and from 25% a network with 60,000 credits may hire one for 30,000. A company is worth 3 Control to whoever pays, and its employer loses that again if somebody beats it. Your own networks never spend your money on one.
 
-**Refugees and bounties.** Badly damaged worlds send refugees to their neighbors for about eight months. From 50% Control a government may put a bounty on the pirates in its own system.
+**Refugees and bounties.** Badly damaged worlds send refugees to their neighbors for about eight months. Now and then some stay for good. The world that took them in gains **Settled refugees** and grows a little faster. From 50% Control a government may put a bounty on the pirates in its own system.
 
 **Blockades.** The power that lost a world in battle may send a blockade within eight months. Nexerelin runs it.
+
+### Peace talks and armistices
+
+A war that has run for several months with a lot of Damage, or for a very long time, can bring both sides to the table while neither is winning. No new battle starts while they talk. Ask your Cell Leader or the world's administrator about it. You can pay to host the talks, which makes an armistice much more likely. You can also wreck them: your cell can strike the government delegation, or the government can have you arrest the rebels'.
+
+An armistice lasts six months. Both sides keep their people and arms. Loyalty has to recover far enough before it runs out, or the war starts again from the same Control. The screen shows the figure and the chance. A stable world helps, and you can pay for rebuilding once a month. Your cell can break the armistice early.
+
+### Neutral ground
+
+In a larger uprising one or two civilian places start in nobody's hands. The first side to stand there alone takes it, and holding it keeps that side's nerve. Fighting over it adds to Damage.
+
+### Hidden anchorage
+
+Some wars have a concealed dock far out in the system. Your Cell Leader can mark it for you. Bring it supplies or heavy armaments and rebel ships keep working out of it, which pushes Control their way. You get a share. You can also tell the government where it is.
+
+### Victors falling out
+
+Some months after the rebels win a world, the leader may quarrel with a rival. You have a few months to hear about it. You can back one of them, with the odds shown, or back them heavily for better odds. If that side comes out ahead you get your money back and about a third more. You can also pay to have them share power. A quarrel can end in fighting in the streets.
+
+### War Record
+
+**War Record** in Intel lists the wars that have been fought, who fought them and how each one ended.
+
+### World traits
+
+A world can have one trait, shown as a condition on the colony screen. Point at it to read what it does.
+
+| Trait | Which worlds | What it does |
+|---|---|---|
+| Occupied world | Held by somebody who conquered it | Loyalty falls a little faster in peacetime. It ends when the world is freed. |
+| Devout world | Mostly Luddic | Loyalty falls more slowly. Damage recedes a little faster after a war. |
+| Crowded world | Size 6 or more | Loyalty falls a little faster. War Damage builds up faster. |
+| Factory world | Heavy industry | Loyalty falls a little faster. In a war the rebels slowly gain Control. |
+| Garrison world | Military base or high command | Loyalty falls more slowly. In a war the government slowly gains Control. |
+| Harsh world | High hazard | War Damage builds up faster and recedes more slowly. |
+| Farming world | Farming or aquaculture | Loyalty falls more slowly. Damage recedes faster after a war. |
+| Mining world | Mining | In a war the rebels slowly gain Control. Damage builds up more slowly. |
+
+### Outposts
+
+Talk to the port at one of your Nexerelin outposts and choose **Use the outpost for something else**.
+
+**Supply a cell.** Leave supplies, small arms or heavy armaments in the outpost's storage. Each month some of it goes to your cell on a world within 10 light-years, or to the rebels there in a war. A large load sent into a war helps the rebels gain Control. The runners charge 5,000 credits for that, and each war can only be helped this way once a month.
+
+**Rent berths.** Pirates pay 4,000 credits a month and their ships come to the system. They leave you alone. You can rent at two outposts at most, and only one in each system.
+
+Either arrangement gets noticed in time and a patrol comes to look. If it gets through you are fined, you lose standing, and the outpost is shut for six months. Each time costs more. You can fight the patrol off.
+
+### Your own colonies
+
+A colony of yours of size 3 or more can rise against you if it has low stability or shortages for a long time. Intel warns you long before it comes to war. You can make concessions, talk, station marines there or use force. A colony that is left alone through all the warnings breaks away and is at war with you.
 
 ### When somebody else invades
 
@@ -307,7 +393,7 @@ A network with a **Stronghold** flies in the final battle, in an uprising and un
 
 A government that holds a working Patrol HQ, Military Base or High Command has three fighters of its own. They strafe once, from the third day, and go up to meet your runs whenever they are rested. Take the base and they stay on the ground.
 
-**The ground shoots back.** Heavy Batteries cover the whole planet at full strength. Ground Defenses cover it too, but are weaker away from their own site. Either is half as dangerous while troops are fighting at the guns. Heavy units on the target add to the risk. The run's dialog shows the odds for every target before you commit, and every aircraft lost weakens the runs that follow.
+**Anti-air fire.** Heavy Batteries cover the whole planet at full strength. Ground Defenses cover it too, but are weaker away from their own site. Either is half as dangerous while troops are fighting at the guns. Heavy units on the target add to the risk. The run's dialog shows the odds for every target before you commit, and every aircraft lost weakens the runs that follow.
 
 If a network runs itself, its field commanders decide when to fly.
 
@@ -315,7 +401,11 @@ Only a winning attacker ends the war. An uprising that wins brings **Reform** or
 
 ### Nations, and governments that lost everything
 
-A world that wins **Independence** becomes its own faction, with its own name and flag, run by Nexerelin like any other power. If it beat its old ruler in battle the two start at war, and that ruler will try to take the world back; if the ruler let go when the war ran out of time, they are only on bad terms. If your movement led the uprising, the nation takes your movement's name and flag; it is not yours to command. Any other nation picks one of the base game's player flags at random, and one of forty names, eight for each kind of nation; none is used twice until all forty have been. No two nations share one, none takes the flag your faction flies, and the game's flag picker does not offer you one that a nation is using. Up to half the fighters who survive the war join the new garrison. A nation remembers who used to rule it and looks for friends who fear the same power. Pirates, the Luddic Path and the Remnant are its enemies from the start, as they are everyone's. If it is conquered, its movement goes underground, and a later victory brings the same nation back. Up to twelve nations can exist at once; after that, freed worlds join the Independents.
+A world that wins **Independence** becomes its own faction, with its own name and flag, run by Nexerelin like any other power. If it beat its old ruler in battle, that government is worn out. For 18 months it will not declare war on the nation or attack it, and the two stay on bad terms. An attack by the nation ends the truce early. Afterwards the old ruler is free to come back for the world. Intel shows the end date and warns you a month before. Your own government is never held to a truce. If the ruler let go when the war ran out of time, they are only on bad terms and there is no truce. If your movement led the uprising, the nation takes your movement's name and flag; it is not yours to command. Any other nation picks one of the base game's player flags at random, and one of forty names, eight for each kind of nation; none is used twice until all forty have been. No two nations share one, none takes the flag your faction flies, and the game's flag picker does not offer you one that a nation is using. Up to half the fighters who survive the war join the new garrison. A nation remembers who used to rule it and looks for friends who fear the same power. Pirates, the Luddic Path and the Remnant are its enemies from the start, as they are everyone's. If it is conquered, its movement goes underground, and a later victory brings the same nation back. Up to twelve nations can exist at once; after that, freed worlds join the Independents.
+
+**Beneath Notice.** Major powers leave a newborn nation alone unless it was theirs or it provokes them. A power's strategy page says why, with the nation's name first: "... has a new flag and not much else. It is not worth a fleet." Attacking a power, taking one of its worlds or allying with its enemy gets its attention. Pirates and other outlaws are not held back, and neither are you.
+
+**Frontier Rush.** A newborn nation's worlds carry this condition. "A new and untamed world, free from the usual oppression of the Sector. Settlers, prospectors and people with nothing to go back to are arriving by the shipload. Life here is survival, self-reliance and only the necessities, and they keep coming anyway." Faster population growth. Increased demand for weapons and supplies, reduced demand for luxury goods. It ends once the nation holds three worlds, or ten years after it was founded.
 
 How a world won its freedom decides what kind of state it becomes. Its page in the faction list tells the story.
 

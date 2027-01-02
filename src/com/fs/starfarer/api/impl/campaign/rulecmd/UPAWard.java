@@ -20,6 +20,8 @@ import java.util.*;
  *   UPAWard available       condition: the player's organization keeps an underground council on this market.
  *   UPAWard open            opens the underground colony screen (ShadowColony; the drawn twin if it cannot
  *                           open), and shows the contact's portrait again when it closes.
+ *   UPAWard relief          condition: the cell leader takes food or supplies for civilians (a war, not in hiding).
+ *   UPAWard reliefList      lists the two loads; the upaShip: pick row delivers them.
  *   UPAWard aid             condition: the chair can take arms or marines here this month.
  *   UPAWard garrison        condition: an official here can take garrison or relief aid this month.
  *   UPAWard trusted         condition: the market's faction is at worst Inhospitable toward the player (Nex's gate).
@@ -45,11 +47,12 @@ import java.util.*;
  *                           govTip <way> word one way to finish such a job; govEnded/govEnd acts on it.
  *   UPAWard jobReady        condition: a job is finished with this leader; puts the words for it in $upa_handover. jobDone: finishes it.
  *   UPAWard jobShort        condition: the player carries too little to finish it; puts the reason in $upa_shortage.
+ *   UPAWard doubtAsked <CELL|GOV>  condition: that side has put its question (upa.DoubleAgent). doubtAnswer side truth|lie.
  *   UPAWard fundDo          performs it and shows the funding options again.
  *   UPAWard armsReady       condition: the player carries small arms this network can take; words them in $upa_arms. armsDo: hands them over.
  */
 public class UPAWard extends BaseCommandPlugin {
-    static final String SHIP="upaShip:", BACK="upaShipBack", FUND="upaFund:", ORDER="upaOrder:", AIM="aim:", RAID="upaRaidOpen", RAID_GO="upaRaidLaunch", JOB_YES="upaJobYes", JOB_NO="upaJobNo", JOB_PICK="upaJobPick:", JOB_LIST="upaJobList", STAND_DOWN="upaChapterCloseYes",
+    static final String SHIP="upaShip:", BACK="upaShipBack", FUND="upaFund:", ORDER="upaOrder:", AIM="aim:", RAID="upaRaidOpen", RAID_GO="upaRaidLaunch", JOB_YES="upaJobYes", JOB_NO="upaJobNo", JOB_PICK="upaJobPick:", JOB_LIST="upaJobList", JOB_FREE="upaJobYesFree", STAND_DOWN="upaChapterCloseYes",
         GOV_PICK="upaGovPick:", GOV_LIST="upaGovList", GOV_YES="upaGovYes", GOV_NO="upaGovNo", GOV_END="upaGovEnd_";
     private static final upa.JobSheet.Side CELL=new upa.JobSheet.Side(JOB_PICK,JOB_LIST,JOB_YES,JOB_NO), GOV=new upa.JobSheet.Side(GOV_PICK,GOV_LIST,GOV_YES,GOV_NO);
 
@@ -61,7 +64,7 @@ public class UPAWard extends BaseCommandPlugin {
         String op=params.get(0).getString(memoryMap);
         switch(op){
             case "available": return upa.Board.contact(market);
-            case "aid": return upa.Board.aid(market)&&(!upa.Shipments.offers(market,upa.Shipments.OPPOSITION).isEmpty()||upa.Shipments.crowded(market)!=null);
+            case "aid": return upa.Board.aid(market)&&(!upa.Shipments.offers(market,upa.Shipments.OPPOSITION).isEmpty()||upa.Shipments.crowded(market)!=null||!upa.Shipments.blocked(market).isEmpty());
             case "garrison": return upa.Board.aid(market)&&!upa.Shipments.offers(market,upa.Shipments.GARRISON).isEmpty();
             case "trusted": return trusted(market);
             case "dissolvable": return upa.Board.dissolvable(market);
@@ -73,6 +76,8 @@ public class UPAWard extends BaseCommandPlugin {
                 FireAll.fire(null,dialog,memoryMap,"PopulateOptions");
                 return true;
             }
+            case "relief": return upa.Shipments.civilianDoor(market);
+            case "reliefList": return relief(dialog,memoryMap,market);
             case "picked": return option(memoryMap).startsWith(SHIP);
             case "fundPicked": return option(memoryMap).startsWith(FUND);
             case "fund": return fund(dialog,memoryMap,market,null);
@@ -109,9 +114,25 @@ public class UPAWard extends BaseCommandPlugin {
                 var job=ok?upa.CellJob.pick(market,option(memoryMap).substring(JOB_PICK.length())):null;
                 if(job==null){refuse(dialog,memoryMap,upa.Talk.say(market,"jobs_none"));return false;}
                 upa.JobSheet.details(dialog,CELL,job,others);
+                aside(dialog,upa.DoubleAgent.warning(null,market,"CELL"));
+                passenger(dialog,market);
                 return true;
             }
-            case "govGreet": dialog.getTextPanel().addPara(upa.Talk.say(person(entity),market,trusted(market)?"gov_greet":"gov_cold"));return true;
+            case "govGreet": {
+                dialog.getTextPanel().addPara(upa.Talk.say(person(entity),market,trusted(market)?"gov_greet":"gov_cold"));
+                if(trusted(market))aside(dialog,upa.DoubleAgent.said(person(entity),market,"GOV"));
+                return true;
+            }
+            case "doubtAsked": {
+                String side=params.get(1).getString(memoryMap);
+                return upa.DoubleAgent.askedAt(market,side)&&(!"GOV".equals(side)||trusted(market));
+            }
+            case "doubtAnswer": {
+                String side=params.get(1).getString(memoryMap);
+                dialog.getTextPanel().addPara(upa.DoubleAgent.reply(market,side,"truth".equals(params.get(2).getString(memoryMap)),person(entity)));
+                FireAll.fire(null,dialog,memoryMap,"PopulateOptions");
+                return true;
+            }
             case "govOffer": return trusted(market)&&upa.GovJob.offered(market);
             case "gov": {
                 var jobs=upa.GovJob.offers(market,person(entity));
@@ -126,6 +147,7 @@ public class UPAWard extends BaseCommandPlugin {
                 var job=ok?upa.GovJob.pick(market,person(entity),option(memoryMap).substring(GOV_PICK.length())):null;
                 if(job==null){refuse(dialog,memoryMap,upa.Talk.say(person(entity),market,"gov_jobs_none"));return false;}
                 upa.JobSheet.details(dialog,GOV,job,others);
+                aside(dialog,upa.DoubleAgent.warning(person(entity),market,"GOV"));
                 return true;
             }
             case "govYes": {
@@ -153,8 +175,14 @@ public class UPAWard extends BaseCommandPlugin {
                 FireAll.fire(null,dialog,memoryMap,"PopulateOptions");
                 return true;
             }
-            case "greet": dialog.getTextPanel().addPara(upa.Talk.greet(market));return true;
+            case "greet": {
+                dialog.getTextPanel().addPara(upa.Talk.greet(market));
+                aside(dialog,upa.DoubleAgent.said(null,market,"CELL"));
+                return true;
+            }
             case "jobYes": upa.JobSheet.done(dialog);dialog.getTextPanel().addPara(upa.Talk.say(market,"job_yes"));upa.CellJob.take(dialog,memoryMap);FireAll.fire(null,dialog,memoryMap,"PopulateOptions");return true;
+            case "jobYesFree": upa.JobSheet.done(dialog);dialog.getTextPanel().addPara(upa.Talk.say(market,"passenger_free"));upa.CellJob.take(dialog,memoryMap,true);FireAll.fire(null,dialog,memoryMap,"PopulateOptions");return true;
+            case "knownGreet": dialog.getTextPanel().addPara(upa.Known.greet(market,person(entity)));return true;
             case "jobNo": upa.JobSheet.done(dialog);upa.CellJob.withdraw();FireAll.fire(null,dialog,memoryMap,"PopulateOptions");return true;
             case "jobReady": {
                 String line=upa.CellJob.handover(market);
@@ -209,6 +237,7 @@ public class UPAWard extends BaseCommandPlugin {
                 if(!option(memoryMap).startsWith(SHIP)){refuse(dialog,memoryMap,"Delivery unavailable.");return false;}
                 String report=upa.Shipments.deliverAt(market,option(memoryMap).substring(SHIP.length()));
                 dialog.getTextPanel().addPara(report,Misc.getHighlightColor());
+                if(report.contains("delivered to civilians"))dialog.getTextPanel().addPara("\"They'll eat this week. Thank you.\"");
                 if(report.contains("delivered to the movement"))dialog.getTextPanel().addPara(upa.Talk.say(market,report.contains("Gunmen")?"thanks_gunmen":report.contains("marines")?"thanks_marines":"thanks_arms"));
                 FireAll.fire(null,dialog,memoryMap,"PopulateOptions");
                 return true;
@@ -218,6 +247,22 @@ public class UPAWard extends BaseCommandPlugin {
                 return false;
         }
     }
+
+    /** Who the passage on offer would carry, with a face, and the choice to carry them for nothing. */
+    private static void passenger(InteractionDialogAPI dialog,MarketAPI market){
+        var who=upa.CellJob.offeredPassenger();
+        if(who==null)return;
+        dialog.getTextPanel().addPara(upa.Talk.say(market,"passenger","who",who.getNameString()));
+        var picture=dialog.getTextPanel().beginTooltip();
+        picture.addImage(who.getPortraitSprite(),128,5);
+        dialog.getTextPanel().addTooltip();
+        var options=dialog.getOptionPanel();
+        options.addOption("Accept, and tell them to keep the money",JOB_FREE);
+        options.setTooltip(JOB_FREE,"No pay for this one. The passenger will remember it.");
+    }
+
+    /** A further line, when there is one. */
+    private static void aside(InteractionDialogAPI dialog,String text){if(text!=null)dialog.getTextPanel().addPara(text);}
 
     private static String option(Map<String,MemoryAPI> memoryMap){
         MemoryAPI local=memoryMap==null?null:memoryMap.get(MemKeys.LOCAL);
@@ -263,15 +308,43 @@ public class UPAWard extends BaseCommandPlugin {
         if(!opposition&&!trusted(market)){refuse(dialog,memoryMap,"\"We don't need your kind of help.\"");return false;}
         List<String[]> offers=upa.Shipments.offers(market,who);
         String crowded=opposition?upa.Shipments.crowded(market):null;
-        if(offers.isEmpty()){refuse(dialog,memoryMap,crowded!=null?crowded:"There is nothing to arrange this month.");return false;}
+        List<String[]> blocked=opposition?upa.Shipments.blocked(market):List.of();
+        if(offers.isEmpty()&&blocked.isEmpty()){refuse(dialog,memoryMap,crowded!=null?crowded:"There is nothing to arrange this month.");return false;}
         var text=dialog.getTextPanel();
+        text.addPara(upa.Shipments.sizes(market));
         if(opposition)text.addPara("One consignment a month. Supporting the movement costs standing with "
             +market.getFaction().getDisplayNameWithArticle()+".");
         else text.addPara("The authorities can accept one consignment this month.");
         if(crowded!=null)text.addPara(crowded);
         var options=dialog.getOptionPanel();
         options.clearOptions();
-        for(String[] o:offers)options.addOption(o[1],SHIP+o[0]);
+        for(String[] o:offers){
+            options.addOption(o[1],SHIP+o[0]);
+            String note=upa.Shipments.note(o[0]);
+            if(note!=null)options.setTooltip(SHIP+o[0],note);
+        }
+        for(String[] o:blocked){
+            options.addOption(o[1],SHIP+o[0]);
+            options.setEnabled(SHIP+o[0],false);
+            options.setTooltip(SHIP+o[0],o[2]);
+        }
+        options.addOption("Back",BACK);
+        options.setShortcut(BACK,org.lwjgl.input.Keyboard.KEY_ESCAPE,false,false,false,true);
+        return true;
+    }
+
+    /** Food and supplies for the people on the world, given through the cell leader. */
+    private boolean relief(InteractionDialogAPI dialog,Map<String,MemoryAPI> memoryMap,MarketAPI market){
+        List<String[]> loads=upa.Shipments.relief(market);
+        if(loads.isEmpty()){refuse(dialog,memoryMap,"There is nothing to arrange this month.");return false;}
+        dialog.getTextPanel().addPara("\"It goes to families, not to us. Food or supplies, thirty at a time.\"");
+        dialog.getTextPanel().addPara("One delivery a month.");
+        var options=dialog.getOptionPanel();
+        options.clearOptions();
+        for(String[] o:loads){
+            options.addOption(o[1],SHIP+o[0]);
+            if(o[2]!=null){options.setEnabled(SHIP+o[0],false);options.setTooltip(SHIP+o[0],o[2]);}
+        }
         options.addOption("Back",BACK);
         options.setShortcut(BACK,org.lwjgl.input.Keyboard.KEY_ESCAPE,false,false,false,true);
         return true;
@@ -353,8 +426,8 @@ public class UPAWard extends BaseCommandPlugin {
     private boolean standDownAsk(InteractionDialogAPI dialog,Map<String,MemoryAPI> memoryMap,MarketAPI market){
         if(!upa.Board.dissolvable(market)){refuse(dialog,memoryMap,"There is no cell here that can go to sleep now.");return false;}
         dialog.getTextPanel().addPara("A sleeper cell costs nothing and does nothing. You stop paying its 750 credits a month, and it stops influencing local politics. "
-            +"Your people stay in place, and so do the network's money, stores, facilities and fighters, but it won't build, recruit or raid until an agent wakes it. "
-            +"That takes another Establish Local Presence order, six months from now at the earliest.");
+            +"Your people stay in place, and so do the network's money, stores, facilities and fighters, but it won't build, recruit or raid until you wake it. "
+            +"That takes another Establish Local Presence order or a meeting in the bar, six months from now at the earliest.");
         var options=dialog.getOptionPanel();
         options.clearOptions();
         options.addOption("Put the cell to sleep",STAND_DOWN);

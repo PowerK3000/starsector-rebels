@@ -169,7 +169,7 @@ final class Gunmen {
             t.addPara(level<PersonnelRank.REGULAR.threshold
                 ?"These gunmen are recent hires. Most have handled a weapon before, but few have taken part in a planetside operation."
                 :"These gunmen have been on several of your operations and came back from all of them. They have started to look after their equipment, and even each other.",10);
-            t.addPara("It takes two of them to do the work of one marine. A rebel cell will take them in as Insurgents.",10);
+            t.addPara("It takes two of them to do the work of one marine. A rebel cell will take them in and train them into Insurgents.",10);
             MutableStat effects=new MutableStat(1);
             effects.modifyPercentAlways("1",effect(level),"increased effectiveness of ground operations");
             effects.modifyPercentAlways("2",-spared(level),"reduction to casualties suffered during ground operations");

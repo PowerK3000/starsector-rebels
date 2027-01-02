@@ -34,6 +34,10 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     String foundingCrest;
     Integer foundingColour; // No longer read: the underground is always red. Kept so that older saves load.
     int turn,paid,wars,settled;
+    /** Quiet months at the start, fixed when the campaign's record is made. Null in older saves, which keep their six. */
+    Integer grace;
+    /** The one notice about a restless world nearby has been sent. */
+    boolean toldRestless;
     Recovery recovery=new Recovery();
     ArrayList<String> news=new ArrayList<>();
     // Underground administrations keyed by Underground.key(market id, movement id). They outlive Politics records,
@@ -56,10 +60,21 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     Map<String,Float> wrath;
     /** The player's hired Gunmen and what they have learned. Null in older saves; Gunmen creates it. */
     Gunmen.Band gunmen;
+    /** Every war this campaign has seen, oldest first. Null in older saves; Chronicle creates it. */
+    ArrayList<Chronicle.Entry> chronicle;
+    /** What each player outpost is used for, by its market id. Null in older saves; Outposts creates it. */
+    Map<String,Outposts.Deal> outposts;
+    /** Times a patrol has caught an outpost, and the fines not yet paid. */
+    int outpostCaught, outpostFine;
+    /** The last turn an outpost shipment moved Control, by world. Null in older saves. */
+    Map<String,Integer> outpostAided;
     void note(String s){news.add(0,"Month "+turn+"  "+s);if(news.size()>24)news.remove(news.size()-1);}
  }
  static SectorAPI sector(){return Global.getSector();}
  static State data(){return (State)sector().getPersistentData().get(KEY);}
+ static final int OLD_GRACE=6;
+ /** Month ends this campaign stays quiet for. */
+ static int grace(){State s=data();return s==null||s.grace==null?OLD_GRACE:s.grace;}
  static boolean founded(){return data()!=null&&data().name!=null&&!data().name.isEmpty();}
  static MemoryAPI mem(MarketAPI m){return m.getMemoryWithoutUpdate();}
  static void say(String s){sector().getCampaignUI().addMessage("Rebels - "+s);}
@@ -95,7 +110,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     // Lazy guard for anything that reaches a record before onGameLoad's migration pass; idempotent and cheap.
     if(a!=null&&a.migrate())Global.getLogger(Rebels.class).info("Rebels: migrated support at "+m.getId()+" on first use");
     if(a!=null&&!a.owner.equals(m.getFactionId())){
-        if(a.war){Dispatch.close(a);Mobilization.release(m,a);data().settled++;}
+        if(a.war){Chronicle.end(m.getId(),a,"Intervention suspended");Dispatch.close(a);Mobilization.release(m,a);data().settled++;}
         Politics old=a;
         a=Federation.transfer(a,m.getFactionId());data().worlds.put(m.getId(),a);
         // Administrations are keyed by market and movement, so they survive the replacement and reconcile here once.
@@ -162,7 +177,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     RaidPlanner.forget();
     if(Global.getSettings().getModManager().isModEnabled("lunalib"))Menu.install();
     if(data()==null){
-        State s=new State();s.rng=new Random(sector().getSeedString().hashCode());sector().getPersistentData().put(KEY,s);
+        State s=new State();s.grace=(int)p.n("grace");s.rng=new Random(sector().getSeedString().hashCode());sector().getPersistentData().put(KEY,s);
     }
     CellJob.restore();
     Concord.install();Lawless.install();Raiders.install();Rumor.install();
@@ -201,7 +216,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     // a chair left on a world that is no longer a valid contact (Nex took it over, the movement left) is removed.
     Founding.restore();
     Insurgent.begin();
-    for(MarketAPI m:markets())Chair.sync(m);
+    for(MarketAPI m:markets()){Chair.sync(m);Traits.sync(m);}
     Chair.sweep();
     // Return personnel committed to battles that no longer exist (for example a removed intel) exactly once.
     Uprising.reconcileAll();
@@ -210,6 +225,10 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     if(p.on("hq"))data().recovery.place();
     // Board.install also retires the old second Sanctuary entry (Refit), so it runs whether or not hq is on.
     Board.install();
+    Chronicle.install();
+    War.install();
+    HomeUnrest.install();Leadership.install();
+    Outposts.install();Lost.install();ComingOfAge.install();FrontierRush.install();BeneathNotice.install();
     Global.getLogger(Rebels.class).info("Rebels ready. Month "+data().turn+" constituencies "+data().worlds.size());
  }
  /**
@@ -245,10 +264,12 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
             record(m);sync(m,null);
         }else if(m.hasCondition(COND)&&!target(m))sync(m,null);
         // Daily, so a chair appears or leaves within a day of a takeover, a conquest or a newly opened underground.
-        Chair.sync(m);
+        Chair.sync(m);Traits.sync(m);
         Lawless.trade(m);
     }
     Chair.sweep();
+    RuinWarning.sync();
+    Restless.check();
  }
  public boolean runWhilePaused(){return false;}
  public boolean isDone(){return false;}
@@ -288,7 +309,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
  }
  public void reportEconomyMonthEnd(){
     if(sector().isInNewGameAdvance()||!p.on("movement"))return;
-    State s=data();s.turn++;WarEffects.expire();Wrath.month();for(MarketAPI m:markets())Refugees.leave(m);Remnants.reconcile();if(s.turn<=p.n("grace")){
+    State s=data();s.turn++;WarEffects.expire();Wrath.month();for(MarketAPI m:markets())Refugees.leave(m);Remnants.reconcile();if(s.turn<=grace()){
         // Political simulation waits for grace, but a conflict settled during it still has an aftermath.
         for(MarketAPI m:markets()){
             Politics v=s.worlds.get(m.getId());
@@ -311,6 +332,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
                 suspended.war=false;suspended.finalWarningTurn=0;suspended.truce=(int)p.n("truce");suspended.sponsor=null;suspended.ally=null;
                 suspended.result="Intervention suspended";suspended.response="Ceasefire";s.settled++;
                 s.note(m.getName()+" - the local conflict has been superseded.");
+                Chronicle.end(m.getId(),suspended,suspended.result);
             }
             sync(m,null);Chair.sync(m);continue;
         }
@@ -379,6 +401,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
         v.showdown=p.on("groundWar");
         v.aim=led(v)?s.objective:null;
         v.step(s.rng,stability,flow[0],flow[1],p.on("automatic")&&!Concord.blocked(v,active,(int)p.n("maxWars")),Math.min(.015f,p.n("rate")*80/Math.max(1,list.size())),(int)p.n("truce"));
+        Traits.month(m,v,was);
         if(v.support>=Politics.ORGANIZED||v.war)Council.organize(m,v);
         if(!was&&v.war){
             if(p.on("finalBattle"))launched().remove(m.getId());
@@ -388,10 +411,10 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
                 v.sponsor=q.getFactionId();break;
             }
             if(v.origin!=null&&(Council.source(m,v.origin)!=null||Remnants.formerWorld(v.origin,m.getId()))
-                &&Remnants.opposed(v.origin,m))v.sponsor=v.origin;
+                &&Remnants.opposed(v.origin,m)&&!OldRulerTruce.holds(v.origin,v.owner))v.sponsor=v.origin;
             if(v.sponsor==null)v.sponsor=Nations.liberator(m);
             String msg=m.getName()+" entered civil war"+(v.sponsor==null?".":" with support from "+Dispatch.power(v.sponsor)+".");
-            Mobilization.start(m,v);s.note(msg);say(msg);
+            Mobilization.start(m,v);s.note(msg);say(msg);Chronicle.begin(m,v);
         }
         if(was&&v.war){
             Remnants.observe(m,v,s.turn);
@@ -410,6 +433,8 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     }
     if(p.on("alliance")&&p.on("nations"))Alliance.month();
     CellJob.announce();GovJob.month();
+    Outposts.month();
+    Chronicle.sweep();
     Global.getLogger(Rebels.class).info("Rebels month "+s.turn+" active "+active+" elapsed us "+(System.nanoTime()-start)/1000);
  }
  /** Sole settlement entry for a conflict decided on the ground. False when another path already closed it. */
@@ -436,6 +461,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     v.result=Politics.ending(v.result);
     boolean ruin="Fragmentation".equals(v.result)&&v.damage>=Bars.RUIN;
     if(!target(m)||!m.getFactionId().equals(v.owner)){
+        if(m!=null)Chronicle.end(m.getId(),v,v.result);
         if(m!=null&&data().worlds.get(m.getId())==v)sync(m,null);
         return;
     }
@@ -451,6 +477,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     if(ruin&&Collapse.permitted(m)){
         s.settled++;
         s.summary=Collapse.enact(m);
+        Chronicle.end(m.getId(),v,v.result);
         s.note(s.summary);say(s.summary);
         return;
     }
@@ -505,6 +532,7 @@ public class Rebels extends BaseModPlugin implements EveryFrameScript,EconomyTic
     s.settled++;s.summary="Fragmentation".equals(v.result)?m.getName()+" falls apart: the winners couldn't keep the districts together."
         :(nation&&next.equals(m.getFactionId())&&Nations.news(m)!=null?Nations.news(m):m.getName()+" - "+v.result+".")+(v.damage>=Bars.DAMAGE_STEP?" Reconstruction under way.":"");
     sync(m,target(m)&&m.getFactionId().equals(v.owner)?v:null);
+    Chronicle.end(m.getId(),v,v.result);
     s.note(s.summary);say(s.summary);
  }
 }

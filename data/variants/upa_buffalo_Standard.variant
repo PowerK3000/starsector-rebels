@@ -1,0 +1,20 @@
+{
+ "displayName": "Standard",
+ "fluxCapacitors": 5,
+ "fluxVents": 10,
+ "goalVariant": true,
+ "hullId": "upa_buffalo",
+ "hullMods": [],
+ "permaMods": [],
+ "sMods": [],
+ "variantId": "upa_buffalo_Standard",
+ "weaponGroups": [
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 001": "lightac"
+   }
+  }
+ ]
+}

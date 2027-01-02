@@ -11,8 +11,8 @@ import java.awt.Color;
  * One underground facility shown as a real structure on the ghost colony (ShadowColony), so the vanilla colony screen
  * draws it with its own art, name and construction bar. It has no economic effect: the underground's books
  * (Underground, Ledger) stay the only source of truth, and the ghost colony exists only while the screen is open.
- * The local fund pays for projects, so vanilla wallet costs read zero. A build or upgrade ordered while the council
- * is idle books at once against the same council; orders vanilla queues behind a project are read on close.
+ * The local fund pays for projects, so vanilla wallet costs read zero. An upgrade books at once. A new facility waits
+ * in vanilla's construction queue, which ShadowColony reads when the screen closes.
  *
  * Retired facilities (Facility.retired) keep their industries.csv rows only so a stale ghost left by a crash can still
  * deserialize before ShadowColony.sweepAll removes it: they are never offered, never shown and never stocked.
@@ -81,6 +81,11 @@ public class UndergroundFacility extends BaseIndustry {
     }
     private static String roman(int n){return n==2?"II":n==3?"III":String.valueOf(n);}
 
+    @Override protected void addPostDescriptionSection(TooltipMakerAPI tooltip,IndustryTooltipMode mode){
+        Underground u=books();
+        if(u!=null&&facility()==Facility.TRAINING&&!nextLevel()&&u.level(Facility.TRAINING)>0)tooltip.addPara(CellVoice.centerLine(u),10f);
+    }
+
     /** Hidden from the structure grid; it still counts in the Upkeep/month box (see the class comment). */
     @Override public boolean isHidden(){return payroll()||super.isHidden();}
     /** Offered in the build menu only while the council takes direct orders and can pay from its own fund. */
@@ -118,6 +123,7 @@ public class UndergroundFacility extends BaseIndustry {
         if(u.automatic)return WardView.DELEGATED;
         if(u.work!=null)return "The network is already building "+u.work.title+".";
         if(u.level(f)>=f.max)return "Fully developed.";
+        if(!u.hasSite(f))return u.noSite();
         if(u.credits<u.cost(f))return String.format("The network fund needs %,d credits.",u.cost(f));
         if(u.supplies<u.goods(f))return "The network's stores need "+u.goods(f)+" supplies.";
         return null;
@@ -125,12 +131,13 @@ public class UndergroundFacility extends BaseIndustry {
     static final String RETIRED="The network no longer builds this; its work is part of another facility now.";
     /** Paid from the local fund, so vanilla must never charge the player's wallet. */
     @Override public float getBuildCost(){return 0;}
-    @Override public float getBuildTime(){Facility f=facility();Underground u=books();return f==null||u==null?30:(u.months(f)+WardView.hold())*30f;}
+    @Override public float getBuildTime(){Facility f=facility();Underground u=books();return f==null||u==null?30:ShadowColony.buildDays(f,u);}
 
     /**
-     * Vanilla calls this when the player orders the facility from "Add industry or structure". The council's books
-     * take the order at once, paid from the local fund. Vanilla has already added the structure by then, so a refused
-     * order takes it back off the ghost: otherwise it would show as built until the screen closed.
+     * Orders from "Add industry or structure" do not come here: vanilla only queues them, and ShadowColony.book reads
+     * the queue when the screen closes. This is for whatever starts the structure directly, such as another mod's
+     * screen. The council's books then take the order at once, paid from the local fund. The structure has already been
+     * added by then, so a refused order takes it back off the ghost: otherwise it would show as built.
      */
     @Override public void startBuilding(){
         // Filling the ghost on open never orders anything.
@@ -156,7 +163,34 @@ public class UndergroundFacility extends BaseIndustry {
     /** Cancelling construction on the colony screen abandons the project on the books, refunded as the council refunds it. */
     @Override public void notifyBeingRemoved(MarketAPI.MarketInteractionMode mode,boolean forUpgrade){
         super.notifyBeingRemoved(mode,forUpgrade);
-        if(!forUpgrade)abandonProject();
+        if(forUpgrade)return;
+        Underground u=ShadowColony.active(market);
+        if(u!=null&&u.work==facility())abandonProject();
+        // Only the player's own "Shut down" says how it was ordered; the mod's own removals pass no mode.
+        else if(mode!=null&&!ShadowColony.stocking)shutDown();
+    }
+    private void shutDown(){
+        Facility f=facility();Underground u=ShadowColony.active(market);
+        if(f==null||u==null||u.automatic||u.level(f)<=0)return;
+        int cash=u.credits,stores=u.supplies;
+        String refusal=u.demolish(f,refundShare());
+        String msg=refusal==null?f.title+" shut down. Recovered "+WardView.credits(u.credits-cash)+" and "+(u.supplies-stores)+" supplies.":refusal;
+        Global.getSector().getCampaignUI().addMessage(msg);
+        Global.getLogger(UndergroundFacility.class).info("Rebels: underground shut down "+f+" at "+u.key()+": "+msg);
+        if(refusal==null)ShadowColony.restock(market,u);
+    }
+    /** The base game's own share for a shut industry. */
+    private static float refundShare(){return Global.getSettings().getFloat("industryRefundFraction");}
+    /** Null when this facility can be shut down now. */
+    private String shutRefusal(){
+        Facility f=facility();Underground u=books();
+        if(f==null||u==null||payroll()||u.level(f)<=0)return "Nothing to shut down.";
+        if(!u.command())return "This network doesn't take orders from you.";
+        if(u.frozen)return "This world has just changed hands and the network is still in hiding.";
+        if(Underground.paused(u))return Underground.PAUSED;
+        if(u.automatic)return WardView.DELEGATED;
+        if(u.work==f)return "Cancel the work under way first.";
+        return null;
     }
     /** Vanilla cancelUpgrade only resets this industry's progress flags. Reconcile the ledger once as well. */
     @Override public void cancelUpgrade(){
@@ -197,13 +231,21 @@ public class UndergroundFacility extends BaseIndustry {
         if(u.work==f){
             tooltip.addPara("Under construction, already paid from the network's fund. %s remaining."+WardView.holdNote(),10,h,WardView.wait(u.remaining));
             tooltip.addPara("Cancelling returns %s credits and %s supplies to the network's fund. The 0 the confirmation shows is your wallet, which is neither charged nor refunded.",
-                6,h,String.format("%,d",u.refund()),String.valueOf(u.refundSupplies()));
+                6,h,String.format("%,d",u.refund()),String.valueOf(u.fits(u.refundSupplies(),null)));
         }else if(level<f.max){
             boolean ordering=mode==IndustryTooltipMode.ADD_INDUSTRY||mode==IndustryTooltipMode.UPGRADE;
             if(ordering)tooltip.addPara("Your wallet pays nothing (the confirmation shows 0). The network's fund pays %s credits and %s supplies. %s to build."+WardView.holdNote(),
                 10,h,String.format("%,d",u.cost(f)),String.valueOf(u.goods(f)),WardView.wait(u.months(f)));
             else tooltip.addPara("The next level costs the network's fund %s credits and %s supplies. %s to build."+WardView.holdNote(),10,h,
                 String.format("%,d",u.cost(f)),String.valueOf(u.goods(f)),WardView.wait(u.months(f)));
+        }
+        if(u.command()){
+            tooltip.addPara(WardView.sitesLine(u),6);
+            if(level>0&&u.work!=f&&mode!=IndustryTooltipMode.ADD_INDUSTRY){
+                int steps=level*(level+1)/2;
+                tooltip.addPara("Shutting it down frees its site and returns %s credits and %s supplies to the network's fund. The 0 the confirmation shows is your wallet.",6,h,
+                    String.format("%,d",(int)(f.credits*steps*refundShare())),String.valueOf(u.fits((int)(f.supplies*steps*refundShare()),f)));
+            }
         }
         tooltip.addPara("Level %s of %s. Upkeep %s credits a month per level.",6,h,
             String.valueOf(level),String.valueOf(f.max),String.valueOf(f.upkeep));
@@ -226,9 +268,13 @@ public class UndergroundFacility extends BaseIndustry {
         buildProgress=Math.max(0,months-remaining)*30f;
     }
 
-    // RC10's industry popup checks showShutDown before adding the wallet-refund item and its W shortcut.
-    @Override public boolean showShutDown(){return ShadowColony.books(market)==null&&super.showShutDown();}
-    @Override public boolean canShutDown(){return false;}
+    // RC10's industry popup checks showShutDown before adding the refund item and its W shortcut.
+    @Override public boolean showShutDown(){
+        Underground u=ShadowColony.books(market);
+        return u==null?super.showShutDown():u.command()&&!payroll()&&facility()!=null&&u.level(facility())>0;
+    }
+    @Override public boolean canShutDown(){return ShadowColony.books(market)!=null&&shutRefusal()==null;}
+    @Override public String getCanNotShutDownReason(){String r=shutRefusal();return r==null?"":r;}
     /** The next level is offered through vanilla's Upgrade option, on the same terms as a new facility. */
     @Override public boolean canUpgrade(){
         Facility f=facility();Underground u=books();

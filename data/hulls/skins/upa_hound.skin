@@ -1,0 +1,18 @@
+{
+ "baseHullId": "hound",
+ "skinHullId": "upa_hound",
+ "hullName": "Hound (R)",
+ "descriptionId": "hound",
+ "descriptionPrefix": "Rebel crews buy old Hounds from scrap dealers for very little. They weld extra bulkheads inside to keep them in one piece. The engines are worn out and the ship is slower for it.",
+ "tags": [
+  "upa_rebel",
+  "no_bp_drop"
+ ],
+ "tech": "Rebel",
+ "baseValueMult": 0.65,
+ "spriteName": "graphics/ships/hound/hound_base.png",
+ "builtInMods": [
+  "reinforcedhull",
+  "degraded_engines"
+ ]
+}

@@ -21,7 +21,7 @@ import static upa.Rebels.*;
  * any contact's mission. One job a month from each leader. What it earns the movement is worth more than the money.
  */
 public class CellJob extends HubMissionWithBarEvent {
-    enum Kind{PRISON,ARMS,PASSAGE,TRANSPORT,PAYROLL,RELAY,CACHE,HUNTER}
+    enum Kind{PRISON,ARMS,PASSAGE,TRANSPORT,PAYROLL,RELAY,CACHE,HUNTER,FREIGHTER,SHUTTLE}
     public enum Stage{WORK,RETURN,DONE,FAILED,OFF}
     static final String REF="$upajob_ref", LAST="$upajob_month";
     static final int DAYS=90;
@@ -31,6 +31,11 @@ public class CellJob extends HubMissionWithBarEvent {
     MarketAPI home,target;
     RaidDangerLevel danger;
     int crates;
+    /** Marines it takes to rush the shuttle's pad, and what its ground crew wants to look away. 0 on every other job. */
+    int guards,bribe;
+    /** How far a stolen shuttle lowers the cell's exposure, and the share of the marines that may not come back. */
+    static final int SHUTTLE_COVER=20;
+    static final float SHUTTLE_LOSSES=.1f, BRIBE_SHARE=.4f;
     /** A gun run for rifles. False on jobs saved before small arms, which go on asking for heavy armaments. */
     boolean smallArms;
     /** True once the ship was stopped, false once it got away. */
@@ -39,6 +44,23 @@ public class CellJob extends HubMissionWithBarEvent {
     CampaignFleetAPI prey;
     /** The comm relay, or the place where the crates were hidden. */
     SectorEntityToken spot;
+    /** The organizer in a Safe Passage. Null on every other job, and on jobs saved before they had a name. */
+    PersonAPI passenger;
+    /** The player carried them for nothing. */
+    boolean waived;
+    /** Why the job was called off, kept from the moment it was. Null otherwise, and on jobs saved before this. */
+    String offWhy;
+    /** Who held the target when the job was drawn up. Null on jobs without one, and on jobs saved before this. */
+    String targetOwner;
+
+    /**
+     * The other world this job still needs is lost by no act of the player. Once the job is on its way home, or the
+     * leader's own end is decided, that world no longer matters. A transport job's target is home, which is asked about anyway.
+     */
+    boolean targetLost(){
+        boolean needs=switch(kind){case PRISON,PASSAGE,PAYROLL,FREIGHTER,SHUTTLE -> true;default -> false;};
+        return needs&&currentStage==Stage.WORK&&freed==null&&Lost.lost(target,targetOwner);
+    }
 
     /** A class of its own and never a lambda: the game saves these with the job, and a lambda comes back from a save as null. */
     static final class Check implements ConditionChecker {
@@ -47,7 +69,7 @@ public class CellJob extends HubMissionWithBarEvent {
         private final Boolean freed;
         Check(CellJob job,Boolean freed){this.job=job;this.freed=freed;}
         @Override public boolean conditionsMet(){
-            return freed!=null?freed.equals(job.freed):job.home==null||!job.home.isInEconomy()||!Board.contact(job.home)
+            return freed!=null?freed.equals(job.freed):job.home==null||!job.home.isInEconomy()||job.targetLost()||!Board.contact(job.home)
                 // Somebody broke the relay before the recording was played.
                 ||job.kind==Kind.RELAY&&job.currentStage==Stage.WORK&&(job.spot==null||!job.spot.isAlive());
         }
@@ -70,6 +92,7 @@ public class CellJob extends HubMissionWithBarEvent {
     }
     public static boolean offered(MarketAPI m){
         return p.on("missions")&&Board.contact(m)&&target(m)&&!Underground.paused(Underground.player(m))&&active(m)==null
+            &&!DoubleAgent.blockedAt(m,"CELL")
             &&(!mem(m).contains(LAST)||mem(m).getInt(LAST)!=data().turn);
     }
     /** The jobs this leader has this month, the same however often the player asks. Nothing is held until one is picked. */
@@ -84,12 +107,15 @@ public class CellJob extends HubMissionWithBarEvent {
             CellJob j=draft(m,k);
             if(j==null)continue;
             out.add(new JobSheet.Offer(k.name(),"Ask about the "+switch(k){case PRISON->"prison";case ARMS->"guns";case PASSAGE->"organizer";case TRANSPORT->"prison transport";
-                case PAYROLL->"payroll";case RELAY->"recording";case CACHE->"hidden crates";case HUNTER->"hunter";},
+                case PAYROLL->"payroll";case RELAY->"recording";case CACHE->"hidden crates";case HUNTER->"hunter";
+                case FREIGHTER->"freighter";case SHUTTLE->"shuttle";},
                 j.speak("blurb_"+j.line()),j.marks()));
             j.abort();
         }
         return out;
     }
+    /** The person the held job would carry, or null. */
+    public static PersonAPI offeredPassenger(){return offer==null?null:offer.passenger;}
     /** Holds one job from the list and returns how the leader puts it, with its figures, or null when it is gone. */
     public static JobSheet.Details pick(MarketAPI m,String id){
         withdraw();
@@ -111,10 +137,13 @@ public class CellJob extends HubMissionWithBarEvent {
     }
     boolean returning(){return currentStage==Stage.RETURN;}
     public static void withdraw(){if(offer!=null)offer.abort();offer=null;}
-    public static void take(InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
+    public static void take(InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){take(dialog,memory,false);}
+    /** free: the player tells the cell to keep its money. Only a passage can be given away. */
+    public static void take(InteractionDialogAPI dialog,Map<String,MemoryAPI> memory,boolean free){
         CellJob j=offer;offer=null;
         if(j==null)return;
         mem(j.home).set(LAST,data().turn);
+        if(free&&j.kind==Kind.PASSAGE){j.waived=true;j.setCreditReward(Integer.valueOf(0));}
         j.accept(dialog,memory);
     }
     /** True while a job here is waiting for heavy armaments, so the same crates can't be given away as a gift. */
@@ -142,6 +171,7 @@ public class CellJob extends HubMissionWithBarEvent {
         if(j==null)return null;
         if(j.kind==Kind.ARMS)return "Hand over the "+j.crates+" "+j.goods();
         if(j.kind==Kind.CACHE&&j.currentStage==Stage.RETURN)return "Hand over the "+j.crates+" crates of small arms";
+        if(j.kind==Kind.SHUTTLE&&j.currentStage==Stage.RETURN)return "Hand over the shuttle";
         return j.kind==Kind.PRISON&&j.currentStage==Stage.RETURN?"Bring in the freed prisoners":null;
     }
     public static String finish(MarketAPI m,InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
@@ -155,6 +185,8 @@ public class CellJob extends HubMissionWithBarEvent {
             if(u!=null&&j.smallArms)Ledger.arm(u,j.crates,true,"Smuggled in");
             else if(u!=null)Ledger.equip(u,Ledger.Source.AID_DELIVERY,j.crates,"Smuggled in");
         }
+        // With a shuttle of its own the cell can move people out ahead of a search.
+        if(j.kind==Kind.SHUTTLE&&u!=null)u.exposure=Math.max(0,u.exposure-SHUTTLE_COVER);
         j.setCurrentStage(Stage.DONE,dialog,memory);
         return Talk.say(m,"done_"+j.line());
     }
@@ -192,6 +224,10 @@ public class CellJob extends HubMissionWithBarEvent {
                 makeImportant(target,"$upajob_haven",Stage.WORK);
                 connectWithMemoryFlag(Stage.WORK,Stage.DONE,target,"$upajob_landed");
                 setCreditReward(CreditReward.AVERAGE);
+                // Dice of their own, so the same face is offered however often the player asks this month. Nothing is registered.
+                FactionAPI anybody=sector().getFaction(IND);
+                if(anybody!=null)passenger=anybody.createRandomPerson(SpaceRules.dice(at.getId(),data().turn,90));
+                if(passenger!=null)passenger.setId("upa_known_"+at.getId()+"_"+data().turn);
                 if(rollProbability(.6f)){
                     triggerComplicationBegin(Stage.WORK,ComplicationSpawn.APPROACHING_OR_ENTERING,target.getStarSystem(),v.owner,
                         "the organizer","they","the organizer you took off "+at.getName(),0,true,ComplicationRepImpact.LOW,null);
@@ -223,6 +259,24 @@ public class CellJob extends HubMissionWithBarEvent {
                 connectWithMemoryFlag(Stage.WORK,Stage.RETURN,spot,"$upajob_found");
                 setCreditReward(CreditReward.LOW);
             }
+            case FREIGHTER -> {
+                Underground u=Underground.player(at);
+                target=GovJob.court(at,v);
+                if(u==null||u.frozen||target==null)return false;
+                setCreditReward(CreditReward.AVERAGE);
+                connectWithCustomCondition(Stage.WORK,Stage.DONE,new Check(this,true));
+                connectWithCustomCondition(Stage.WORK,Stage.FAILED,new Check(this,false));
+            }
+            case SHUTTLE -> {
+                target=GovJob.court(at,v);
+                if(target==null||!setMarketMissionRef(target,REF))return false;
+                guards=10+5*at.getSize();
+                makeImportant(target,"$upajob_shuttle",Stage.WORK);
+                makeImportant(leader,"$upajob_deliver",Stage.RETURN);
+                connectWithMemoryFlag(Stage.WORK,Stage.RETURN,target,"$upajob_stolen");
+                setCreditReward(CreditReward.AVERAGE);
+                bribe=getRoundNumber(getCreditsReward()*BRIBE_SHARE);
+            }
             case HUNTER -> {
                 if(!p.on("passages"))return false;
                 setCreditReward(CreditReward.HIGH);
@@ -237,6 +291,7 @@ public class CellJob extends HubMissionWithBarEvent {
                 connectWithCustomCondition(Stage.WORK,Stage.OFF,new Check(this,false));
             }
         }
+        targetOwner=target==null?null:target.getFactionId();
         setStartingStage(Stage.WORK);
         setSuccessStage(Stage.DONE);
         addFailureStages(Stage.FAILED);
@@ -249,7 +304,8 @@ public class CellJob extends HubMissionWithBarEvent {
         setIconName(switch(kind){case PRISON -> "graphics/icons/missions/jailbreak.png";case ARMS -> "graphics/icons/missions/smuggle.png";
             case PASSAGE -> "graphics/icons/missions/extraction.png";case TRANSPORT -> "graphics/icons/missions/raid_smuggler_base.png";
             case PAYROLL -> "graphics/icons/missions/procurement.png";case RELAY -> "graphics/icons/missions/data_retrieval.png";
-            case CACHE -> "graphics/icons/missions/dead_drop.png";case HUNTER -> "graphics/icons/missions/military_bounty.png";});
+            case CACHE -> "graphics/icons/missions/dead_drop.png";case HUNTER -> "graphics/icons/missions/military_bounty.png";
+            case FREIGHTER -> "graphics/icons/missions/procurement.png";case SHUTTLE -> "graphics/icons/missions/extraction.png";});
         return true;
     }
     /** Another world of the ruler close by, or this one when there is none. Never one at war, where Nexerelin would refuse the raid. */
@@ -274,7 +330,8 @@ public class CellJob extends HubMissionWithBarEvent {
     }
     private String speak(String key){
         return Talk.say(home,key,"target",target==null?home.getName():target.getName(),"pay",Misc.getDGSCredits(getCreditsReward()),"crates",""+crates,
-            "marines",kind==Kind.PRISON?Misc.getWithDGS(getMarinesRequiredForCustomObjective(target,danger)):"");
+            "marines",kind==Kind.PRISON?Misc.getWithDGS(getMarinesRequiredForCustomObjective(target,danger)):kind==Kind.SHUTTLE?""+guards:"",
+            "price",Misc.getDGSCredits(bribe));
     }
     /** Which of the leader's lines fit this job. */
     private String line(){return kind==Kind.ARMS&&smallArms?"ARMS_SMALL":kind.name();}
@@ -282,19 +339,45 @@ public class CellJob extends HubMissionWithBarEvent {
         List<String> out=new ArrayList<>(List.of(Misc.getDGSCredits(getCreditsReward())));
         if(crates>0)out.add(""+crates);
         if(kind==Kind.PRISON)out.add(Misc.getWithDGS(getMarinesRequiredForCustomObjective(target,danger)));
+        if(kind==Kind.SHUTTLE){out.add(""+guards);out.add(Misc.getDGSCredits(bribe));}
         if(target!=null&&target!=home)out.add(target.getName());
         return out;
     }
     private String gov(){return home.getFaction().getPersonNamePrefix();}
+
+    // ---- Called off: nobody's fault, so it must not read as a failure ----
+    @Override public void setCurrentStage(Object next,InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
+        // Worked out before the stage moves, while what went wrong can still be told apart.
+        if(next==Stage.OFF&&offWhy==null)offWhy=reasonOff();
+        super.setCurrentStage(next,dialog,memory);
+    }
+    private String reasonOff(){
+        try{
+            boolean gone=home==null||!home.isInEconomy();
+            if(!gone&&targetLost())return CalledOff.target(target==null?"the target world":target.getName(),Lost.gone(target));
+            return CalledOff.cell(kind,home==null?"the port":home.getName(),gone,
+                kind==Kind.RELAY&&currentStage==Stage.WORK&&(spot==null||!spot.isAlive()),!gone&&!Board.contact(home));
+        }catch(RuntimeException ex){
+            Global.getLogger(CellJob.class).error("Rebels: could not tell why a job was called off",ex);
+            return CalledOff.UNKNOWN;
+        }
+    }
+    private boolean calledOff(){return currentStage==Stage.OFF;}
+    private String why(){return offWhy==null?CalledOff.UNKNOWN:offWhy;}
+    @Override public String getPostfixForState(){return calledOff()?CalledOff.TITLE:super.getPostfixForState();}
+    @Override public void addDescriptionForCurrentStage(TooltipMakerAPI info,float width,float height){
+        if(calledOff())info.addPara(why(),10);else super.addDescriptionForCurrentStage(info,width,height);
+    }
     @Override public String getBaseName(){
         return switch(kind){case PRISON -> "Prison Break";case ARMS -> "Gun Run";case PASSAGE -> "Safe Passage";case TRANSPORT -> "Stop the Transport";
-            case PAYROLL -> "The Payroll";case RELAY -> "Loud and Clear";case CACHE -> "Dead Drop";case HUNTER -> "The Hunter";};
+            case PAYROLL -> "The Payroll";case RELAY -> "Loud and Clear";case CACHE -> "Dead Drop";case HUNTER -> "The Hunter";
+            case FREIGHTER -> "The Freighter";case SHUTTLE -> "The Shuttle";};
     }
     @Override public void acceptImpl(InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
         // The transport leaves because it always would have: the job only means knowing about it, with nobody else lying in wait.
         if(kind==Kind.TRANSPORT&&!Passage.send(home,data().worlds.get(home.getId()),true,new Random(),false))freed=false;
-        if(kind==Kind.PAYROLL||kind==Kind.HUNTER){
-            prey=Quarry.send(kind==Kind.HUNTER?Quarry.Kind.HUNTER:Quarry.Kind.PAYROLL,home,target,new Random());
+        if(kind==Kind.PAYROLL||kind==Kind.HUNTER||kind==Kind.FREIGHTER){
+            prey=Quarry.send(switch(kind){case HUNTER -> Quarry.Kind.HUNTER;case FREIGHTER -> Quarry.Kind.FREIGHTER;default -> Quarry.Kind.PAYROLL;},home,target,new Random());
             if(prey==null)setCurrentStage(Stage.OFF,dialog,memory);
         }
     }
@@ -311,6 +394,32 @@ public class CellJob extends HubMissionWithBarEvent {
         if("crates".equals(action)){
             Sanctuary.cargo().addCommodity(SmallArms.ID,crates);
             com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity.addCommodityGainText(SmallArms.ID,crates,dialog.getTextPanel());
+            return true;
+        }
+        if("shuttleCheck".equals(action)){
+            var options=dialog.getOptionPanel();
+            if(Sanctuary.cargo().getMarines()<guards){
+                options.setEnabled("upaShuttleMarines",false);options.setTooltip("upaShuttleMarines","You have "+Sanctuary.cargo().getMarines()+" marines.");
+            }else options.setTooltip("upaShuttleMarines","Some of them may not come back.");
+            if(Sanctuary.cargo().getCredits().get()<bribe){
+                options.setEnabled("upaShuttlePay",false);options.setTooltip("upaShuttlePay","You don't have the credits.");
+            }
+            return true;
+        }
+        if("shuttleMarines".equals(action)){
+            var cargo=Sanctuary.cargo();
+            if(cargo.getMarines()<guards)return true;
+            int lost=Math.round(guards*SHUTTLE_LOSSES*new Random().nextFloat());
+            if(lost>0){cargo.removeMarines(lost);com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity.addCommodityLossText(Commodities.MARINES,lost,dialog.getTextPanel());}
+            mem(target).set("$upajob_stolen",true);
+            return true;
+        }
+        if("shuttlePay".equals(action)){
+            var cargo=Sanctuary.cargo();
+            if(cargo.getCredits().get()<bribe)return true;
+            cargo.getCredits().subtract(bribe);
+            com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity.addCreditsLossText(bribe,dialog.getTextPanel());
+            mem(target).set("$upajob_stolen",true);
             return true;
         }
         if("chase".equals(action)){
@@ -365,38 +474,62 @@ public class CellJob extends HubMissionWithBarEvent {
             int room=Underground.crowd(Muster.willing(Politics.cap(Politics.fin(v.support)),home.getSize()))-Underground.enlisted(Underground.at(home));
             if(u!=null)Ledger.join(u,Math.max(0,Math.min(room,SpaceRules.prisoners(home.getSize()))),false,"Freed prisoners");
         }
-        // Stopping the transport already moved Control where it happened.
+        // What the freighter carried goes into the cell's own depot.
+        if(kind==Kind.FREIGHTER){
+            Underground u=Underground.player(home);
+            if(u!=null)Ledger.depositSupplies(u,Ledger.Source.AID_DELIVERY,10*home.getSize(),"Seized freighter");
+        }
+        // Stopping the transport already moved Control where it happened; the job makes it up or down to a job's worth here.
+        if(v.war&&kind==Kind.TRANSPORT)v.control=Politics.cap(v.control+SpaceRules.transportMore(home.getSize(),true));
         if(v.war&&kind!=Kind.TRANSPORT){
-            v.control=Politics.cap(v.control+SpaceRules.JOB_CONTROL);
+            v.control=Politics.cap(v.control+SpaceRules.job(home.getSize()));
             Dispatch.event(v,switch(kind){case PRISON -> "Prison broken open";case ARMS -> "Guns smuggled in";case PAYROLL -> "Garrison goes unpaid";case RELAY -> "Everybody heard it";
-                    case CACHE -> "Old stores recovered";case HUNTER -> "Hired hunter beaten";default -> "Organizer gets away";},
+                    case CACHE -> "Old stores recovered";case HUNTER -> "Hired hunter beaten";case FREIGHTER -> "Supply freighter seized";case SHUTTLE -> "Government shuttle stolen";default -> "Organizer gets away";},
                 home.getName()+" - "+switch(kind){case PRISON -> "Rebels held on "+target.getName()+" are free and back with the movement.";
                     case ARMS -> "A shipment of guns got past the port inspectors.";
                     case PAYROLL -> "The garrison's pay never landed, and part of the garrison has stopped turning up.";
-                    case RELAY -> "A recording played on every channel in the system, twice, before anyone found the switch.";
-                    case CACHE -> "The movement has back the crates it hid years ago.";
+                    case RELAY -> "The recording played twice on every channel in the system before it was cut off.";
+                    case CACHE -> "The movement has recovered the crates it hid years ago.";
+                    case FREIGHTER -> "The garrison's supplies went to the rebels instead.";
+                    case SHUTTLE -> "A government shuttle is gone from "+target.getName()+", and the rebels are flying it.";
                     case HUNTER -> "The captain the government hired to hunt rebel ships has been beaten.";default -> "An organizer wanted by the government has reached "+target.getName()+".";});
         }else if(!v.war)add(home,SpaceRules.JOB_SUPPORT);
+        if(kind==Kind.PASSAGE&&passenger!=null)Known.record(home,passenger,waived,getCreditsReward());
         Wrath.add(v.owner,kind==Kind.ARMS?SpaceRules.WRATH_SHIPMENT:SpaceRules.WRATH_JOB);
+        DoubleAgent.cellServed(home);
         Laurels.award("rebels_firstJob");
     }
 
     // ---- What the player reads ----
     @Override public void addDescriptionForNonEndStage(TooltipMakerAPI info,float width,float height){
         if(currentStage==Stage.RETURN&&kind==Kind.CACHE){info.addPara("Take the %s crates of small arms to the Cell Leader on "+home.getName()+".",10,Misc.getHighlightColor(),""+crates);return;}
+        if(currentStage==Stage.RETURN&&kind==Kind.SHUTTLE){info.addPara("Take the shuttle back to the Cell Leader on "+home.getName()+".",10);return;}
         if(currentStage==Stage.RETURN){info.addPara("Take the freed prisoners back to the Cell Leader on "+home.getName()+".",10);return;}
         switch(kind){
             case PRISON -> {addStandardMarketDesc("Break the rebel prisoners out of confinement "+target.getOnOrAt(),target,info,10);addCustomRaidInfo(target,danger,info,10);}
             case ARMS -> info.addPara("Bring %s "+goods()+" to the Cell Leader on "+home.getName()+".",10,Misc.getHighlightColor(),""+crates);
-            case PASSAGE -> addStandardMarketDesc("Take the organizer to safety "+target.getOnOrAt(),target,info,10);
+            case PASSAGE -> {
+                addStandardMarketDesc("Take the organizer to safety "+target.getOnOrAt(),target,info,10);
+                if(passenger!=null){
+                    info.addPara("Your passenger is %s.",10,Misc.getHighlightColor(),passenger.getNameString());
+                    info.addImage(passenger.getPortraitSprite(),width,128,10);
+                }
+            }
             case TRANSPORT -> info.addPara("Stop the prison transport leaving "+home.getName()+" before it reaches another "+gov()+" world.",10);
             case PAYROLL -> info.addPara("The garrison's pay is being loaded at "+target.getName()+" and leaves for "+home.getName()+" within days. Stop the convoy before it lands.",10);
             case RELAY -> info.addPara("Play the Cell Leader's recording over the comm relay in the "+home.getStarSystem().getNameWithLowercaseType()+". Every patrol in the system will hear it too.",10);
             case CACHE -> info.addPara("Find the crates the movement hid at the edge of the "+home.getStarSystem().getNameWithLowercaseType()+" and bring them to the Cell Leader on "+home.getName()+".",10);
             case HUNTER -> info.addPara("Beat the captain the "+gov()+" hired to hunt rebel ships around "+home.getName()+". The contract runs for %s days.",10,Misc.getHighlightColor(),""+Quarry.HUNT_DAYS);
+            case FREIGHTER -> info.addPara("A supply freighter is loading at "+target.getName()+" and leaves for "+home.getName()+" within days. Stop it before it lands.",10);
+            case SHUTTLE -> {
+                addStandardMarketDesc("Steal the government shuttle "+target.getOnOrAt(),target,info,10);
+                info.addPara("Rush the pad with %s marines, or pay the ground crew %s.",10,Misc.getHighlightColor(),""+guards,Misc.getDGSCredits(bribe));
+            }
         }
     }
-    @Override public boolean addNextStepText(TooltipMakerAPI info,Color tc,float pad){if(isSucceeded()||isFailed())return false;
+    @Override public boolean addNextStepText(TooltipMakerAPI info,Color tc,float pad){
+        if(calledOff()){info.addPara(why(),tc,pad);return true;}
+        if(isSucceeded()||isFailed())return false;
         info.addPara(currentStage==Stage.RETURN?"Return to "+home.getName():switch(kind){
             case PRISON -> "Break the prisoners out "+target.getOnOrAt()+" "+target.getName();
             case ARMS -> "Bring "+crates+" "+goods()+" to "+home.getName();
@@ -405,12 +538,15 @@ public class CellJob extends HubMissionWithBarEvent {
             case PAYROLL -> "Stop the paymaster's convoy from "+target.getName()+" before it lands on "+home.getName();
             case RELAY -> "Play the recording over the comm relay near "+home.getName();
             case CACHE -> "Find the hidden crates near "+home.getName();
-            case HUNTER -> "Beat the hired hunter near "+home.getName();},tc,pad);
+            case HUNTER -> "Beat the hired hunter near "+home.getName();
+            case FREIGHTER -> "Stop the supply freighter from "+target.getName()+" before it lands on "+home.getName();
+            case SHUTTLE -> "Steal the shuttle "+target.getOnOrAt()+" "+target.getName();},tc,pad);
         return true;
     }
     @Override protected void updateInteractionDataImpl(){
         set("$upajob_danger",danger);
         set("$upajob_home",home.getName());
+        if(kind==Kind.SHUTTLE){set("$upajob_marines",""+guards);set("$upajob_price",Misc.getDGSCredits(bribe));}
     }
     @Override public Set<String> getIntelTags(SectorMapAPI map){Set<String> s=super.getIntelTags(map);s.add("Rebels");return s;}
 }

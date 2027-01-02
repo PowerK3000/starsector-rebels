@@ -23,6 +23,27 @@
       "STATIONS"
     ]
   },
+  "upa_anchorage": {
+    "defaultName": "Hidden Anchorage",
+    "defaultRadius": 40,
+    "customDescriptionId": "orbital_station_default",
+    "interactionImage": "graphics/illustrations/orbital.jpg",
+    "icon": "graphics/icons/station1.png",
+    "iconWidth": 24,
+    "iconHeight": 24,
+    "sprite": "graphics/stations/station_mining00.png",
+    "spriteWidth": 60,
+    "spriteHeight": 60,
+    "renderShadow": true,
+    "useLightColor": true,
+    "showInCampaign": true,
+    "showIconOnMap": true,
+    "showNameOnMap": true,
+    "tags": ["has_interaction_dialog","upa_anchorage"],
+    "layers": [
+      "STATIONS"
+    ]
+  },
   "reb_archive": {
     "defaultName": "Domain survey recorder",
     "defaultRadius": 19,

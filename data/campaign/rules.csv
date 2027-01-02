@@ -94,15 +94,15 @@ Call $market.upagov_ref updateData
 !$upagov_arrived","$upagov_arrived = true 0
 $market.upagov_caught = true
 Call $market.upagov_ref updateStage
-FireBest OpenInteractionDialog","The name on the door is new and the lock is very good. The person behind it has been expecting somebody for months. They ask for five minutes to feed the fish, and your officers give them two.
+FireBest OpenInteractionDialog","Your officers find the address. The person who answers has been expecting someone for months, and comes without a fight.
 
-They don't say a word until the shuttle lifts. Then they ask how things are on $upagov_home.",,
+They say nothing until the shuttle lifts. Then they ask how things are on $upagov_home.",,
 upaGovCourt,OpenInteractionDialog,"$market.upagov_court score:1000
 Call $market.upagov_ref updateData
 !$upagov_arrived","$upagov_arrived = true 0
 $market.upagov_landed = true
 Call $market.upagov_ref updateStage
-FireBest OpenInteractionDialog","Four officers meet the witness at the airlock and stand very close together all the way to the car. The witness asks if somebody is feeding the cat on $upagov_home.",,
+FireBest OpenInteractionDialog","Four officers meet the witness at the airlock and walk them straight to a waiting car. The witness thanks you on the way past.",,
 upaChairJob,PopulateOptions,"$upa_chair
 UPAWard jobOffer
 !UPAWard hubbed",,,5:upaJobOpen:Ask whether there is work,One job a month from each cell leader (upa.CellJob).
@@ -135,26 +135,89 @@ Call $market.upajob_ref updateData
 $upajob_addedRaidObjective = true 0
 FireBest OpenInteractionDialog",,,
 upaJobFreedRow,UPAJobFreed,Call $market.upajob_ref updateData,"$market.upajob_freed = true
-Call $market.upajob_ref updateStage","The cell doors open on people who had stopped expecting it. Some of them can't walk far. Your marines carry them.
+Call $market.upajob_ref updateStage","Your marines open the cells. Some of the prisoners can't walk far, so the marines carry them.
 
-One asks how things are going on $upajob_home. Nobody has told them anything for months.",,
+One asks what's happening on $upajob_home. They've had no news in months.",,
 upaJobRelayOpt,COB_AddOptions,"$tag:comm_relay
 $upajob_relay",,,1:upaJobPlay:Play the Cell Leader's recording,Loud and Clear (upa.CellJob).
 upaJobRelayPlay,DialogOptionSelected,$option == upaJobPlay,"$upajob_played = true
 Call $upajob_ref chase
-Call $upajob_ref updateStage","A voice you know comes out of every speaker in the system. It reads a list of names, slowly, and says where each of them was last seen. The port authority's channel asks who authorized this. Then the recording starts again.
+Call $upajob_ref updateStage","A voice you know comes out of every speaker in the system. It reads a list of names, slowly, and says where each of them was last seen. The port authority comes on to ask who authorized this. The recording starts over.
 
-It runs twice before somebody finds the switch. Your sensors officer clears their throat. A patrol is leaving orbit.",defaultLeave:Leave,
+It runs twice before it's cut off. Your sensors officer reports a patrol leaving orbit.",defaultLeave:Leave,
 upaJobCacheOpen,OpenInteractionDialog,"$upajob_cache score:1000
-Call $upajob_ref updateData",ShowDefaultVisual,"A dead freighter turns slowly at the edge of the sensor range, exactly where the Cell Leader said. Somebody has painted FOOD on the cargo hatch, and somebody else has painted over it.","upaJobCrates:Bring the crates aboard
+Call $upajob_ref updateData",ShowDefaultVisual,"A dead freighter turns slowly at the edge of the sensor range, exactly where the Cell Leader said. The word FOOD has been painted on the cargo hatch and then painted over.","upaJobCrates:Bring the crates aboard
 defaultLeave:Leave",
 upaJobCacheTake,DialogOptionSelected,$option == upaJobCrates,"$upajob_found = true
 Call $upajob_ref crates
-Call $upajob_ref updateStage","The rifles are packed in grease and old newspapers. The newspapers are from the last time somebody tried this.",defaultLeave:Leave,
+Call $upajob_ref updateStage","The rifles are packed in grease and newspapers from years back.",defaultLeave:Leave,
 upaJobHaven,OpenInteractionDialog,"$market.upajob_haven score:1000
 Call $market.upajob_ref updateData
 !$upajob_arrived","$upajob_arrived = true 0
 $market.upajob_landed = true
 Call $market.upajob_ref updateStage
-FireBest OpenInteractionDialog","Your passenger leaves with the first shift of dock workers, in borrowed overalls, and doesn't look back.",,
-upaWrathHail1,UPAWrathHail,,$entity.ignorePlayerCommRequests = true 1,"The officer on the screen has a list of dates and cargo weights, and reads you some of it. ""You help people who shoot at my soldiers. Heave to or don't, it's the same to me.""",cutCommLink:Cut the comm link,The government catches up with a captain who arms its rebels (upa.Wrath).
+FireBest OpenInteractionDialog","Your passenger leaves with the first shift of dock workers, in borrowed overalls. Nobody stops them at the gate.",,
+upaWrathHail1,UPAWrathHail,,$entity.ignorePlayerCommRequests = true 1,"The officer on the screen has a list of dates and cargo weights, and reads you some of it. ""You've been arming people who shoot at my soldiers. Heave to.""",cutCommLink:Cut the comm link,The government catches up with a captain who arms its rebels (upa.Wrath).
+upaDoubtCellTruth,PopulateOptions,"$upa_chair
+UPAWard doubtAsked CELL",,,"0:upaDoubtCellTruthOpt:""Working for them. I'll tell you what I saw.""",The question a side puts to somebody working both (upa.DoubleAgent).
+upaDoubtCellTruthTip,PopulateOptions,"$upa_chair
+UPAWard doubtAsked CELL","SetTooltip upaDoubtCellTruthOpt ""No cell work on this world for six months, and the Cell Leader thinks less of you.""",,,
+upaDoubtCellTruthDo,DialogOptionSelected,$option == upaDoubtCellTruthOpt,UPAWard doubtAnswer CELL truth,,,
+upaDoubtCellLie,PopulateOptions,"$upa_chair
+UPAWard doubtAsked CELL",,,"0:upaDoubtCellLieOpt:""In orbit. Loading.""",The question a side puts to somebody working both (upa.DoubleAgent).
+upaDoubtCellLieTip,PopulateOptions,"$upa_chair
+UPAWard doubtAsked CELL","SetTooltip upaDoubtCellLieOpt ""They may let it go once. A second lie and both sides are finished with you.""",,,
+upaDoubtCellLieDo,DialogOptionSelected,$option == upaDoubtCellLieOpt,UPAWard doubtAnswer CELL lie,,,
+upaDoubtGovTruth,PopulateOptions,"$upa_commissioner
+UPAWard doubtAsked GOV",,,"0:upaDoubtGovTruthOpt:""The rebels hired me. I'll tell you what for.""",The question a side puts to somebody working both (upa.DoubleAgent).
+upaDoubtGovTruthTip,PopulateOptions,"$upa_commissioner
+UPAWard doubtAsked GOV","SetTooltip upaDoubtGovTruthOpt ""No government work here for six months, and you lose some standing with them.""",,,
+upaDoubtGovTruthDo,DialogOptionSelected,$option == upaDoubtGovTruthOpt,UPAWard doubtAnswer GOV truth,,,
+upaDoubtGovLie,PopulateOptions,"$upa_commissioner
+UPAWard doubtAsked GOV",,,"0:upaDoubtGovLieOpt:""Routine cargo run.""",The question a side puts to somebody working both (upa.DoubleAgent).
+upaDoubtGovLieTip,PopulateOptions,"$upa_commissioner
+UPAWard doubtAsked GOV","SetTooltip upaDoubtGovLieOpt ""They may let it go once. A second lie and both sides are finished with you.""",,,
+upaDoubtGovLieDo,DialogOptionSelected,$option == upaDoubtGovLieOpt,UPAWard doubtAnswer GOV lie,,,
+upaWarCell,PopulateOptions,"$upa_chair
+UPAWar offered cell",,,"7:upaWarCellOpen:""About what's happening here.""","Peace talks, the anchorage and the victors' quarrel (upa.WarTalk)."
+upaWarOffice,PopulateOptions,"Nex_IsBaseOfficial admin
+UPAWar offered office",,,"upaWarOfficeOpen:""About the trouble here.""",The same for the world's administrator.
+upaWarCellMenu,DialogOptionSelected,$option == upaWarCellOpen,UPAWar menu cell,,,
+upaWarOfficeMenu,DialogOptionSelected,$option == upaWarOfficeOpen,UPAWar menu office,,,
+upaWarPick,DialogOptionSelected,UPAWar picked,UPAWar act,,,Any upaWar: option from UPAWar menu.
+upaAnchorOpen,OpenInteractionDialog,$tag:upa_anchorage score:1000,UPAWar anchorage,,,The rebels' hidden anchorage (upa.Anchorage).
+upaAnchorPick,DialogOptionSelected,UPAWar anchorPicked,UPAWar anchorAct,,,Any upaAnchor: option from UPAWar anchorage.
+upaJobYesFreeRow,DialogOptionSelected,$option == upaJobYesFree,UPAWard jobYesFree,,,A passage taken for nothing (upa.Known).
+upaKnownGreeting,PickGreeting,$upa_known score:1000,"ShowPersonVisual
+UPAWard knownGreet
+FireAll PopulateOptions",,,"Somebody the player smuggled out, now leading a nation (upa.Known)."
+upaJobShuttleOpen,OpenInteractionDialog,"$market.upajob_shuttle score:1000
+Call $market.upajob_ref updateData
+!$upajob_shuttle_seen","$upajob_shuttle_seen = true 0
+ShowDefaultVisual
+Call $market.upajob_ref shuttleCheck","The shuttle is where the Cell Leader said it would be, at the far end of the pad. A guard post covers it, and the ground crew keeps looking over at your people.","1:upaShuttleMarines:Rush the pad with $upajob_marines marines
+2:upaShuttlePay:Pay the ground crew $upajob_price
+3:upaShuttleLater:Not today",The Shuttle (upa.CellJob).
+upaJobShuttleMarines,DialogOptionSelected,$option == upaShuttleMarines,"Call $market.upajob_ref shuttleMarines
+Call $market.upajob_ref updateStage
+FireBest OpenInteractionDialog",Your marines go over the fence while the guards are changing. The shuttle lifts with the ramp still down.,,
+upaJobShuttlePay,DialogOptionSelected,$option == upaShuttlePay,"Call $market.upajob_ref shuttlePay
+Call $market.upajob_ref updateStage
+FireBest OpenInteractionDialog","The crew chief counts it twice, then takes everybody off to lunch. Your pilot walks up and gets in.",,
+upaJobShuttleLater,DialogOptionSelected,$option == upaShuttleLater,FireBest OpenInteractionDialog,,,
+upaOutpostOption,PopulateOptions,$market.nex_playerOutpost != null,,,24:upaOutpostMenu:Use the outpost for something else,A player outpost (Nexerelin) can supply rebels or rent berths to pirates.
+upaOutpostOpen,DialogOptionSelected,$option == upaOutpostMenu,UPAOutpost menu,,,
+upaOutpostPick,DialogOptionSelected,UPAOutpost picked,UPAOutpost act,,,
+upaAllyRefusedForm,DialogOptionSelected,"$option == exerelinFormAlliance
+UPAAlly form",FireAll ExerelinMarketSpecialInitialize,They are not ready to stand with you.,,
+upaAllyRefusedInvite,DialogOptionSelected,"$option == exerelinInviteToAlliance
+UPAAlly invite",FireAll ExerelinMarketSpecialInitialize,They are not ready to stand with you.,,
+upaAllyRefusedJoin,DialogOptionSelected,"$option == exerelinJoinAlliance
+UPAAlly join",FireAll ExerelinMarketSpecialInitialize,They are not ready to stand with you.,,
+upaAllyRefusedMerge,DialogOptionSelected,"$option == exerelinMergeAlliance
+UPAAlly merge",FireAll ExerelinMarketSpecialInitialize,They are not ready to stand with you.,,
+upaAllyRefusedMergeReverse,DialogOptionSelected,"$option == exerelinMergeAllianceReverse
+UPAAlly merge",FireAll ExerelinMarketSpecialInitialize,They are not ready to stand with you.,,
+upaChairRelief,PopulateOptions,"$upa_chair
+UPAWard relief","SetTooltip upaReliefContact ""For the people here, not the network. It uses this month's one delivery.""",,3:upaReliefContact:Give food or supplies to civilians,"Relief from the rebel side (upa.Shipments). No Control, no standing cost."
+upaReliefOpen,DialogOptionSelected,$option == upaReliefContact,UPAWard reliefList,,,

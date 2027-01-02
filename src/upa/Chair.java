@@ -54,6 +54,7 @@ public final class Chair {
     static void sync(MarketAPI m){
         if(m==null)return;
         Commissioner.sync(m);
+        Known.sync(m);
         try{
             List<PersonAPI> found=find(m);
             ContactIntel card=card(m);

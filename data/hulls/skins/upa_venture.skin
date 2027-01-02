@@ -1,0 +1,22 @@
+{
+ "baseHullId": "venture",
+ "skinHullId": "upa_venture",
+ "hullName": "Venture (R)",
+ "hullDesignation": "Cruiser",
+ "descriptionId": "venture",
+ "descriptionPrefix": "An old mining cruiser stripped of its survey gear. It is the biggest ship many rebel cells will ever own. The engines have been patched too many times.",
+ "tags": [
+  "upa_rebel",
+  "no_bp_drop"
+ ],
+ "tech": "Rebel",
+ "baseValueMult": 0.65,
+ "spriteName": "graphics/ships/venture/venture.png",
+ "removeBuiltInMods": [
+  "surveying_equipment"
+ ],
+ "builtInMods": [
+  "blast_doors",
+  "degraded_engines"
+ ]
+}

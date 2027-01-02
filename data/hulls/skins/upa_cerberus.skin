@@ -1,0 +1,18 @@
+{
+ "baseHullId": "cerberus",
+ "skinHullId": "upa_cerberus",
+ "hullName": "Cerberus (R)",
+ "descriptionId": "cerberus",
+ "descriptionPrefix": "This freighter carries armor plate cut from wrecks. It takes a beating. The added weight makes it slow to turn, and the old power grid struggles to keep up.",
+ "tags": [
+  "upa_rebel",
+  "no_bp_drop"
+ ],
+ "tech": "Rebel",
+ "baseValueMult": 0.65,
+ "spriteName": "graphics/ships/cerberus/cerberus_base.png",
+ "builtInMods": [
+  "heavyarmor",
+  "faulty_grid"
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "baseHullId": "buffalo",
+ "skinHullId": "upa_buffalo",
+ "hullName": "Buffalo (R)",
+ "hullDesignation": "Destroyer",
+ "descriptionId": "buffalo",
+ "descriptionPrefix": "A civilian hauler pressed into service. Blast doors protect the crew and the weapon mount takes ballistic guns. It uses a lot of supplies and needs frequent repairs.",
+ "tags": [
+  "upa_rebel",
+  "no_bp_drop"
+ ],
+ "tech": "Rebel",
+ "baseValueMult": 0.6,
+ "spriteName": "graphics/ships/buffalo/buffalo_base.png",
+ "weaponSlotChanges": {
+  "WS 001": {
+   "type": "BALLISTIC"
+  }
+ },
+ "builtInMods": [
+  "blast_doors",
+  "increased_maintenance"
+ ]
+}

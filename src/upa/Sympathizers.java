@@ -48,6 +48,7 @@ public class Sympathizers extends BaseMarketConditionPlugin {
     t.addPara(Bars.LOYALTY_HELP,4);
     if(v.war)t.addPara("Civil war reduces stability by 2. "+v.cause+" is fighting the government.",4);
     else if(Politics.fin(v.support)>=Politics.UNREST)t.addPara(Bars.unrestWarning(),4);
+    if(Contact.offered(market))t.addPara("To start a cell here, meet someone in the bar, or order an agent to Establish Local Presence.",4);
     if(v.truce>0)t.addPara("Recovery lasts another "+Words.count(v.truce,"month","months")+". New uprisings are suspended and damage recedes.",4);
     if(v.repression()>0)t.addPara("Security operations here make underground organizers easier to find.",4);
     if(v.grievance!=null)t.addPara(v.grievance,4);

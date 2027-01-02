@@ -5,6 +5,9 @@ import com.fs.starfarer.api.campaign.*;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.listeners.FleetEventListener;
+import com.fs.starfarer.api.impl.campaign.fleets.FleetFactoryV3;
+import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
+import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.util.Misc;
 import java.util.Random;
@@ -15,7 +18,7 @@ import static upa.Rebels.*;
  * Names of fields are in saves, so they are permanent.
  */
 public final class Quarry implements FleetEventListener,Script {
-    enum Kind{SUPPLIER,PAYROLL,HUNTER}
+    enum Kind{SUPPLIER,PAYROLL,HUNTER,FREIGHTER}
     static final int HUNT_DAYS=75;
     private CampaignFleetAPI fleet;
     private float strength;
@@ -28,7 +31,8 @@ public final class Quarry implements FleetEventListener,Script {
         CampaignFleetAPI f=switch(kind){
             case SUPPLIER -> Packs.rebels(home,fp*.8f,"Arms Smugglers",r);
             case PAYROLL -> Packs.hunters(home,fp,"Paymaster's Convoy");
-            case HUNTER -> Packs.company(home,fp*1.3f,true);};
+            case HUNTER -> Packs.company(home,fp*1.3f,true);
+            case FREIGHTER -> freighter(home,fp);};
         if(f==null)return null;
         Quarry q=new Quarry();q.fleet=f;q.strength=f.getFleetPoints();
         f.addEventListener(q);
@@ -43,11 +47,22 @@ public final class Quarry implements FleetEventListener,Script {
         }
         f.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_MAKE_NON_AGGRESSIVE,true);
         if(kind==Kind.SUPPLIER)f.getCargo().addCommodity(SmallArms.ID,10+5*home.getSize());
+        if(kind==Kind.FREIGHTER)f.getCargo().addSupplies(20*home.getSize());
         Packs.place(f,start,60,r);
         f.addAssignment(FleetAssignment.ORBIT_PASSIVE,start,4+r.nextInt(3),"loading at "+from.getName());
-        f.addAssignment(FleetAssignment.GO_TO_LOCATION,there,120,(kind==Kind.SUPPLIER?"smuggling arms to ":"taking the garrison's pay to ")+home.getName());
+        f.addAssignment(FleetAssignment.GO_TO_LOCATION,there,120,switch(kind){case SUPPLIER -> "smuggling arms to ";case FREIGHTER -> "carrying supplies to ";default -> "taking the garrison's pay to ";}+home.getName());
         f.addAssignment(FleetAssignment.ORBIT_PASSIVE,there,1,"unloading at "+home.getName(),q);
         f.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN,there,30,"unloading at "+home.getName());
+        return f;
+    }
+    /** The ruler's own freighter with a light escort. Null when nothing could be put together. */
+    private static CampaignFleetAPI freighter(MarketAPI home,float fp){
+        Packs.hostile(home.getFactionId());
+        FleetParamsV3 params=new FleetParamsV3(null,home.getLocationInHyperspace(),home.getFactionId(),null,FleetTypes.TRADE,fp*.6f,fp*.6f,0,0,0,0,0);
+        params.ignoreMarketFleetSizeMult=true;
+        CampaignFleetAPI f=FleetFactoryV3.createFleet(params);
+        if(f==null||f.isEmpty())return null;
+        f.setName("Supply Freighter");
         return f;
     }
     private void end(Boolean beaten){

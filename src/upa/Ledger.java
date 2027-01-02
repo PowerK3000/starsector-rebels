@@ -83,10 +83,10 @@ final class Ledger {
         u.rifles-=n;
         if(n>0)post(u,"r-",n,"-"+Words.count(n,"crate","crates")+" of small arms",Use.MOBILIZATION.name(),"Handed out to recruits");
     }
-    /** Gunmen who joined the cell, and are Insurgents from now on. */
+    /** Gunmen who joined the cell. They train for a month or two before they are Insurgents (Personnel.train). */
     static int hire(Underground u,int n,float experience,Source from,String memo){
-        n=u.personnel.enlistInsurgents(n,experience);
-        if(n>0)post(u,"p+"+from,n,"+"+n+" Insurgents",from.name(),memo);
+        n=u.personnel.enlistGunmen(n,experience);
+        if(n>0)post(u,"p+"+from,n,"+"+n+" Gunmen",from.name(),memo);
         return n;
     }
     /** Kits lost in a raid or seized by one. Never more than the store holds. */

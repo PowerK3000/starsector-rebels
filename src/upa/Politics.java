@@ -26,6 +26,8 @@ public final class Politics {
     /** Key of the network that lost those sites. Another network on the same world still faces the ordinary purge. */
     String defeatedNetwork;
     boolean war, free, reform, joined, network;
+    /** This war has had its deterioration report (upa.RuinWarning). */
+    boolean ruinWarned;
     /**
      * Retired by unified Support (schema 2). Kept only so XStream can still read saves written before it; migrate()
      * folds them into support and zeroes them. Never rename or remove: the field names are the save format.
@@ -94,21 +96,24 @@ public final class Politics {
         return (int)Math.max(0,Math.min(Math.min(Math.floor(net),Math.floor(onMarket)),bound));
     }
     /**
-     * Adds trade-aid points and, once they reach TRADE_AID and this month's intervention slot is free, spends them on
+     * Adds trade-aid points and, once they reach a counting load for this size of world and this month's intervention slot is free, spends them on
      * one opposition shipment. Returns the value applied, or 0 when the points are only banked. The bank survives a
      * used slot or a truce and waits for the next sale, so goods already handed over are never written off.
      * When the shipment cannot apply, the bank keeps every point; a corrupt (non-finite or negative) bank restarts
      * from 0.
      */
-    float addTradeAid(float points){
+    float addTradeAid(float points,int size){
         if(!Float.isFinite(points)||points<=0)return 0;
         tradeAid=Math.max(0,fin(tradeAid))+points;
-        if(tradeAid<TRADE_AID||intervention==month+1||truce>0)return 0;
-        float value=tradeAid;
-        if(!shipment(1,value))return 0;
+        if(tradeAid<tradeFloor(size)||intervention==month+1||truce>0)return 0;
+        float value=tradeAid, part=Math.min(1,value/(FULL_VALUE*SpaceRules.loadScale(size)));
+        if(!shipment(1,value,SpaceRules.delivery(size)*part,part))return 0;
         tradeAid=0;
         return value;
     }
+    /** What a full load of marines is worth on a size 3 world, in the same value units. */
+    static final float FULL_VALUE=10;
+    static float tradeFloor(int size){return TRADE_AID*SpaceRules.loadScale(size);}
     /**
      * Support thresholds. The numbers are the old total() bands, so sector-level pacing keeps its calibration. The
      * Support 40% coalition band is retired: the common front is now a story event on the Control bar (Bars.COALITION).
@@ -145,18 +150,26 @@ public final class Politics {
         schema=SCHEMA;
         return true;
     }
-    boolean shipment(int side,float value){
-        if(value<=0||!Float.isFinite(value)||side < -1||side>1)return false;
+    /** Damage a full relief delivery takes off. */
+    static final float RELIEF=4.5f;
+    /**
+     * One delivery. value: what the goods are worth; push: the Control they move in a war; part: how much of a full load
+     * for this world they are, which scales everything else a delivery does.
+     */
+    boolean shipment(int side,float value,float push,float part){
+        if(value<=0||!Float.isFinite(value)||side < -1||side>1||!(push>=0)||!(part>0))return false;
         float old=control,ruin=damage;
-        if(!intervene(side))return false;
+        part=Math.min(1,part);
+        if(!intervene(side,part))return false;
         if(war){
-            control=cap(old+side*Math.min(13,value));
-            damage=side==0?cap(ruin-value*1.5f):ruin;
+            control=cap(old+side*push);
+            damage=side==0?cap(ruin-RELIEF*part):ruin;
         }
         if(side<0)guardAid=Math.min(500,guardAid+Math.round(4*value));
         return true;
     }
-    boolean intervene(int side){
+    boolean intervene(int side){return intervene(side,1);}
+    boolean intervene(int side,float part){
         if(intervention==month+1||truce>0)return false;
         intervention=month+1;vote=side;
         rapport=Math.max(-50,Math.min(50,rapport+(side==0?3:side*8)));
@@ -164,12 +177,14 @@ public final class Politics {
         if(war){control=cap(control+side*13);damage=cap(damage+(side==0?-15:3));}
         // Outside a war aid moves the one shared crowd, never a wing: relief calms it, garrison aid suppresses it,
         // opposition aid recruits into it. Every council on the world draws on the same number.
-        else if(side==0){strain=Math.max(0,strain-3);support=cap(support*.9f);}
-        else if(side<0)support=cap(support*.8f);
-        else support=cap(support+8);
+        else if(side==0){strain=Math.max(0,strain-Math.round(3*part));support=cap(support*(1-.1f*part));}
+        else if(side<0)support=cap(support*(1-.2f*part));
+        else support=cap(support+8*part);
         return true;
     }
     String ally,leader,portrait,cause,reserve,victor;
+    /** Who led the winners of the last war. Kept when the movement stands down and leader is cleared. */
+    String champion;
     float security;
     boolean defected;
     int part(int i){
@@ -193,7 +208,7 @@ public final class Politics {
     }
     /** A new war on this record. Every start goes through here: a new epoch is what lets its settlement have an aftermath. */
     void open(float balance){
-        war=true;fought=false;finalWarningTurn=0;undergroundDefeat=false;defeatedNetwork=null;epoch++;fund=0;expedition=reinforced=false;recognized=null;age=0;losses=0;slump=0;
+        war=true;fought=false;champion=null;finalWarningTurn=0;undergroundDefeat=false;defeatedNetwork=null;epoch++;fund=0;expedition=reinforced=false;recognized=null;age=0;losses=0;slump=0;
         coalition=false;control=cap(balance);damage=0;truce=0;
         result="";response="Civil war";hot=0;
     }

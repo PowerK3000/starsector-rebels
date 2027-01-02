@@ -68,11 +68,11 @@ final class Fronts extends BaseCampaignEventListener {
     if(marines+crates+supplies+rifles==0)return;
 
     float points=marines*RebellionIntel.VALUE_MARINES+crates*RebellionIntel.VALUE_WEAPONS+(supplies+rifles)*RebellionIntel.VALUE_SUPPLIES;
-    float applied=v.addTradeAid(points);
+    float applied=v.addTradeAid(points,m.getSize());
     if(applied>0)Wrath.market(m);
     String goods=goods(marines,crates,supplies,rifles);
     if(applied>0&&v.war)Dispatch.publish(v,"Black-market arms reached the rebels");
-    say(goods,points,applied,v);
+    say(goods,points,applied,v,m.getSize());
  }
  /**
   * The council a black-market sale supplies, or null when none may. The player's own council never takes a sale:
@@ -101,13 +101,13 @@ final class Fronts extends BaseCampaignEventListener {
     return String.join(", ",parts);
  }
  /** One small line in the trade dialog, styled like Nex's own "Modified ... strength" line. */
- private static void say(String goods,float points,float applied,Politics v){
+ private static void say(String goods,float points,float applied,Politics v,int size){
     InteractionDialogAPI dialog=sector().getCampaignUI().getCurrentInteractionDialog();
     if(dialog==null||dialog.getTextPanel()==null)return;
     String pts=String.format("%.1f",points);
     String tail=applied>0?"the rebels act on it this month."
         :v.intervention==v.month+1?String.format("%.1f banked until next month.",v.tradeAid)
-        :String.format("%.1f of %.0f banked.",v.tradeAid,Politics.TRADE_AID);
+        :String.format("%.1f of %.0f banked.",v.tradeAid,Politics.tradeFloor(size));
     dialog.getTextPanel().setFontSmallInsignia();
     LabelAPI label=dialog.getTextPanel().addPara("The underground took "+goods+" off the black market: rebel aid +"+pts+"; "+tail);
     label.setHighlight(goods,pts);

@@ -31,6 +31,10 @@ final class AirShow {
     }
     private static final class Map_ extends MarketMapDrawer {
         final LocalBattle battle;
+        @Override public void init(){
+            super.init();
+            ((Panel)panelPlugin).marks=GroundMarks.add(battle,panel);
+        }
         Map_(LocalBattle battle,CustomPanelAPI outer,float width){
             super(battle,outer,width);this.battle=battle;
             // The parent builds its own panel first; nothing has been put in it yet, so ours simply takes its place.
@@ -46,6 +50,7 @@ final class AirShow {
         final LocalBattle battle;
         PositionAPI at;
         AirShow show;
+        GroundMarks marks;
         boolean broken, started;
         Panel(MarketMapDrawer map,LocalBattle battle){super(map);this.battle=battle;}
         @Override public void positionChanged(PositionAPI p){super.positionChanged(p);at=p;}
@@ -61,6 +66,7 @@ final class AirShow {
         }
         @Override public void render(float alpha){
             super.render(alpha);
+            if(marks!=null)marks.render(at,alpha);
             if(broken||show==null||!started||at==null)return;
             GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
             try{show.draw(at.getX(),at.getY(),alpha);}

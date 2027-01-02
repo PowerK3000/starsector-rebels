@@ -1,0 +1,27 @@
+{
+ "displayName": "Standard",
+ "fluxCapacitors": 4,
+ "fluxVents": 6,
+ "goalVariant": true,
+ "hullId": "upa_hound",
+ "hullMods": [],
+ "permaMods": [],
+ "sMods": [],
+ "variantId": "upa_hound_Standard",
+ "weaponGroups": [
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 001": "arbalest"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 002": "lightmg"
+   }
+  }
+ ]
+}

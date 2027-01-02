@@ -1,0 +1,18 @@
+{
+ "baseHullId": "mule",
+ "skinHullId": "upa_mule",
+ "hullName": "Mule (R)",
+ "descriptionId": "mule",
+ "descriptionPrefix": "Smugglers and farmers have flown Mules for generations. Rebels bolt on thick armor and use them to hold the line. The drive was never built for the load.",
+ "tags": [
+  "upa_rebel",
+  "no_bp_drop"
+ ],
+ "tech": "Rebel",
+ "baseValueMult": 0.65,
+ "spriteName": "graphics/ships/mule/mule_base.png",
+ "builtInMods": [
+  "heavyarmor",
+  "degraded_engines"
+ ]
+}

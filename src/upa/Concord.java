@@ -77,6 +77,7 @@ public final class Concord extends RebellionCreator {
             data().wars++;
             Council.organize(m,v);
             Mobilization.start(m,v);
+            Chronicle.begin(m,v);
             data().note(m.getName()+" - the ongoing uprising joined the local civil war.");
         }
         v.nativeSide=null;

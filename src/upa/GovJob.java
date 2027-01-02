@@ -17,7 +17,8 @@ import static upa.Rebels.*;
 
 /**
  * Work from the government of a restless world: the other half of {@link CellJob}, on the same mission system. One job a
- * month from the world's {@link Commissioner}, never where the player keeps a cell. What it earns the government is the reverse of
+ * month from the world's {@link Commissioner}; where the player keeps a cell too, {@link DoubleAgent} decides who has
+ * noticed. What it earns the government is the reverse of
  * what a cell's job earns the movement. The class, field and constant names are in saves, so they are permanent.
  */
 public class GovJob extends HubMissionWithBarEvent {
@@ -40,6 +41,16 @@ public class GovJob extends HubMissionWithBarEvent {
     Boolean arrived;
     /** The district was shut rather than searched. */
     boolean shut;
+    /** Why the job was called off, kept from the moment it was. Null otherwise, and on jobs saved before this. */
+    String offWhy;
+    /** Who held the target when the job was drawn up. Null on jobs without one, and on jobs saved before this. */
+    String targetOwner;
+
+    /** The other world this job still needs is lost by no act of the player. A caught ringleader needs it no longer. */
+    boolean targetLost(){
+        boolean needs=switch(kind){case SUPPLIER,RINGLEADER,WITNESS,ESCORT -> true;default -> false;};
+        return needs&&currentStage==Stage.WORK&&arrived==null&&Lost.lost(target,targetOwner);
+    }
 
     /** A class of its own and never a lambda, like CellJob.Check. arrived null: waits for the government that hired you to be gone. */
     static final class Check implements ConditionChecker {
@@ -49,9 +60,7 @@ public class GovJob extends HubMissionWithBarEvent {
         @Override public boolean conditionsMet(){
             if(arrived!=null)return arrived.equals(job.arrived);
             Politics v=job.home==null||data()==null?null:data().worlds.get(job.home.getId());
-            return v==null||!job.home.isInEconomy()||!v.owner.equals(job.home.getFactionId())||!v.owner.equals(job.ruler)
-                // Once a cell there answers to you, the police would be looking for you.
-                ||Underground.player(job.home)!=null;
+            return v==null||!job.home.isInEconomy()||!v.owner.equals(job.home.getFactionId())||!v.owner.equals(job.ruler)||job.targetLost();
         }
     }
     String ruler;
@@ -67,8 +76,8 @@ public class GovJob extends HubMissionWithBarEvent {
     public static boolean offered(MarketAPI m){
         if(m==null||data()==null||!p.on("missions")||!target(m)||m.getFaction().isPlayerFaction())return false;
         Politics v=data().worlds.get(m.getId());
-        return v!=null&&v.truce<=0&&v.owner.equals(m.getFactionId())&&(v.war||!Underground.at(m).isEmpty())&&Underground.player(m)==null
-            &&active(m)==null&&CellJob.active(m)==null&&(!mem(m).contains(LAST)||mem(m).getInt(LAST)!=data().turn);
+        return v!=null&&v.truce<=0&&v.owner.equals(m.getFactionId())&&(v.war||!Underground.at(m).isEmpty())&&!DoubleAgent.blockedAt(m,"GOV")
+            &&active(m)==null&&(!mem(m).contains(LAST)||mem(m).getInt(LAST)!=data().turn);
     }
     public static List<JobSheet.Offer> offers(MarketAPI m,PersonAPI official){
         withdraw();
@@ -106,6 +115,7 @@ public class GovJob extends HubMissionWithBarEvent {
         GovJob j=offer;offer=null;
         if(j==null)return;
         mem(j.home).set(LAST,data().turn);
+        DoubleAgent.tookGovernmentWork(j.home);
         j.accept(dialog,memory);
     }
 
@@ -129,9 +139,9 @@ public class GovJob extends HubMissionWithBarEvent {
         if(j.kind!=Kind.SEARCH)return List.of();
         int n=cargo.getMarines();
         return List.of(new Finish("SEARCH","Search for the safe house with "+j.marines+" marines",n<j.marines?"You have "+n+" marines.":null,
-                "Some of them may not come back. Nobody else will notice."),
+                "Some of your marines may be lost."),
             new Finish("SHUT","Have the district shut and every door opened",null,
-                "No marines needed, for "+Math.round(100*SHUT_PAY)+"% of the pay. "+Bars.LOYALTY+" on "+m.getName()+" falls by "+Math.round(RESENTED)+"%, and it won't be forgotten who suggested it."));
+                "No marines needed, for "+Math.round(100*SHUT_PAY)+"% of the pay. "+Bars.LOYALTY+" on "+m.getName()+" falls by "+Math.round(RESENTED)+"%, and people there will remember that you did it."));
     }
     public static void finish(MarketAPI m,PersonAPI official,String id,InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
         GovJob j=active(m);
@@ -224,6 +234,7 @@ public class GovJob extends HubMissionWithBarEvent {
                 connectWithCustomCondition(Stage.WORK,Stage.FAILED,new Check(this,false));
             }
         }
+        targetOwner=target==null?null:target.getFactionId();
         setStartingStage(Stage.WORK);
         setSuccessStage(Stage.DONE);
         addFailureStages(Stage.FAILED);
@@ -290,13 +301,16 @@ public class GovJob extends HubMissionWithBarEvent {
             for(MarketAPI m:markets()){
                 if(!mem(m).contains(PLANTED)||mem(m).getInt(PLANTED)>data().turn)continue;
                 mem(m).unset(PLANTED);
-                if(Underground.player(m)!=null||Underground.at(m).isEmpty())continue;
+                if(Underground.at(m).isEmpty())continue;
                 Underground.raid(m,"informer");
+                // Raids pass over the player's own council, so an informer planted beside it is dealt with here.
+                DoubleAgent.exposeCell(m,"informer");
                 Politics v=record(m);
-                if(v.war)v.control=Politics.cap(v.control-SpaceRules.JOB_CONTROL);else add(m,-SpaceRules.JOB_SUPPORT);
+                if(v.war)v.control=Politics.cap(v.control-SpaceRules.job(m.getSize()));else add(m,-SpaceRules.JOB_SUPPORT);
                 Dispatch.event(v,"Informer reports in",m.getName()+" - The police went to one address and found what they were looking for.");
             }
         }catch(RuntimeException ex){Global.getLogger(GovJob.class).error("Rebels: could not settle the informers",ex);}
+        DoubleAgent.month();
     }
     /** From the transport, whichever way it ended. */
     static void transport(String world,boolean taken){
@@ -322,18 +336,45 @@ public class GovJob extends HubMissionWithBarEvent {
         Politics v=data().worlds.get(home.getId());
         if(v==null||!v.owner.equals(home.getFactionId()))return;
         if(kind==Kind.SEARCH)Underground.raid(home,"search");
+        // A safe house found on this world may well be one of the player's own.
+        DoubleAgent.governmentServed(home,kind==Kind.SEARCH);
         // The informer's part comes a month later; relief works on the people and never on the front.
         if(kind==Kind.PLANT)return;
         if(kind==Kind.RELIEF){add(home,-RELIEF_SUPPORT);Dispatch.event(v,"Relief handed out",home.getName()+" - Food and medicine were given out in the main square, under the flag.");return;}
+        // The transport's arrival already moved Control by the passage's own amount; the job makes it up or down to a job's worth.
+        if(v.war&&kind==Kind.ESCORT)v.control=Politics.cap(v.control-SpaceRules.transportMore(home.getSize(),false));
         if(v.war&&kind!=Kind.ESCORT){
-            v.control=Politics.cap(v.control-SpaceRules.JOB_CONTROL);
+            v.control=Politics.cap(v.control-SpaceRules.job(home.getSize()));
             Dispatch.event(v,switch(kind){case SEARCH -> "Safe house found";case SUPPLIER -> "Arms shipment stopped";case RINGLEADER -> "Ringleader brought back";default -> "Witness off the planet";},
-                home.getName()+" - "+switch(kind){case SEARCH -> shut?"The police shut a whole district to find one house. They found it.":"The police had the right address for once.";
+                home.getName()+" - "+switch(kind){case SEARCH -> shut?"The police shut a whole district to find one house. They found it.":"The police found the safe house.";
                     case SUPPLIER -> "The ship bringing the rebels their guns never landed.";
                     case RINGLEADER -> "A Cell Leader found under another name on "+target.getName()+" is back, in custody.";default -> "Someone who knows names has reached "+target.getName()+" alive.";});
         }else if(!v.war)add(home,-SpaceRules.JOB_SUPPORT);
         // Loyalty is what Support leaves, so it is lost by adding to the other side.
         if(shut)add(home,RESENTED);
+    }
+
+    // ---- Called off: nobody's fault, so it must not read as a failure ----
+    @Override public void setCurrentStage(Object next,InteractionDialogAPI dialog,Map<String,MemoryAPI> memory){
+        if(next==Stage.OFF&&offWhy==null)offWhy=reasonOff();
+        super.setCurrentStage(next,dialog,memory);
+    }
+    private String reasonOff(){
+        try{
+            boolean gone=home==null||!home.isInEconomy();
+            boolean turned=!gone&&ruler!=null&&!ruler.equals(home.getFactionId());
+            if(!gone&&!turned&&targetLost())return CalledOff.target(target==null?"the target world":target.getName(),Lost.gone(target));
+            return CalledOff.government(kind,home==null?"the port":home.getName(),gone,turned);
+        }catch(RuntimeException ex){
+            Global.getLogger(GovJob.class).error("Rebels: could not tell why a job was called off",ex);
+            return CalledOff.UNKNOWN;
+        }
+    }
+    private boolean calledOff(){return currentStage==Stage.OFF;}
+    private String why(){return offWhy==null?CalledOff.UNKNOWN:offWhy;}
+    @Override public String getPostfixForState(){return calledOff()?CalledOff.TITLE:super.getPostfixForState();}
+    @Override public void addDescriptionForCurrentStage(TooltipMakerAPI info,float width,float height){
+        if(calledOff())info.addPara(why(),10);else super.addDescriptionForCurrentStage(info,width,height);
     }
 
     // ---- What the player reads ----
@@ -362,7 +403,11 @@ public class GovJob extends HubMissionWithBarEvent {
             case ESCORT -> info.addPara("Rebels will be waiting for the prison transport leaving "+home.getName()+". See that it reaches "+target.getName()+".",10);
         }
     }
-    @Override public boolean addNextStepText(TooltipMakerAPI info,Color tc,float pad){if(isSucceeded()||isFailed())return false;info.addPara(task(),tc,pad);return true;}
+    @Override public boolean addNextStepText(TooltipMakerAPI info,Color tc,float pad){
+        if(calledOff()){info.addPara(why(),tc,pad);return true;}
+        if(isSucceeded()||isFailed())return false;
+        info.addPara(task(),tc,pad);return true;
+    }
     @Override protected void updateInteractionDataImpl(){set("$upagov_home",home.getName());}
     @Override public Set<String> getIntelTags(SectorMapAPI map){Set<String> s=super.getIntelTags(map);s.add("Rebels");return s;}
 }

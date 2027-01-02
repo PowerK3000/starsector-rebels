@@ -1,0 +1,20 @@
+{
+ "baseHullId": "enforcer",
+ "skinHullId": "upa_enforcer",
+ "hullName": "Enforcer (R)",
+ "hullDesignation": "Destroyer",
+ "descriptionId": "enforcer",
+ "descriptionPrefix": "A retired fleet Enforcer sold off for parts and put back together. It is very tough to destroy, but the wiring is poor and the upkeep is high.",
+ "tags": [
+  "upa_rebel",
+  "no_bp_drop"
+ ],
+ "tech": "Rebel",
+ "baseValueMult": 0.6,
+ "spriteName": "graphics/ships/enforcer/enforcer_base.png",
+ "builtInMods": [
+  "reinforcedhull",
+  "faulty_grid",
+  "increased_maintenance"
+ ]
+}

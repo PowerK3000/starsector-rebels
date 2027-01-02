@@ -95,8 +95,9 @@ public class FormerRulersConcern extends DiplomacyConcern {
         if(pact.getFaction()!=null)members.add(pact.getFaction().getId());
         members.remove(ai.getFactionId());
         if(members.contains(ruler))return false;
-        // Freed nations found their own alliance, under its own name, when that feature is on.
-        if(pact.getAlliance()==null&&p.on("alliance")&&members.stream().allMatch(Nations::isSlot))return false;
+        // Free nations may make a pact among themselves, but only when they are inclined to each other (Alliance).
+        if(p.on("alliance")&&members.stream().allMatch(Nations::isSlot)
+            &&!members.stream().allMatch(id->upa.Alliance.inclined(ai.getFactionId(),id)))return false;
         return members.stream().anyMatch(this::fears);
     }
     /** When no pact is possible the coalition action falls back on courting anyone at all; hold it to the same powers. */

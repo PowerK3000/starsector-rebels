@@ -29,7 +29,7 @@ final class OrbitBattle implements EveryFrameScript {
 
     /** The month's chance of a fleet. True when one sets out. */
     static boolean consider(MarketAPI m,Politics v){
-        if(!p.on("orbit")||!v.war||GroundBattleIntel.getOngoing(m)!=null||!SpaceRules.orbitDue(v.age,v.control,data().turn,v.orbitTurn))return false;
+        if(!p.on("orbit")||!v.war||GroundBattleIntel.getOngoing(m)!=null||Talks.holding(m)||!SpaceRules.orbitDue(v.age,v.control,data().turn,v.orbitTurn))return false;
         if(SpaceRules.dice(m.getId(),data().turn,3).nextFloat()>=SpaceRules.orbitChance(v.control))return false;
         return launch(m,v);
     }
@@ -55,9 +55,9 @@ final class OrbitBattle implements EveryFrameScript {
         StarSystemAPI system=m.getStarSystem();
         Random r=new Random();
         muster=quiet(system,m);
-        List<SectorEntityToken> doors=new ArrayList<>(system.getJumpPoints());doors.add(muster);
+        List<SectorEntityToken> doors=new ArrayList<>(system.getJumpPoints());doors.add(muster);Anchorage.door(m,doors);
         List<String> names=new ArrayList<>(List.of(NAMES));Collections.shuffle(names,r);
-        for(int i=0,n=SpaceRules.flotillas(v.control);i<n;i++){
+        for(int i=0,n=SpaceRules.flotillas(v.control)+Anchorage.extra(m);i<n;i++){
             float fp=SpaceRules.flotilla(m.getSize(),r.nextFloat());
             // Civilian and pirate hulls in poor condition, a few deserters among them.
             FleetParamsV3 params=new FleetParamsV3(null,m.getLocationInHyperspace(),i%3==2?Factions.INDEPENDENT:Factions.PIRATES,.2f,
@@ -66,6 +66,7 @@ final class OrbitBattle implements EveryFrameScript {
             params.maxShipSize=m.getSize()>=6?3:2;
             CampaignFleetAPI f=FleetFactoryV3.createFleet(params);
             if(f==null||f.isEmpty())continue;
+            RebelHulls.refit(f,r);
             f.setFaction(Uprising.RESISTANCE,true);
             f.setName(names.get(i%names.size()));
             var mind=f.getMemoryWithoutUpdate();

@@ -4,3 +4,14 @@ Underground network,upa_council,,,,upa.CouncilStatus,"What the network has and w
 Civil war,upa_sig_war,,,,upa.CouncilSignal,"There is a civil war on this world.",graphics/icons/markets/recent_unrest.png,1403
 Under surveillance,upa_sig_raid,,,,upa.CouncilSignal,"The security services know there is a network here.",graphics/icons/markets/pather_cells.png,1404
 Construction,upa_sig_build,,,,upa.CouncilSignal,"The network has something under construction.",graphics/icons/markets/organized_crime.png,1405
+Occupied world,upa_trait_occupied,,,TRUE,upa.TraitCondition,"Many people here remember living under another government.",graphics/upa/traits/occupied.png,1410
+Devout world,upa_trait_devout,,,TRUE,upa.TraitCondition,"Congregations here prefer to settle quarrels among themselves.",graphics/upa/traits/devout.png,1411
+Crowded world,upa_trait_crowded,,,TRUE,upa.TraitCondition,"A large population lives in close quarters. News and anger travel quickly.",graphics/upa/traits/crowded.png,1412
+Factory world,upa_trait_factory,,,TRUE,upa.TraitCondition,"Factory crews know each other well and are used to organizing.",graphics/upa/traits/factory.png,1413
+Garrison world,upa_trait_garrison,,,TRUE,upa.TraitCondition,"Soldiers and their families make up much of the population.",graphics/upa/traits/garrison.png,1414
+Harsh world,upa_trait_harsh,,,TRUE,upa.TraitCondition,"Life here depends on equipment that is difficult to replace.",graphics/upa/traits/harsh.png,1415
+Farming world,upa_trait_farming,,,TRUE,upa.TraitCondition,"Most communities here can feed themselves in hard times.",graphics/upa/traits/farming.png,1416
+Mining world,upa_trait_mining,,,TRUE,upa.TraitCondition,"Old workings run beneath much of the settled ground.",graphics/upa/traits/mining.png,1417
+Unrest on your colony,upa_home,,,TRUE,upa.HomeCondition,"People here are turning against your government.",graphics/icons/markets/dissidents.png,1406
+Settled Refugees,upa_settlers,,,TRUE,upa.Settlers,"People who fled a war elsewhere have made their homes here. Most arrived with very little, and they have taken whatever work there was.",graphics/icons/markets/refugee_population.png,1406
+Frontier Rush,upa_rush,,,TRUE,upa.FrontierRush,"A new and untamed world, free from the usual oppression of the Sector. Settlers, prospectors and people with nothing to go back to are arriving by the shipload. Life here is survival, self-reliance and only the necessities, and they keep coming anyway.",graphics/icons/markets/frontier.png,1420

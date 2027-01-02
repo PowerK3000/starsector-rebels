@@ -1,0 +1,38 @@
+{
+ "displayName": "Assault",
+ "fluxCapacitors": 5,
+ "fluxVents": 10,
+ "goalVariant": true,
+ "hullId": "upa_lasher",
+ "hullMods": [],
+ "permaMods": [],
+ "sMods": [],
+ "variantId": "upa_lasher_Assault",
+ "weaponGroups": [
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 002": "lightdualmg",
+    "WS 003": "lightdualmg"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 005": "lightmg",
+    "WS 006": "lightmg",
+    "WS 007": "lightmg"
+   }
+  },
+  {
+   "autofire": true,
+   "mode": "LINKED",
+   "weapons": {
+    "WS 001": "annihilator",
+    "WS 004": "annihilator"
+   }
+  }
+ ]
+}

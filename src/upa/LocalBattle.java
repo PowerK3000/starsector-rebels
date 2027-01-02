@@ -51,6 +51,9 @@ public abstract class LocalBattle extends GroundBattleIntel {
  // Our live columns by id, to read a column's personnel at the moment Nex removed it. Transient: rebuilt from the
  // side's units after a load, when nothing can have vanished unseen.
  transient Map<String,GroundUnit> roster;
+ // Places that started in nobody's hands: industry id to NeutralGround.OPEN, RISING or GOVERNMENT for who got there
+ // first. Null in battles saved before there was open ground, which then have none.
+ Map<String,Integer> open;
  // Objectives already affected by fighting in this battle. Lazily initialized on old saves.
  Set<String> damagedObjectives;
  // Formations raised so far, for field designations. Zero in saves that predate it, which only restarts numbering.
@@ -332,6 +335,8 @@ public abstract class LocalBattle extends GroundBattleIntel {
     committed+=total;
     marines+=raised.marines();kitsOut+=raised.weapons()*RaidRules.KITS_PER_WEAPON;
     for(GroundUnit g:fresh){g.setName(Muster.designation(++formations)+(GroundUnitDef.HEAVY.equals(g.getUnitDefId())?" (heavy)":INSURGENT.equals(g.getUnitDefId())?" (Insurgents)":regular(g)?" (marines)":""));roster().put(g.id,g);}
+    NeutralGround.start(this);
+    NeutralGround.clear(this,fresh);
     return total;
  }
 
@@ -391,6 +396,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
  /** Cover for whoever defends: walls on the surface, hidden rooms below. Set again each day, so it falls with its site. */
  void defences(){
     KeySites.apply(this);
+    NeutralGround.apply(this);
     if(localAttacker()){
         IndustryForBattle fort=fort();
         getSide(false).getDamageTakenMod().modifyMult("upa_fortified",Muster.fortified(fort==null?0:Industries.HEAVYBATTERIES.equals(fort.getIndustry().getId())?2:1),"Fortified positions");
@@ -634,6 +640,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
     super.advanceTurn(force);
     if(getOutcome()!=null)return;
     int during=sweep(), scattered=during+between;
+    NeutralGround.day(this);
     int held=0;
     if(damagedObjectives==null)damagedObjectives=new HashSet<>();
     for(IndustryForBattle loc:getIndustries()){
@@ -645,7 +652,7 @@ public abstract class LocalBattle extends GroundBattleIntel {
     // before was counted after the between-turn sweep, so only this turn's scattered fighters leave it alive.
     int dead=Math.max(0,before-present()-during);
     trace(held,dead,scattered);
-    reportTurn(held,getIndustries().size(),dead,scattered);
+    reportTurn(held,NeutralGround.counted(this),dead,scattered);
  }
 
  /** Every turn at debug level, otherwise every TRACE_EVERY turns at info: enough to read a battle, not flood the log. */
