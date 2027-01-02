@@ -1,6 +1,7 @@
 {
   "masterVersionFile": "https://raw.githubusercontent.com/PowerK3000/starsector-rebels/main/rebels.version",
   "modName": "Starsector: Rebels",
+  "modThreadId": 37063,
   "modVersion": {
     "major": 0,
     "minor": 3,
